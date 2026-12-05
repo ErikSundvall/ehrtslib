@@ -135,6 +135,40 @@ The first path segment is the Web Template `tree.id` (some CDR exports also matc
 
 Why options: platforms differ. Some fill defaults from the server clock, some reject what is missing, some keep `ctx/` keys in their output. The defaults suit a converter: lossless output, complete RM on input, and no key dropped without an issue. See the [research note](research/flat-input-output-ctx-2026-10.md).
 
+## EHRbase dialect (`dialect: "ehrbase"`)
+
+FLAT written by EHRbase, or by tools built on its SDK, differs from ehrtslib's own FLAT in ids and in how some values are read. Pass `dialect: "ehrbase"` to both `buildWebTemplate` and the FLAT deserializer to read it as EHRbase does. The default (`"ehrtslib"`) is unchanged.
+
+```ts
+const wt = buildWebTemplate(opt, { dialect: "ehrbase" });
+const { composition, issues } = deserializeFromFlatWithIssues(flat, wt, { dialect: "ehrbase" });
+```
+
+Both variants are read:
+
+- INPUT, what a client posts: `ctx/` keys, `:0` left out, bare values (`".../position": "Lying"`).
+- OUTPUT, what EHRbase returns: every index and RM attribute written out (`.../position|code`, `|value`, `|terminology`, `language|code`, `composer|name`, and so on).
+
+The dialect does this:
+
+| Topic | EHRbase dialect |
+|---|---|
+| Web Template ids | Root is the composition name (`encounter_training_sample`), not the archetype concept. Ids follow EHRbase's rules: characters other than letters, digits, `.`, `_` and `-` are dropped (`SpO₂` → `spo`), and a leading digit gets an `a` prefix. Repeated ids get `2`, `3`, … (`comment2`), and interval choices are named `interval<dv_quantity>_value`. |
+| Coded text | Sent `|code`, `|value` and `|terminology` are kept, even when they are not in the list (`codedTextMismatch: "keep"`). A bare value is read as a listed code, then as a listed label. If it is neither, it is dropped with a warning. |
+| `ctx/` defaults | Also `activity_timing` (`R1`), `instruction_narrative` (`<none>`) and an ACTION state of 532 "completed" when not sent. |
+| Indexes | Gaps are closed up: `any_event:6` sent alone is the first event. |
+| Collapsed EVENT | `.../width`, `.../math_function` and `.../offset` on a node whose single EVENT has no FLAT segment. `offset` is computed and skipped. An INTERVAL_EVENT without `math_function` gets 640 "actual". |
+| DV_DURATION | `|year`, `|month`, `|week`, `|day`, `|hour`, `|minute` and `|second` become one ISO 8601 duration. |
+| DV_PROPORTION | Only `|numerator`, `|denominator`, `|type` and `|precision` are read. A bare value, which is the derived magnitude, is ignored. |
+
+Where ehrtslib still differs from EHRbase, on purpose:
+
+- Missing ACTION and EVENT times come from the context start time. EHRbase uses the server clock.
+- `|minute` and `|second` durations are read as minutes and seconds. EHRbase SDK 2.19.0 reads both as hours.
+- A coded value that is dropped leaves no empty ELEMENT behind.
+
+`serializeToFlat` writes ids from the Web Template it is given, so a `dialect: "ehrbase"` Web Template gives EHRbase ids. It does not yet copy EHRbase's OUTPUT layout exactly.
+
 ## Coded text input (`DV_CODED_TEXT`)
 
 FLAT → RM completes a partial `DV_CODED_TEXT` from the Web Template code list (`|code` alone fills `value`, `|value` alone fills `defining_code`). Input that does not fit the code list exactly is handled by two independent options. Both are on `deserializeFromFlat`, `deserializeFromFlatJson`, `deserializeFromFlatWithIssues`, `FlatDeserializer`, the STRUCTURED deserializers, and `DvValueBuildContext` (`buildRmValue` / `buildDvValue`).
@@ -230,6 +264,8 @@ Reading also accepts an attribute name without `_` when no template node has tha
 - DV field maps follow `docs/vendor/simplified_formats.md` (ITS-REST); bare-path keys for single-field types (`DV_TEXT`, `DV_DATE_TIME`, …) and `|suffix` for multi-field types.
 
 ## Tests
+
+EHRbase dialect: `test_data/tests/serialization/simplified/flat_ehrbase_dialect.test.ts`, with INPUT and OUTPUT fixtures in `test_data/fixtures/flat_ehrbase/`.
 
 ```bash
 deno test test_data/tests/serialization/simplified/ examples/demo-app/src/converter.template.test.ts --allow-read --no-check

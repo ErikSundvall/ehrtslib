@@ -9,7 +9,7 @@
  * @see openehr://guides/specs/its-rest-simplified_formats
  */
 
-import type { WebTemplateNode } from "./types.ts";
+import type { FlatDialect, WebTemplateNode } from "./types.ts";
 import { hasRmType, isAbstractType, isSubtypeOf } from "../../meta/mod.ts";
 
 /**
@@ -40,7 +40,7 @@ export const UNCONSTRAINED_ELEMENT_VALUE_TYPES = [
 
 /** The `<type>_value` ids of {@link UNCONSTRAINED_ELEMENT_VALUE_TYPES}, in that order. */
 export function unconstrainedElementValueIds(): string[] {
-  return UNCONSTRAINED_ELEMENT_VALUE_TYPES.map(valueChoiceId);
+  return UNCONSTRAINED_ELEMENT_VALUE_TYPES.map((t) => valueChoiceId(t));
 }
 
 /**
@@ -73,8 +73,10 @@ export function isUnconstrainedElement(node: WebTemplateNode): boolean {
  * `interval_of_quantity_value` (as Better and FerroEHR name it; a plain
  * `interval_value` would lose the interval's type).
  */
-export function valueChoiceId(rmType: string): string {
+export function valueChoiceId(rmType: string, dialect: FlatDialect = "ehrtslib"): string {
   const interval = /^DV_INTERVAL<(.+)>$/.exec(rmType);
+  // EHRbase SDK (`OPTParser.updateChoiceId`): `interval<dv_quantity>_value`.
+  if (interval && dialect === "ehrbase") return `${rmType.slice(3).toLowerCase()}_value`;
   if (interval) return `interval_of_${valueChoiceId(interval[1])}`;
   return `${rmType.replace(/^DV_/, "").toLowerCase()}_value`;
 }
@@ -84,6 +86,13 @@ export function valueChoiceId(rmType: string): string {
  * `DV_INTERVAL<DV_QUANTITY>`, when that is a concrete data value type.
  */
 export function valueChoiceType(segmentId: string): string | undefined {
+  const sdkInterval = /^interval<(dv_[a-z_]+)>_value$/.exec(segmentId);
+  if (sdkInterval) {
+    const inner = sdkInterval[1].toUpperCase();
+    return hasRmType(inner) && isSubtypeOf(inner, "DV_ORDERED")
+      ? `DV_INTERVAL<${inner}>`
+      : undefined;
+  }
   const interval = /^interval_of_(.+)$/.exec(segmentId);
   if (interval) {
     const inner = valueChoiceType(interval[1]);

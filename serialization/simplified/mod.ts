@@ -3,6 +3,7 @@
  */
 
 export type {
+  FlatDialect,
   FlatPayload,
   FlatValidationResult,
   SimplifiedValidationMessage,
@@ -16,6 +17,7 @@ export {
   aqlPathSegments,
   joinAqlPath,
   acceptedFlatRoots,
+  ehrbaseWebTemplateId,
   archetypeConceptFromHrid,
   flatRootId,
   nodeIdToAtCode,
