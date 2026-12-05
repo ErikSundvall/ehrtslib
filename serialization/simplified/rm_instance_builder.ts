@@ -76,9 +76,12 @@ function findOrCreateInArray(
     return created!;
   }
   if (occurrence < arr.length) return arr[occurrence];
-  const item: RmObject = newRmObject(rmType, null);
-  arr.push(item);
-  return item;
+  let item: RmObject | undefined;
+  while (arr.length <= occurrence) {
+    item = newRmObject(rmType, null);
+    arr.push(item);
+  }
+  return item!;
 }
 
 function ensureChild(
@@ -102,16 +105,17 @@ function ensureChild(
   if (existing && typeof existing === "object" && occurrence === 0) {
     return existing as RmObject;
   }
-  const child: RmObject = newRmObject(rmType, nodeId ?? null, nameValue);
   if (ARRAY_ATTRS.has(attr) || occurrence > 0) {
     const arr: RmObject[] = existing && typeof existing === "object"
       ? [existing as RmObject]
       : [];
-    arr.push(child);
     parent[attr] = arr;
-  } else {
-    parent[attr] = child;
+    // Pad up to the occurrence, so that a later lower index (keys sent
+    // out of order, e.g. `order:1` before `order:0`) gets its own item.
+    return findOrCreateInArray(arr, nodeId, rmType, occurrence, nameValue);
   }
+  const child: RmObject = newRmObject(rmType, nodeId ?? null, nameValue);
+  parent[attr] = child;
   return child;
 }
 
