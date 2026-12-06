@@ -45,16 +45,14 @@ function profileWebTemplate(profile: CdrProfile): WebTemplateOpts {
       };
     case "ehrbase":
       // Evidence: ehrbase/openEHR_SDK OPTParser.buildId(term) for node ids
-      // (github.com/ehrbase/openEHR_SDK/.../OPTParser.java); openEHR ITS-REST
-      // simplified formats examples key FLAT paths with the template id
-      // (`conformance-ehrbase.de.v0` in docs/vendor/simplified_formats.md);
-      // ehrtslib flat_flavours_239 EHRbase fixtures. The default profile keeps
-      // that template-id root. `treeRootId: "archetype"` (Ferro's `encounter`
-      // / `report`) moves keys such as `aql_example/measurements/...` and
-      // breaks the name/value sibling SECTION round trip. SECTION dv_text
-      // omission vs Ferro: unverified in SDK source.
+      // (github.com/ehrbase/openEHR_SDK/.../OPTParser.java). EHRbase builds
+      // the Web Template root id from the composition's name (the root node
+      // `name`), not from the template id or the archetype concept, so FLAT
+      // keys start with that name (`encounter_training_sample/...`). Use
+      // `treeRootId: "template"` for the template-id root of earlier versions.
+      // SECTION dv_text omission vs Ferro: unverified in SDK source.
       return {
-        treeRootId: "template",
+        treeRootId: "name",
         omitSectionNameNode: true,
         renamedArchetypeRootId: "label",
         elementNameId: "term",

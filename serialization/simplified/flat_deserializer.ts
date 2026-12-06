@@ -18,11 +18,25 @@ import {
   valueChoiceType,
 } from "./element_value_choice.ts";
 import { templateAttributes } from "./flat_serializer.ts";
-import type { FlatPayload, WebTemplate, WebTemplateNode } from "./types.ts";
+import type { FlatDialect, FlatPayload, WebTemplate, WebTemplateNode } from "./types.ts";
+import {
+  applyCodedNames,
+  applyCtxParticipations,
+  codedNameIndex,
+  compactFlatIndexes,
+  defaultMathFunction,
+  ehrbaseCtxParticipations,
+  ehrbaseCodedText,
+  ehrbaseDurationValue,
+  INTERVAL_EVENT_ATTRIBUTES,
+  withEhrbaseCtxDefaults,
+} from "./flat_ehrbase_dialect.ts";
+import { inputsForRmType } from "./dv_field_maps.ts";
 import {
   acceptedFlatRoots,
   aqlPathSegments,
   flatRootId,
+  ehrbaseWebTemplateId,
   normalizeWebTemplateId,
 } from "./normalize.ts";
 import {
@@ -124,6 +138,10 @@ function flatLanguage(flat: FlatPayload, roots: Set<string>): string | undefined
  * {@link UnknownFlatKeyError}); `"warning"`: a warning issue; `"ignore"`: no
  * issue. Unknown `ctx/` fields are always at most a warning.
  */
+
+/** Placeholder node for a collapsed EVENT's computed `offset` (ehrbase dialect). */
+const COMPUTED_EVENT_OFFSET: WebTemplateNode = { id: "offset", rmType: "DV_DURATION", min: 0, max: 1 } as WebTemplateNode;
+
 export type UnknownFlatKeys = "error" | "warning" | "ignore";
 
 /** Options for {@link FlatDeserializer} and `deserializeFromFlat*`. */
@@ -131,6 +149,17 @@ export interface FlatDeserializeOptions
   extends FlatRmDefaultOptions, FlatContextOptions {
   /** Default `"error"`. See {@link UnknownFlatKeys}. */
   unknownKeys?: UnknownFlatKeys;
+  /**
+   * `"ehrbase"`: read FLAT as the EHRbase openEHR SDK does, in both its input
+   * and output variants. DV_CODED_TEXT keeps the sent value and terminology
+   * (a listed code gets the template label), DV_DURATION accepts `|day`,
+   * `|hour`, … fields, a single collapsed EVENT accepts `width` and
+   * `math_function` (making it an INTERVAL_EVENT), and missing activity
+   * timing, instruction narrative and action state get the SDK defaults.
+   * Build the Web Template with `dialect: "ehrbase"` too. Default
+   * `"ehrtslib"`.
+   */
+  dialect?: FlatDialect;
 }
 
 /** Thrown by the non-collecting FLAT APIs on unknown-key error issues. */
@@ -203,6 +232,8 @@ export class FlatDeserializer {
   private roots = new Set<string>();
   /** AQL path of a collapsed INTERVAL_EVENT (has `width`). */
   private intervalEvents = new Set<string>();
+  /** Collapsed EVENTs the payload makes INTERVAL_EVENTs (ehrbase dialect). */
+  private dataIntervalEvents = new Set<string>();
   /** id-chain (indices stripped, without root) → node */
   private nodeByChain = new Map<string, WebTemplateNode>();
   /** id-chain → chain of nodes from tree root (exclusive) to node (inclusive) */
@@ -214,13 +245,19 @@ export class FlatDeserializer {
     private webTemplate: WebTemplate,
     private options: FlatDeserializeOptions = {},
   ) {
+    // The SDK never rejects a coded text the template does not list.
+    if (options.dialect === "ehrbase" && options.codedTextMismatch === undefined) {
+      this.options = { ...options, codedTextMismatch: "keep" };
+    }
     this.rootId = flatRootId(webTemplate);
     const tree = webTemplate.tree;
     for (const root of acceptedFlatRoots(webTemplate)) this.roots.add(root);
     if (tree.id) this.roots.add(tree.id);
     for (const name of [tree.name, ...Object.values(tree.localizedNames ?? {})]) {
       if (name) this.roots.add(normalizeWebTemplateId(name));
+      if (name && this.ehrbase) this.roots.add(ehrbaseWebTemplateId(name));
     }
+    this.codedNames = codedNameIndex(tree);
     this.indexNodes(tree.children ?? [], "", []);
     this.localCodes = localCodesByArchetype(tree);
   }
@@ -246,6 +283,8 @@ export class FlatDeserializer {
 
   deserialize(flat: FlatPayload): RmObject {
     this.issues = [];
+    this.dataIntervalEvents.clear();
+    if (this.ehrbase) flat = withEhrbaseCtxDefaults(compactFlatIndexes(flat));
     this.language = flatLanguage(flat, this.roots) ?? this.webTemplate.defaultLanguage;
     const comp: RmObject = { _type: "COMPOSITION" };
     const groups = new Map<string, LeafGroup>();
@@ -268,6 +307,7 @@ export class FlatDeserializer {
       const basePath = pipeIdx === -1 ? key : key.slice(0, pipeIdx);
       const suffix = pipeIdx === -1 ? "" : key.slice(pipeIdx + 1);
 
+      if (key.startsWith("ctx/participation") && this.ehrbase) continue; // read below
       if (key.startsWith("ctx/")) {
         if (typeof value === "object") continue;
         const fieldId = basePath.slice(4).replace(/:\d+$/, "");
@@ -295,6 +335,7 @@ export class FlatDeserializer {
         continue;
       }
       const node = resolved.node;
+      if (node === COMPUTED_EVENT_OFFSET) continue;
       segments.splice(0, segments.length, ...resolved.segments);
 
       // `…/_value` names ELEMENT.value without its type.
@@ -345,12 +386,94 @@ export class FlatDeserializer {
       if (!rejected.has(group)) this.applyAttributes(comp, group);
     }
 
+    if (this.ehrbase) this.defaultMathFunctions(comp);
+
     // ctx/ and RM defaults fill only what the paths did not set.
-    applyFlatContextDefaults(comp, this.webTemplate, ctx, this.issues, this.options);
+    applyFlatContextDefaults(comp, this.webTemplate, ctx, this.issues, {
+      ...this.options,
+      dialect: this.options.dialect,
+    });
     applyFlatRmDefaults(comp, this.webTemplate, flat, this.issues, this.options);
     reportMissingActionState(comp, this.issues);
+    applyCodedNames(comp, this.codedNames);
+    if (this.ehrbase) {
+      const { participations, unknown } = ehrbaseCtxParticipations(flat);
+      applyCtxParticipations(comp, participations);
+      for (const key of unknown) {
+        this.issues.push({
+          path: key,
+          severity: "warning",
+          kind: "unknown-key",
+          message: key.startsWith("ctx/")
+            ? `unknown ctx field "${key.slice(4)}"; ignored`
+            : `${key}: not a participation mode; ignored`,
+        });
+      }
+    }
 
     return comp;
+  }
+
+  private codedNames: ReturnType<typeof codedNameIndex> = new Map();
+
+  private get ehrbase(): boolean {
+    return this.options.dialect === "ehrbase";
+  }
+
+  /**
+   * ehrbase dialect: `width`, `math_function`, `sample_count` right below a
+   * node with a single collapsed EVENT address that event's attribute.
+   */
+  private collapsedEventAttribute(
+    prefixSegments: ParsedSegment[],
+    prefix: WebTemplateNode,
+    seg: string,
+  ): WebTemplateNode | undefined {
+    const rmType = seg === "offset" ? "DV_DURATION" : INTERVAL_EVENT_ATTRIBUTES[seg];
+    const collapsed = this.webTemplate.tree.collapsed;
+    if (!rmType || !collapsed || !prefix.aqlPath) return undefined;
+    const base = prefix.aqlPath.replace(/\/$/, "");
+    const eventPath = Object.keys(collapsed).find((path) =>
+      /EVENT$/.test(collapsed[path].rmType) && path.startsWith(`${base}/data`) &&
+      aqlSegmentCount(path) === aqlSegmentCount(base) + 2
+    );
+    if (!eventPath) return undefined;
+    // EVENT.offset is computed (time - origin): EHRbase writes it, readers skip it.
+    if (seg === "offset") return COMPUTED_EVENT_OFFSET;
+    const chain = [...prefixSegments.map((s) => s.id), seg].join("/");
+    let node = this.nodeByChain.get(chain);
+    if (!node) {
+      node = {
+        id: seg,
+        rmType,
+        min: 0,
+        max: 1,
+        aqlPath: `${eventPath}/${seg}`,
+        inContext: true,
+        inputs: inputsForRmType(rmType),
+      };
+      if (seg === "math_function") {
+        node.inputs = [{ type: "CODED_TEXT", suffix: "code", terminology: "openehr" }];
+      }
+      this.nodeByChain.set(chain, node);
+      this.pathNodes.set(chain, [...this.pathNodes.get(prefixSegments.map((s) => s.id).join("/")) ?? [], node]);
+    }
+    this.dataIntervalEvents.add(eventPath);
+    return node;
+  }
+
+  /** ehrbase dialect: an INTERVAL_EVENT without math_function gets "actual". */
+  private defaultMathFunctions(comp: RmObject): void {
+    const visit = (obj: unknown): void => {
+      if (!obj || typeof obj !== "object") return;
+      if (Array.isArray(obj)) return obj.forEach(visit);
+      const rec = obj as RmObject;
+      if (rec._type === "INTERVAL_EVENT" && rec.math_function == null) {
+        rec.math_function = defaultMathFunction();
+      }
+      for (const [k, v] of Object.entries(rec)) if (k !== "_type") visit(v);
+    };
+    visit(comp.content);
   }
 
   deserializeJson(json: string): RmObject {
@@ -494,6 +617,10 @@ export class FlatDeserializer {
       if (choice) {
         return { node: choice, segments: segments.slice(0, j + 1), attr: segments.slice(j + 1) };
       }
+      if (this.ehrbase && j === segments.length - 1) {
+        const eventAttr = this.collapsedEventAttribute(segments.slice(0, j), prefix.node, seg);
+        if (eventAttr) return { node: eventAttr, segments: segments.slice(0, j + 1), attr: [] };
+      }
       // An attribute the template already covers (OBSERVATION `data`, …) has
       // no FLAT path of its own.
       if (templateAttributes(prefix.node, this.webTemplate).has(seg)) return undefined;
@@ -620,6 +747,7 @@ export class FlatDeserializer {
       if (rest[0]?.startsWith("/data")) hints[depth + 1] ??= "HISTORY";
       if (rest[1]?.startsWith("/events")) {
         const eventPath = node.aqlPath + rest[0] + rest[1];
+        if (this.dataIntervalEvents.has(eventPath)) hints[depth + 2] = "INTERVAL_EVENT";
         hints[depth + 2] ??= this.intervalEvents.has(eventPath)
           ? "INTERVAL_EVENT"
           : "POINT_EVENT";
@@ -713,6 +841,41 @@ export class FlatDeserializer {
     }
 
     if (!Object.keys(group.fields).length) return;
+
+    if (this.ehrbase) {
+      if (baseType(node.rmType) === "DV_PROPORTION") {
+        // The SDK writes the derived magnitude as a bare value and its reader
+        // drops every field but these.
+        const { numerator, denominator, type, precision } = group.fields;
+        group.fields = Object.fromEntries(
+          Object.entries({ numerator, denominator, type, precision }).filter(([, v]) => v != null),
+        ) as Record<string, Primitive>;
+      } else if (baseType(node.rmType) === "DV_DURATION") {
+        const iso = ehrbaseDurationValue(group.fields);
+        if (iso) group.fields = { "": iso };
+      } else if (
+        node.rmType === "DV_CODED_TEXT" ||
+        (node.rmType === "DV_TEXT" && (group.fields.code != null || group.fields.terminology != null))
+      ) {
+        // A DV_TEXT node with |code holds a DV_CODED_TEXT (RM substitution).
+        const coded = ehrbaseCodedText(group.fields, node, this.webTemplate.defaultLanguage);
+        if (!coded) {
+          this.issues.push({
+            path: node.aqlPath,
+            severity: "warning",
+            kind: "coded-text-mismatch",
+            message: group.fields[""] != null
+              ? `DV_CODED_TEXT "${
+                String(group.fields[""])
+              }" is neither a listed code nor a listed label; dropped (dialect "ehrbase")`
+              : `DV_CODED_TEXT has neither code nor value; dropped (dialect "ehrbase")`,
+          });
+          return;
+        }
+        assignAtAqlPath(comp, node.aqlPath, coded, node.rmType, node.nodeId, hints, typeHints);
+        return;
+      }
+    }
 
     const issueCount = this.issues.length;
     const value = buildRmValue(node.rmType, group.fields, {

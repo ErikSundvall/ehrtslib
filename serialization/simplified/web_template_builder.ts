@@ -22,6 +22,7 @@ import type {
   WebTemplateInput,
   WebTemplateInputListItem,
   WebTemplateNode,
+  FlatDialect,
 } from "./types.ts";
 import type { CdrProfile } from "./cdr_profiles.ts";
 import { mergeWebTemplateBuilderOptions } from "./cdr_profiles.ts";
@@ -30,6 +31,7 @@ import {
   archetypeConceptFromHrid,
   joinAqlPath,
   nodeIdToAtCode,
+  ehrbaseWebTemplateId,
   normalizeWebTemplateId,
   templateRootId,
 } from "./normalize.ts";
@@ -117,6 +119,14 @@ export interface WebTemplateBuilderOptions {
    */
   cdrProfile?: CdrProfile;
   /**
+   * `"ehrbase"`: node ids as the EHRbase openEHR SDK builds them. The root id
+   * is the composition name (`treeRootId: "name"`), ids use
+   * {@link ehrbaseWebTemplateId}, repeated sibling ids get `2`, `3`, … and
+   * interval choices are `interval<dv_quantity>_value`. Default `"ehrtslib"`.
+   * An explicit `treeRootId` still wins.
+   */
+  dialect?: FlatDialect;
+  /**
    * Languages to include, in order. The first entry is the primary language:
    * it drives labels and, unless `idLanguage` is `"original"`, node ids.
    * Further entries are additional languages for `localizedNames`,
@@ -150,9 +160,11 @@ export interface WebTemplateBuilderOptions {
    * ehrbase profile): normalised template id (`aql_example`). `"archetype"`
    * (ferroehr profile): composition archetype concept (`encounter` from
    * `openEHR-EHR-COMPOSITION.encounter.v1`). The template id is the default
-   * so name-constrained sibling FLAT keys keep their prefix.
+   * so name-constrained sibling FLAT keys keep their prefix. `"name"`
+   * (`dialect: "ehrbase"`): the composition name in the template language
+   * (`Laboratory report` → `laboratory_report`).
    */
-  treeRootId?: "archetype" | "template";
+  treeRootId?: "archetype" | "template" | "name";
   /**
    * Omit the SECTION `name` child when the section has a fixed name constraint
    * (no `dv_text` under `history`, and similar). Default true (FerroEHR,
@@ -503,7 +515,13 @@ function applyTerminologyInputs(
   const terminology = term.terminology_id ?? term.assumed_value?.terminology_id;
   if (codes.length) {
     codeInput.list = codes.map((value) => {
-      const labels = labelsFor(value, scope);
+      let labels = labelsFor(value, scope);
+      // OPT 1.4 term definitions for external codes are keyed
+      // `<terminology>::<code>` (as Template Designer writes them).
+      if (!labels.label && terminology && terminology !== "local" && terminology !== "openehr") {
+        const external = labelsFor(`${terminology}::${value}`, scope);
+        if (external.label) labels = external;
+      }
       const item: WebTemplateInputListItem = { value };
       const openehrRubric = terminology === "openehr"
         ? instructionStateRubric(value)
@@ -578,6 +596,30 @@ function childPathPredicate(
   return same > 1 ? `${id} and name/value='${name}'` : id;
 }
 
+/**
+ * `name` constrained to a DV_CODED_TEXT with one code (`name/defining_code`):
+ * `{ nameCode }`, else nothing.
+ */
+function codedNameConstraint(
+  obj: openehr_am.C_OBJECT,
+): { nameCode: { terminology: string; code: string } } | undefined {
+  const attrs = (obj as { attributes?: openehr_am.C_ATTRIBUTE[] }).attributes;
+  const nameAttr = attrs?.find((a) => a.rm_attribute_name === "name");
+  const dv = (nameAttr as { children?: openehr_am.C_OBJECT[] } | undefined)?.children?.[0] as
+    | { rm_type_name?: string; attributes?: openehr_am.C_ATTRIBUTE[] }
+    | undefined;
+  if (dv?.rm_type_name !== "DV_CODED_TEXT") return undefined;
+  const codeAttr = dv.attributes?.find((a) => a.rm_attribute_name === "defining_code");
+  const phrase = (codeAttr as { children?: unknown[] } | undefined)?.children?.[0] as
+    | { terminology_id?: unknown; code_list?: unknown }
+    | undefined;
+  const list = phrase?.code_list;
+  const tid = phrase?.terminology_id as string | { value?: string } | undefined;
+  const terminology = typeof tid === "string" ? tid : tid?.value;
+  if (!terminology || !Array.isArray(list) || list.length !== 1) return undefined;
+  return { nameCode: { terminology, code: String(list[0]) } };
+}
+
 /** Copy node metadata without inheriting `children`/`inputs` from base. */
 /**
  * Several value types for one ELEMENT. The coded/plain text pair
@@ -606,18 +648,21 @@ function nodeShell(
 }
 
 /**
- * Ensure sibling ids are unique by appending `_1`, `_2`, ... to duplicates
- * (spec: node id generation rule 7 — uniqueness among siblings).
+ * Ensure sibling ids are unique (spec: node id generation rule 7 —
+ * uniqueness among siblings). Default: `_1`, `_2`, ... on the repeats.
+ * `"ehrbase"`: `2`, `3`, ... with no separator (SDK `makeIdUnique`).
  */
-function dedupeSiblingIds(node: WebTemplateNode): void {
+function dedupeSiblingIds(node: WebTemplateNode, dialect: FlatDialect): void {
   if (!node.children?.length) return;
   const seen = new Map<string, number>();
   for (const child of node.children) {
     const count = seen.get(child.id) ?? 0;
     seen.set(child.id, count + 1);
-    if (count > 0) child.id = `${child.id}_${count}`;
+    if (count > 0) {
+      child.id = dialect === "ehrbase" ? `${child.id}${count + 1}` : `${child.id}_${count}`;
+    }
   }
-  for (const child of node.children) dedupeSiblingIds(child);
+  for (const child of node.children) dedupeSiblingIds(child, dialect);
 }
 
 /** Trim, drop empties, and keep the first occurrence of each language code. */
@@ -646,7 +691,9 @@ export class WebTemplateBuilder {
   /** Primary language first, then the additional languages the caller included. */
   private selectedLanguages: string[] = [];
   private idLanguage: WebTemplateIdLanguage = "primary";
-  private treeRootId: "archetype" | "template";
+  private treeRootId: "archetype" | "template" | "name";
+  private dialect: FlatDialect;
+  private slug: (text: string) => string;
   private omitSectionNameNode: boolean;
   private renamedArchetypeRootId: "archetype" | "label";
   private elementNameId: "name_constraint" | "term";
@@ -666,7 +713,13 @@ export class WebTemplateBuilder {
     this.includeContext = merged.includeContextNodes ?? true;
     this.applyL10n = merged.applyL10nAnnotations ?? true;
     this.idLanguage = merged.idLanguage === "original" ? "original" : "primary";
-    this.treeRootId = merged.treeRootId === "template" ? "template" : "archetype";
+    this.dialect = merged.dialect === "ehrbase" ? "ehrbase" : "ehrtslib";
+    this.slug = this.dialect === "ehrbase" ? ehrbaseWebTemplateId : normalizeWebTemplateId;
+    const rootOption = options?.treeRootId ??
+      (this.dialect === "ehrbase" ? "name" : merged.treeRootId);
+    this.treeRootId = rootOption === "template" || rootOption === "name"
+      ? rootOption
+      : "archetype";
     this.omitSectionNameNode = merged.omitSectionNameNode !== false;
     this.renamedArchetypeRootId = merged.renamedArchetypeRootId === "label"
       ? "label"
@@ -680,7 +733,8 @@ export class WebTemplateBuilder {
     templateId: string,
     opt: openehr_am.OPERATIONAL_TEMPLATE,
   ): string {
-    if (this.treeRootId === "template") {
+    if (this.treeRootId === "template" || this.treeRootId === "name") {
+      // "name" is applied once the root node has its name (build()).
       return templateRootId(templateId);
     }
     let compositionArchetype: string | undefined;
@@ -696,7 +750,7 @@ export class WebTemplateBuilder {
     const concept = compositionArchetype
       ? archetypeConceptFromHrid(compositionArchetype)
       : undefined;
-    return normalizeWebTemplateId(concept ?? templateRootId(templateId));
+    return this.slug(concept ?? templateRootId(templateId));
   }
 
   private nodeIdSlug(
@@ -706,13 +760,13 @@ export class WebTemplateBuilder {
   ): string {
     const fixed = fixedNameConstraint(obj);
     if (fixed && obj.rm_type_name === "SECTION") {
-      return normalizeWebTemplateId(fixed);
+      return this.slug(fixed);
     }
     if (this.renamedArchetypeRootId === "archetype" && this.inlinedRootUsesArchetypeId(obj)) {
       const archRef = archetypeRefOf(obj);
       if (archRef) {
         const concept = archetypeConceptFromHrid(archRef);
-        if (concept) return normalizeWebTemplateId(concept);
+        if (concept) return this.slug(concept);
       }
     }
     if (this.elementNameId === "name_constraint" && obj.rm_type_name === "ELEMENT") {
@@ -721,7 +775,7 @@ export class WebTemplateBuilder {
       );
       if (fromName) return fromName;
     }
-    return normalizeWebTemplateId(this.idText(obj, display, idHint));
+    return this.slug(this.idText(obj, display, idHint));
   }
 
   /**
@@ -755,7 +809,7 @@ export class WebTemplateBuilder {
     const scope = termScopeOf(element as TermScopeMeta);
     for (const lang of this.fallbackLanguages()) {
       const text = this.textForCode(first, lang, scope)?.text;
-      if (text) return normalizeWebTemplateId(text);
+      if (text) return this.slug(text);
     }
     return undefined;
   }
@@ -820,7 +874,7 @@ export class WebTemplateBuilder {
     nameFallback = true,
   ): Pick<
     WebTemplateNode,
-    "id" | "name" | "localizedName" | "localizedNames" | "localizedDescriptions"
+    "id" | "name" | "localizedName" | "localizedNames" | "localizedDescriptions" | "nameCode"
   > {
     const resolved = this.labelResolver.resolveNode(obj, undefined, {
       applyL10nAnnotations: false,
@@ -835,6 +889,7 @@ export class WebTemplateBuilder {
       localizedName: display.text,
       localizedNames: resolved.localizedNames,
       localizedDescriptions: resolved.localizedDescriptions,
+      ...(this.dialect === "ehrbase" ? codedNameConstraint(obj) : {}),
     };
   }
 
@@ -1070,13 +1125,13 @@ export class WebTemplateBuilder {
 
     const fullTree: WebTemplateNode = {
       ...tree,
-      id: rootId,
+      id: this.treeRootId === "name" && tree.name ? this.slug(tree.name) : rootId,
       rmType: opt.definition.rm_type_name ?? "COMPOSITION",
       aqlPath: "/",
       children,
       ...(Object.keys(this.collapsed).length ? { collapsed: this.collapsed } : {}),
     };
-    dedupeSiblingIds(fullTree);
+    dedupeSiblingIds(fullTree, this.dialect);
 
     return {
       templateId,
@@ -1387,7 +1442,7 @@ export class WebTemplateBuilder {
                 complex,
                 childPath,
                 nodeShell(node, {
-                  id: normalizeWebTemplateId(attrName),
+                  id: this.slug(attrName),
                   rmType: "HISTORY",
                   aqlPath: childPath,
                 }),
@@ -1617,7 +1672,7 @@ export class WebTemplateBuilder {
     }
 
     return nodeShell(shell, {
-      id: normalizeWebTemplateId(shell.id || "history"),
+      id: this.slug(shell.id || "history"),
       children: eventNodes.length ? eventNodes : undefined,
     });
   }
@@ -1680,6 +1735,7 @@ export class WebTemplateBuilder {
           leaf.localizedDescriptions = fields.localizedDescriptions;
         }
       }
+      if (this.dialect === "ehrbase") Object.assign(leaf, codedNameConstraint(obj));
       return this.decorateWithAnnotations(leaf, obj);
     }
     return this.buildUnconstrainedElement(obj, aqlPath, shell);
@@ -1705,7 +1761,7 @@ export class WebTemplateBuilder {
     const localizedNames = element.localizedNames ?? fields.localizedNames;
     element.children = UNCONSTRAINED_ELEMENT_VALUE_TYPES.map((rmType) => {
       const child: WebTemplateNode = {
-        id: valueChoiceId(rmType),
+        id: valueChoiceId(rmType, this.dialect),
         rmType,
         min: 0,
         max: 1,
@@ -1749,7 +1805,7 @@ export class WebTemplateBuilder {
       const leaf = this.buildLeaf(alternative, `${aqlPath}/value`, shell.id);
       const named: WebTemplateNode = {
         ...leaf,
-        id: valueChoiceId(leaf.rmType),
+        id: valueChoiceId(leaf.rmType, this.dialect),
         min: 0,
         max: 1,
       };

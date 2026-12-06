@@ -67,14 +67,14 @@ Pass the same `cdrProfile` to `buildWebTemplate`, `serializeToFlat` / `serialize
 | Profile | Web Template conventions (evidence) | FLAT conventions (evidence) |
 |---------|-------------------------------------|-----------------------------|
 | `ferroehr` | Archetype `tree.id`; omit SECTION `name` nodes; archetype concept ids on renamed roots; first name-constraint term for ELEMENT ids — from `test_data/fixtures/ferroehr/ferro-flat/wt.json` ([#316](https://github.com/ErikSundvall/ehrtslib/issues/316)) | Default `flavor: output`, `locatableName: omit` (`/_name` rejected by Ferro 5.5.0, #312). Ferro **export** fixtures are input-shaped (`ctx/`); **unverified** which flavour Ferro accepts on live POST — pass `flavor: "input"` to match exports. |
-| `ehrbase` | Same tree root and SECTION omission; EHRbase SDK `OPTParser.buildId` / term-name slugs (`label`, `term`) — [openEHR_SDK `OPTParser.java`](https://github.com/ehrbase/openEHR_SDK/blob/develop/generator/src/main/java/org/ehrbase/openehr/sdk/generator/commons/shareddefinition/OPTParser.java); SECTION `dv_text` vs Ferro: **unverified** in SDK | `flavor: output`, `locatableName: path` — ITS-REST examples and ehrtslib EHRbase fixtures |
+| `ehrbase` | Root is the composition name (`treeRootId: "name"`), as EHRbase builds it; SECTION `name` nodes omitted; EHRbase SDK `OPTParser.buildId` / term-name slugs (`label`, `term`) — [openEHR_SDK `OPTParser.java`](https://github.com/ehrbase/openEHR_SDK/blob/develop/generator/src/main/java/org/ehrbase/openehr/sdk/generator/commons/shareddefinition/OPTParser.java); SECTION dv_text vs Ferro: **unverified** in SDK | `flavor: output`, `locatableName: path` — ITS-REST examples and ehrtslib EHRbase fixtures |
 | `better` | Same as `ehrbase` until Better Web Template exports are checked in-tree (**unverified** beyond shared ITS rules) | Same as `ehrbase` (INPUT/OUTPUT map to input/output per spec) |
 
 Full field lists: `serialization/simplified/cdr_profiles.ts`.
 
 ## FLAT format
 
-- Keys are fully qualified from the Web Template root node id (`tree.id`). With default `cdrProfile: "ehrbase"`, `tree.id` is the composition archetype concept (`encounter/`). `treeRootId: "template"` sets `tree.id` to the normalised template id instead. Keys must use that root; the template id is not accepted when it differs from `tree.id`. RM attributes such as `language`, `composer` or `context/start_time` have their own paths. In the input flavour, composition metadata uses the `ctx/` prefix instead (`ctx/language`, `ctx/territory`, `ctx/composer_name`, …). Bare `ctx/setting` may be an openEHR setting **code** or rubric (ITS-REST simplified formats); the input serializer prefers the code when present.
+- Keys are fully qualified from the Web Template root node id (`tree.id`). With default `cdrProfile: "ehrbase"`, `tree.id` is the composition name (`encounter_training_sample/`), as EHRbase builds it; it was the template id before. `treeRootId: "template"` sets `tree.id` to the normalised template id, `"archetype"` to the archetype concept (`encounter/`, the `ferroehr` profile). Keys must use that root; the template id is not accepted when it differs from `tree.id`. RM attributes such as `language`, `composer` or `context/start_time` have their own paths. In the input flavour, composition metadata uses the `ctx/` prefix instead (`ctx/language`, `ctx/territory`, `ctx/composer_name`, …). Bare `ctx/setting` may be an openEHR setting **code** or rubric (ITS-REST simplified formats); the input serializer prefers the code when present.
 - HISTORY and a single EVENT with max 1 have no path segment (spec "Level Removal").
 - Repeating nodes use zero-based `:n` indices (`blood_pressure:0/any_event:0/...`).
 - Typed attributes use pipe suffixes on the key (`|magnitude`, `|unit`, `|code`, `|value`, `|terminology`).
@@ -134,6 +134,43 @@ Times: `HISTORY.origin` comes from its path, else `ctx/history_origin`, else the
 The first path segment is the Web Template `tree.id` (some CDR exports also match a normalised tree **name** on read; not the separate `templateId` field when that differs from `tree.id`).
 
 Why options: platforms differ. Some fill defaults from the server clock, some reject what is missing, some keep `ctx/` keys in their output. The defaults suit a converter: lossless output, complete RM on input, and no key dropped without an issue. See the [research note](research/flat-input-output-ctx-2026-10.md).
+
+## EHRbase dialect (`dialect: "ehrbase"`)
+
+FLAT written by EHRbase, or by tools built on its SDK, differs from ehrtslib's own FLAT in ids and in how some values are read. Pass `dialect: "ehrbase"` to both `buildWebTemplate` and the FLAT deserializer to read it as EHRbase does. The default (`"ehrtslib"`) is unchanged.
+
+```ts
+const wt = buildWebTemplate(opt, { dialect: "ehrbase" });
+const { composition, issues } = deserializeFromFlatWithIssues(flat, wt, { dialect: "ehrbase" });
+```
+
+Both variants are read:
+
+- INPUT, what a client posts: `ctx/` keys, `:0` left out, bare values (`".../position": "Lying"`).
+- OUTPUT, what EHRbase returns: every index and RM attribute written out (`.../position|code`, `|value`, `|terminology`, `language|code`, `composer|name`, and so on).
+
+The dialect does this:
+
+| Topic | EHRbase dialect |
+|---|---|
+| Web Template ids | Root is the composition name (`encounter_training_sample`), not the archetype concept. Ids follow EHRbase's rules: characters other than letters, digits, `.`, `_` and `-` are dropped (`SpO₂` → `spo`), and a leading digit gets an `a` prefix. Repeated ids get `2`, `3`, … (`comment2`), and interval choices are named `interval<dv_quantity>_value`. |
+| Coded text | Sent `|code`, `|value` and `|terminology` are kept, even when they are not in the list (`codedTextMismatch: "keep"`). A bare value is read as a listed code, then as a listed label. If it is neither, it is dropped with a warning. |
+| `ctx/` defaults | Also `activity_timing` (`R1`), `instruction_narrative` (`<none>`) and an ACTION state of 532 "completed" when not sent. |
+| `ctx/participation_*` | `participation_name`, `_function`, `_mode` (code or rubric), `_id`, `_id_namespace`, `_id_scheme`, with `:n` for several. Each becomes a PARTICIPATION on the EVENT_CONTEXT and on every entry that has none. Ids without namespace or scheme take `ctx/id_namespace` and `ctx/id_scheme`. A performer with a name or id is a PARTY_IDENTIFIED, else PARTY_SELF. |
+| `ctx/health_care_facility` | `external_ref` is a PARTY (ehrtslib: ORGANISATION) and takes `ctx/id_namespace` and `ctx/id_scheme`. |
+| Coded name | A node whose template constrains `name` to one coded text (`name/defining_code`) gets its name written as a DV_CODED_TEXT with that code. |
+| Indexes | Gaps are closed up: `any_event:6` sent alone is the first event. |
+| Collapsed EVENT | `.../width`, `.../math_function` and `.../offset` on a node whose single EVENT has no FLAT segment. `offset` is computed and skipped. An INTERVAL_EVENT without `math_function` gets 640 "actual". |
+| DV_DURATION | `|year`, `|month`, `|week`, `|day`, `|hour`, `|minute` and `|second` become one ISO 8601 duration. |
+| DV_PROPORTION | Only `|numerator`, `|denominator`, `|type` and `|precision` are read. A bare value, which is the derived magnitude, is ignored. |
+
+Where ehrtslib still differs from EHRbase, on purpose:
+
+- Missing ACTION and EVENT times come from the context start time (`ctx/time`), so the same input always gives the same composition. EHRbase uses the server clock (`now()`).
+- `|minute` and `|second` durations are read as minutes and seconds. EHRbase SDK 2.19.0 reads both as hours.
+- A coded value that is dropped leaves no empty ELEMENT behind (EHRbase keeps an empty ELEMENT).
+
+`serializeToFlat` writes ids from the Web Template it is given, so a `dialect: "ehrbase"` Web Template gives EHRbase ids. It does not yet copy EHRbase's OUTPUT layout exactly.
 
 ## Coded text input (`DV_CODED_TEXT`)
 
@@ -230,6 +267,8 @@ Reading also accepts an attribute name without `_` when no template node has tha
 - DV field maps follow `docs/vendor/simplified_formats.md` (ITS-REST); bare-path keys for single-field types (`DV_TEXT`, `DV_DATE_TIME`, …) and `|suffix` for multi-field types.
 
 ## Tests
+
+EHRbase dialect: `test_data/tests/serialization/simplified/flat_ehrbase_dialect.test.ts`, with INPUT and OUTPUT fixtures in `test_data/fixtures/flat_ehrbase/`.
 
 ```bash
 deno test test_data/tests/serialization/simplified/ examples/demo-app/src/converter.template.test.ts --allow-read --no-check

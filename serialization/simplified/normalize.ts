@@ -21,6 +21,25 @@ export function normalizeWebTemplateId(text: string): string {
 }
 
 /**
+ * Web Template node id as the EHRbase openEHR SDK builds it
+ * (`OPTParser.buildId`): lowercase, replace every character that is not
+ * alphabetic, an ASCII digit, `.`, `_` or `-` with a space, collapse and trim
+ * spaces, spaces → `_`, prefix `a` before a leading digit. Unlike
+ * {@link normalizeWebTemplateId} it keeps existing `_` runs and drops
+ * non-ASCII digits such as `₂` (`SpO₂` → `spo`).
+ */
+export function ehrbaseWebTemplateId(text: string): string {
+  let id = text
+    .toLowerCase()
+    .replace(/[^\p{Alphabetic}0-9._\-]/gu, " ")
+    .trim()
+    .replace(/\s+/g, "_");
+  if (!id) id = "id";
+  if (/^\d/.test(id)) id = `a${id}`;
+  return id;
+}
+
+/**
  * Root path segment derived from a template id: the normalised template id
  * (dots and dashes retained, e.g. "conformance-ehrbase.de.v0").
  *

@@ -4,6 +4,15 @@
  * @see docs/vendor/simplified_formats.md
  */
 
+/**
+ * FLAT dialect. `"ehrtslib"` (default) follows the ITS-REST simplified
+ * formats specification as ehrtslib reads it. `"ehrbase"` follows what the
+ * EHRbase openEHR SDK builds and accepts: its Web Template node ids and its
+ * FLAT input leniency. Use the same dialect for the Web Template and the
+ * FLAT reader. See docs/SIMPLIFIED_FORMATS.md "EHRbase dialect".
+ */
+export type FlatDialect = "ehrtslib" | "ehrbase";
+
 export interface WebTemplateInputListItem {
   value: string;
   label?: string;
@@ -47,6 +56,12 @@ export interface WebTemplateNode {
   max: number;
   aqlPath: string;
   inContext?: boolean;
+  /**
+   * ehrtslib extension, set with `dialect: "ehrbase"` when the template
+   * constrains the node's `name` to one coded text: the FLAT reader then
+   * writes the name as a DV_CODED_TEXT with this code.
+   */
+  nameCode?: { terminology: string; code: string };
   dependsOn?: string[];
   inputs?: WebTemplateInput[];
   children?: WebTemplateNode[];

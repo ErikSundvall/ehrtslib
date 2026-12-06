@@ -25,9 +25,9 @@ Deno.test("ferroehr profile sets WT and FLAT conventions", () => {
 
 Deno.test("ehrbase profile sets label/term WT ids and output FLAT", () => {
   const r = resolveCdrProfile({ cdrProfile: "ehrbase" });
-  // Template id, not the composition concept: name/value sibling FLAT keys
-  // stay on `aql_example/...`. Ferro keeps `treeRootId: "archetype"`.
-  assertEquals(r.webTemplate.treeRootId, "template");
+  // The composition name, as EHRbase builds the root id. Ferro keeps
+  // `treeRootId: "archetype"`; `"template"` is still available explicitly.
+  assertEquals(r.webTemplate.treeRootId, "name");
   assertEquals(r.webTemplate.renamedArchetypeRootId, "label");
   assertEquals(r.webTemplate.elementNameId, "term");
   assertEquals(r.flat.flavor, "output");
@@ -67,15 +67,18 @@ Deno.test("buildWebTemplate ehrbase matches explicit label/term ids", () => {
   );
   const opt = parseOptXml(Deno.readTextFileSync(optUrl)).operationalTemplate!;
   const explicit = {
-    treeRootId: "template" as const,
+    treeRootId: "name" as const,
     omitSectionNameNode: true,
     renamedArchetypeRootId: "label" as const,
     elementNameId: "term" as const,
   };
   const legacy = buildWebTemplate(opt, explicit);
   const profiled = buildWebTemplate(opt, { cdrProfile: "ehrbase" });
-  assertEquals(profiled.tree.id, "thumb-pain-encounter.v2-coded");
   assertEquals(profiled.tree.id, legacy.tree.id);
+  assertEquals(
+    buildWebTemplate(opt, { cdrProfile: "ehrbase", treeRootId: "template" }).tree.id,
+    "thumb-pain-encounter.v2-coded",
+  );
   const ids = nodeIds(profiled.tree.children);
   assertEquals([...ids].sort(), [...nodeIds(legacy.tree.children)].sort());
   assertEquals(ids.has("tenderness"), true);
