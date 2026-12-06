@@ -596,6 +596,30 @@ function childPathPredicate(
   return same > 1 ? `${id} and name/value='${name}'` : id;
 }
 
+/**
+ * `name` constrained to a DV_CODED_TEXT with one code (`name/defining_code`):
+ * `{ nameCode }`, else nothing.
+ */
+function codedNameConstraint(
+  obj: openehr_am.C_OBJECT,
+): { nameCode: { terminology: string; code: string } } | undefined {
+  const attrs = (obj as { attributes?: openehr_am.C_ATTRIBUTE[] }).attributes;
+  const nameAttr = attrs?.find((a) => a.rm_attribute_name === "name");
+  const dv = (nameAttr as { children?: openehr_am.C_OBJECT[] } | undefined)?.children?.[0] as
+    | { rm_type_name?: string; attributes?: openehr_am.C_ATTRIBUTE[] }
+    | undefined;
+  if (dv?.rm_type_name !== "DV_CODED_TEXT") return undefined;
+  const codeAttr = dv.attributes?.find((a) => a.rm_attribute_name === "defining_code");
+  const phrase = (codeAttr as { children?: unknown[] } | undefined)?.children?.[0] as
+    | { terminology_id?: unknown; code_list?: unknown }
+    | undefined;
+  const list = phrase?.code_list;
+  const tid = phrase?.terminology_id as string | { value?: string } | undefined;
+  const terminology = typeof tid === "string" ? tid : tid?.value;
+  if (!terminology || !Array.isArray(list) || list.length !== 1) return undefined;
+  return { nameCode: { terminology, code: String(list[0]) } };
+}
+
 /** Copy node metadata without inheriting `children`/`inputs` from base. */
 /**
  * Several value types for one ELEMENT. The coded/plain text pair
@@ -850,7 +874,7 @@ export class WebTemplateBuilder {
     nameFallback = true,
   ): Pick<
     WebTemplateNode,
-    "id" | "name" | "localizedName" | "localizedNames" | "localizedDescriptions"
+    "id" | "name" | "localizedName" | "localizedNames" | "localizedDescriptions" | "nameCode"
   > {
     const resolved = this.labelResolver.resolveNode(obj, undefined, {
       applyL10nAnnotations: false,
@@ -865,6 +889,7 @@ export class WebTemplateBuilder {
       localizedName: display.text,
       localizedNames: resolved.localizedNames,
       localizedDescriptions: resolved.localizedDescriptions,
+      ...(this.dialect === "ehrbase" ? codedNameConstraint(obj) : {}),
     };
   }
 
@@ -1710,6 +1735,7 @@ export class WebTemplateBuilder {
           leaf.localizedDescriptions = fields.localizedDescriptions;
         }
       }
+      if (this.dialect === "ehrbase") Object.assign(leaf, codedNameConstraint(obj));
       return this.decorateWithAnnotations(leaf, obj);
     }
     return this.buildUnconstrainedElement(obj, aqlPath, shell);

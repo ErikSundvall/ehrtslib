@@ -150,3 +150,115 @@ Deno.test("ehrbaseDurationValue composes DV_DURATION parts", () => {
   assertEquals(ehrbaseDurationValue({ hour: 1, minute: 30 }), "PT1H30M");
   assertEquals(ehrbaseDurationValue({ year: 1, week: 2, day: 1 }), "P1Y15D");
 });
+
+const CTX = {
+  "ctx/language": "en",
+  "ctx/territory": "SE",
+  "ctx/composer_name": "Test Composer",
+  "ctx/time": "2024-01-02T10:00:00Z",
+};
+
+Deno.test("ehrbase dialect: ctx/participation_* fill the context and every entry", async () => {
+  const { ehrbase, plain } = await setup();
+  const flat: FlatPayload = {
+    ...CTX,
+    "ctx/id_namespace": "NS",
+    "ctx/id_scheme": "SCHEME",
+    "ctx/participation_name": "Dr. A",
+    "ctx/participation_function": "requester",
+    "ctx/participation_mode": "face-to-face communication",
+    "ctx/participation_id": "199",
+    "ctx/participation_name:1": "Nurse B",
+    "ctx/participation_function:1": "performer",
+    "ctx/participation_mode:1": "216",
+    [`${OBS}/systolic|magnitude`]: 120,
+    [`${OBS}/systolic|unit`]: "mm[Hg]",
+  };
+  const { composition, issues } = read(flat, ehrbase, "ehrbase");
+  const comp = composition as Rm;
+  assertEquals(issues.filter((i) => i.kind === "unknown-key"), []);
+  for (const list of [comp.context.participations, comp.content[0].other_participations]) {
+    assertEquals(list.length, 2);
+    assertEquals(list[0].performer, {
+      _type: "PARTY_IDENTIFIED",
+      name: "Dr. A",
+      external_ref: {
+        _type: "PARTY_REF",
+        type: "PARTY",
+        namespace: "NS",
+        id: { _type: "GENERIC_ID", value: "199", scheme: "SCHEME" },
+      },
+    });
+    assertEquals(list[0].function.value, "requester");
+    assertEquals(list[0].mode.defining_code.code_string, "216");
+    assertEquals(list[0].mode.value, "face-to-face communication");
+    assertEquals(list[1].performer.name, "Nurse B");
+    assertEquals(list[1].mode.defining_code.code_string, "216");
+  }
+  // The default dialect is unchanged: the keys are ignored with a warning.
+  const unchanged = read(flat, plain);
+  assertEquals(unchanged.composition.context.participations, undefined);
+  assert(unchanged.issues.some((i) => i.path === "ctx/participation_name"));
+});
+
+Deno.test("ehrbase dialect: ctx facility is a PARTY with the ctx id namespace and scheme", async () => {
+  const { ehrbase, plain } = await setup();
+  const flat: FlatPayload = {
+    ...CTX,
+    "ctx/id_namespace": "NS",
+    "ctx/id_scheme": "SCHEME",
+    "ctx/health_care_facility|name": "Hospital",
+    "ctx/health_care_facility|id": "9091",
+  };
+  const facility = (read(flat, ehrbase, "ehrbase").composition as Rm).context.health_care_facility;
+  assertEquals(facility.external_ref.type, "PARTY");
+  assertEquals(facility.external_ref.namespace, "NS");
+  assertEquals(facility.external_ref.id.scheme, "SCHEME");
+  const other = (read(flat, plain).composition as Rm).context.health_care_facility;
+  assertEquals(other.external_ref.type, "ORGANISATION");
+});
+
+Deno.test("ehrbase dialect: a name constrained to coded text is written as DV_CODED_TEXT", async () => {
+  const { operationalTemplate } = parseOptXml(
+    await Deno.readTextFile(new URL("../../../opt14/ips.v0.opt", import.meta.url)),
+  );
+  const pathOf = (node: any, id: string, prefix: string): string | undefined => {
+    const here = prefix ? `${prefix}/${node.id}` : node.id;
+    if (node.id === id) return here;
+    for (const child of node.children ?? []) {
+      const hit = pathOf(child, id, here);
+      if (hit) return hit;
+    }
+    return undefined;
+  };
+  for (const dialect of ["ehrbase", undefined] as const) {
+    const wt = buildWebTemplate(operationalTemplate, dialect ? { dialect } : {});
+    const path = pathOf(wt.tree, "global_exclusion_of_adverse_reactions", "")!;
+    const payload: FlatPayload = { ...CTX, [path]: "No known allergies" };
+    const comp = read(payload, wt, dialect).composition as Rm;
+    const element = findElement(comp, "at0002");
+    assert(element, "element at0002");
+    if (dialect) {
+      assertEquals(element.name, {
+        _type: "DV_CODED_TEXT",
+        value: "Global exclusion of adverse reactions",
+        defining_code: {
+          _type: "CODE_PHRASE",
+          terminology_id: { _type: "TERMINOLOGY_ID", value: "local" },
+          code_string: "at0007",
+        },
+      });
+    } else {
+      assertEquals(element.name._type, "DV_TEXT");
+    }
+  }
+});
+
+Deno.test("ehrbase profile: Web Template root is the composition name; template id stays available", async () => {
+  const { operationalTemplate } = parseOptXml(await Deno.readTextFile(OPT));
+  assertEquals(buildWebTemplate(operationalTemplate, { cdrProfile: "ehrbase" }).tree.id, ROOT);
+  assertEquals(
+    buildWebTemplate(operationalTemplate, { cdrProfile: "ehrbase", treeRootId: "template" }).tree.id,
+    "ehrbase_blood_pressure_simple.de.v0",
+  );
+});

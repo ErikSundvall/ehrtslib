@@ -11,6 +11,11 @@
  * @see docs/SIMPLIFIED_FORMATS.md "EHRbase dialect"
  */
 
+import {
+  openEhrGroupCode,
+  openEhrGroupRubric,
+  PARTICIPATION_MODE_GROUP,
+} from "../../term/openehr_group_rubrics.ts";
 import type { FlatPayload, WebTemplateNode } from "./types.ts";
 
 type RmObject = Record<string, unknown>;
@@ -111,6 +116,8 @@ export function ehrbaseCodedText(
   // Only a terminology (EHRbase writes this for a dropped value): nothing to keep.
   if (code == null && value == null) return undefined;
   if (terminology == null && input?.terminology) terminology = input.terminology;
+  // EVENT.math_function codes always come from openEHR's terminology.
+  if (terminology == null && node.id === "math_function") terminology = "openehr";
   if (code != null) fromList((i) => i.value === code);
   else if (value != null) fromList((i) => label(i) === value);
 
@@ -181,4 +188,176 @@ export function compactFlatIndexes(flat: FlatPayload): FlatPayload {
     out[renamed.join("/") + rest] = flat[key];
   }
   return out;
+}
+
+const PARTICIPATION_CTX = /^ctx\/participation_(name|function|mode|id|id_namespace|id_scheme)(?::(\d+))?$/;
+
+/**
+ * `ctx/participation_*` as the SDK reads it (`DefaultValues.buildParticipation`):
+ * `participation_name:0`, `_function`, `_mode`, `_id`, `_id_namespace`,
+ * `_id_scheme` (defaulting to `ctx/id_namespace` and `ctx/id_scheme`), one PARTICIPATION per `:n` (no index = 0). A performer with a
+ * name or an id is a PARTY_IDENTIFIED (an id becomes a PARTY `external_ref`),
+ * else PARTY_SELF. `mode` is a participation-mode code or rubric. Returns the
+ * participations in index order and the keys it did not understand.
+ */
+export function ehrbaseCtxParticipations(
+  flat: FlatPayload,
+): { participations: RmObject[]; unknown: string[] } {
+  const byIndex = new Map<number, Record<string, string>>();
+  const unknown: string[] = [];
+  for (const [key, value] of Object.entries(flat)) {
+    if (!key.startsWith("ctx/participation") || value == null) continue;
+    const m = PARTICIPATION_CTX.exec(key);
+    if (!m || typeof value === "object") {
+      unknown.push(key);
+      continue;
+    }
+    const index = m[2] ? Number(m[2]) : 0;
+    const fields = byIndex.get(index) ?? {};
+    fields[m[1]] = String(value);
+    byIndex.set(index, fields);
+  }
+  // `ctx/id_namespace` and `ctx/id_scheme` fill the performer ids that lack them.
+  const shared: Record<string, string> = {};
+  for (const k of ["id_namespace", "id_scheme"]) {
+    const v = flat[`ctx/${k}`];
+    if (v != null && typeof v !== "object") shared[k] = String(v);
+  }
+  const participations = [...byIndex.entries()]
+    .sort(([a], [b]) => a - b)
+    .map(([, f]) => participation({ ...shared, ...f }, unknown));
+  return { participations, unknown };
+}
+
+function participation(f: Record<string, string>, unknown: string[]): RmObject {
+  const out: RmObject = { _type: "PARTICIPATION" };
+  let performer: RmObject;
+  if (f.name != null || f.id != null) {
+    performer = { _type: "PARTY_IDENTIFIED" };
+    if (f.name != null) performer.name = f.name;
+    if (f.id != null) {
+      const id: RmObject = { _type: "GENERIC_ID", value: f.id };
+      if (f.id_scheme != null) id.scheme = f.id_scheme;
+      const ref: RmObject = { _type: "PARTY_REF", type: "PARTY", id };
+      if (f.id_namespace != null) ref.namespace = f.id_namespace;
+      performer.external_ref = ref;
+    }
+  } else {
+    performer = { _type: "PARTY_SELF" };
+  }
+  out.performer = performer;
+  if (f.function != null) out.function = { _type: "DV_TEXT", value: f.function };
+  if (f.mode != null) {
+    const code = openEhrGroupRubric(PARTICIPATION_MODE_GROUP, f.mode) != null
+      ? f.mode
+      : openEhrGroupCode(PARTICIPATION_MODE_GROUP, f.mode);
+    if (code == null) {
+      unknown.push(`participation mode "${f.mode}"`);
+    } else {
+      out.mode = {
+        _type: "DV_CODED_TEXT",
+        value: openEhrGroupRubric(PARTICIPATION_MODE_GROUP, code),
+        defining_code: {
+          _type: "CODE_PHRASE",
+          terminology_id: { _type: "TERMINOLOGY_ID", value: "openehr" },
+          code_string: code,
+        },
+      };
+    }
+  }
+  return out;
+}
+
+/**
+ * Put the participations on the EVENT_CONTEXT and on every ENTRY that has
+ * none, as the SDK does. Returns whether a context received them.
+ */
+export function applyCtxParticipations(comp: RmObject, participations: RmObject[]): void {
+  if (!participations.length) return;
+  const copy = () => JSON.parse(JSON.stringify(participations)) as RmObject[];
+  const context = comp.context as RmObject | undefined;
+  if (context && !(Array.isArray(context.participations) && context.participations.length)) {
+    context.participations = copy();
+  }
+  const visit = (item: unknown): void => {
+    if (!item || typeof item !== "object") return;
+    const obj = item as RmObject;
+    if (ENTRY_TYPES.has(String(obj._type))) {
+      if (!(Array.isArray(obj.other_participations) && obj.other_participations.length)) {
+        obj.other_participations = copy();
+      }
+      return;
+    }
+    if (Array.isArray(obj.items)) obj.items.forEach(visit);
+  };
+  if (Array.isArray(comp.content)) comp.content.forEach(visit);
+}
+
+const ENTRY_TYPES = new Set(["OBSERVATION", "EVALUATION", "INSTRUCTION", "ACTION", "ADMIN_ENTRY"]);
+
+const ARCHETYPE_IN_PATH = /\[(openEHR-EHR-[^\]\s,]+)/g;
+
+/** Archetype id of the last archetype root in an AQL path. */
+function lastArchetypeId(aqlPath: string): string {
+  let id = "";
+  for (const m of aqlPath.matchAll(ARCHETYPE_IN_PATH)) id = m[1];
+  return id;
+}
+
+/**
+ * Template nodes whose `name` is constrained to one coded text
+ * (`WebTemplateNode.nameCode`), keyed `archetype|node id|name`.
+ */
+export function codedNameIndex(
+  root: WebTemplateNode,
+): Map<string, { terminology: string; code: string }> {
+  const index = new Map<string, { terminology: string; code: string }>();
+  const visit = (node: WebTemplateNode): void => {
+    if (node.nameCode && node.nodeId && node.aqlPath) {
+      const names = [node.name, node.localizedName, ...Object.values(node.localizedNames ?? {})];
+      for (const name of names) {
+        if (name) index.set(`${lastArchetypeId(node.aqlPath)}|${node.nodeId}|${name}`, node.nameCode);
+      }
+    }
+    node.children?.forEach(visit);
+  };
+  visit(root);
+  return index;
+}
+
+/**
+ * Write the name of each LOCATABLE whose template constrains the name to a
+ * coded text as a DV_CODED_TEXT (value kept, code from the constraint).
+ */
+export function applyCodedNames(
+  comp: RmObject,
+  index: Map<string, { terminology: string; code: string }>,
+): void {
+  if (!index.size) return;
+  const visit = (item: unknown, archetype: string): void => {
+    if (!item || typeof item !== "object") return;
+    if (Array.isArray(item)) return item.forEach((i) => visit(i, archetype));
+    const obj = item as RmObject;
+    const details = obj.archetype_details as { archetype_id?: { value?: string } } | undefined;
+    const here = details?.archetype_id?.value ?? archetype;
+    const name = obj.name as RmObject | undefined;
+    if (name && name._type === "DV_TEXT" && typeof obj.archetype_node_id === "string") {
+      const hit = index.get(`${here}|${obj.archetype_node_id}|${name.value}`);
+      if (hit) {
+        obj.name = {
+          _type: "DV_CODED_TEXT",
+          value: name.value,
+          defining_code: {
+            _type: "CODE_PHRASE",
+            terminology_id: { _type: "TERMINOLOGY_ID", value: hit.terminology },
+            code_string: hit.code,
+          },
+        };
+      }
+    }
+    for (const [key, value] of Object.entries(obj)) {
+      if (key !== "name" && value && typeof value === "object") visit(value, here);
+    }
+  };
+  visit(comp, "");
 }

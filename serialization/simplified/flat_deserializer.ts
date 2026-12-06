@@ -20,8 +20,12 @@ import {
 import { templateAttributes } from "./flat_serializer.ts";
 import type { FlatDialect, FlatPayload, WebTemplate, WebTemplateNode } from "./types.ts";
 import {
+  applyCodedNames,
+  applyCtxParticipations,
+  codedNameIndex,
   compactFlatIndexes,
   defaultMathFunction,
+  ehrbaseCtxParticipations,
   ehrbaseCodedText,
   ehrbaseDurationValue,
   INTERVAL_EVENT_ATTRIBUTES,
@@ -253,6 +257,7 @@ export class FlatDeserializer {
       if (name) this.roots.add(normalizeWebTemplateId(name));
       if (name && this.ehrbase) this.roots.add(ehrbaseWebTemplateId(name));
     }
+    this.codedNames = codedNameIndex(tree);
     this.indexNodes(tree.children ?? [], "", []);
     this.localCodes = localCodesByArchetype(tree);
   }
@@ -302,6 +307,7 @@ export class FlatDeserializer {
       const basePath = pipeIdx === -1 ? key : key.slice(0, pipeIdx);
       const suffix = pipeIdx === -1 ? "" : key.slice(pipeIdx + 1);
 
+      if (key.startsWith("ctx/participation") && this.ehrbase) continue; // read below
       if (key.startsWith("ctx/")) {
         if (typeof value === "object") continue;
         const fieldId = basePath.slice(4).replace(/:\d+$/, "");
@@ -383,12 +389,32 @@ export class FlatDeserializer {
     if (this.ehrbase) this.defaultMathFunctions(comp);
 
     // ctx/ and RM defaults fill only what the paths did not set.
-    applyFlatContextDefaults(comp, this.webTemplate, ctx, this.issues, this.options);
+    applyFlatContextDefaults(comp, this.webTemplate, ctx, this.issues, {
+      ...this.options,
+      dialect: this.options.dialect,
+    });
     applyFlatRmDefaults(comp, this.webTemplate, flat, this.issues, this.options);
     reportMissingActionState(comp, this.issues);
+    applyCodedNames(comp, this.codedNames);
+    if (this.ehrbase) {
+      const { participations, unknown } = ehrbaseCtxParticipations(flat);
+      applyCtxParticipations(comp, participations);
+      for (const key of unknown) {
+        this.issues.push({
+          path: key,
+          severity: "warning",
+          kind: "unknown-key",
+          message: key.startsWith("ctx/")
+            ? `unknown ctx field "${key.slice(4)}"; ignored`
+            : `${key}: not a participation mode; ignored`,
+        });
+      }
+    }
 
     return comp;
   }
+
+  private codedNames: ReturnType<typeof codedNameIndex> = new Map();
 
   private get ehrbase(): boolean {
     return this.options.dialect === "ehrbase";

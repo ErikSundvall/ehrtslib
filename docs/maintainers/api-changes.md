@@ -96,3 +96,4 @@ Classic BMM 2 names that shipped on tag `v0.2` are removed from the hand-written
 
 `P_BMM_GENERIC_PARAMETER`, `P_BMM_OPEN_TYPE`, and `P_BMM_SCHEMA_DESCRIPTOR` stay.
 BMM files still name those classes in `_type`.
+- **Behaviour.** Default `cdrProfile: "ehrbase"` now uses the composition name as the Web Template root (`treeRootId: "name"`), as EHRbase does; it was the template id (#321). Pass `treeRootId: "template"` for the old root. New `dialect: "ehrbase"` on `buildWebTemplate` and the FLAT deserializer reads EHRbase-style FLAT (see `docs/SIMPLIFIED_FORMATS.md`). The OPT 1.4 parser reads `C_CODE_REFERENCE` terminology from `referenceSetUri`, which changes the contribution-builder template hash of templates that use it.

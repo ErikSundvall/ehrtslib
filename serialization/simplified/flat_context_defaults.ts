@@ -36,6 +36,11 @@ export type CtxFields = Map<string, Record<string, Primitive>>;
 export type ContextDefaults = "apply" | "none";
 
 export interface FlatContextOptions {
+  /**
+   * `"ehrbase"`: the context facility's `external_ref` is a PARTY (not
+   * ORGANISATION) and takes `ctx/id_namespace` and `ctx/id_scheme`, as the SDK does.
+   */
+  dialect?: "ehrtslib" | "ehrbase";
   /** Default `"apply"`. See {@link ContextDefaults}. */
   contextDefaults?: ContextDefaults;
   /**
@@ -200,7 +205,7 @@ class ContextDefaulter {
     private wt: WebTemplate,
     private ctx: CtxFields,
     private issues: FlatRmDefaultIssue[],
-    options: FlatContextOptions,
+    private options: FlatContextOptions,
   ) {
     this.apply = (options.contextDefaults ?? "apply") === "apply";
     this.clock = options.clock === undefined
@@ -298,7 +303,16 @@ class ContextDefaulter {
       const facility: RmObject = { _type: "PARTY_IDENTIFIED" };
       if (name != null) facility.name = String(name);
       if (hcf.id != null) {
-        facility.external_ref = { ...partyRef(hcf.id, hcf), type: "ORGANISATION" };
+        if (this.options.dialect === "ehrbase") {
+          const shared: Record<string, Primitive> = {};
+          for (const k of ["id_scheme", "id_namespace"]) {
+            const v = bare(get(k));
+            if (v != null) shared[k] = v;
+          }
+          facility.external_ref = partyRef(hcf.id, { ...shared, ...hcf });
+        } else {
+          facility.external_ref = { ...partyRef(hcf.id, hcf), type: "ORGANISATION" };
+        }
       }
       ctx.health_care_facility = facility;
     }

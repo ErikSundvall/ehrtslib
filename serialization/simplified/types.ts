@@ -56,6 +56,12 @@ export interface WebTemplateNode {
   max: number;
   aqlPath: string;
   inContext?: boolean;
+  /**
+   * ehrtslib extension, set with `dialect: "ehrbase"` when the template
+   * constrains the node's `name` to one coded text: the FLAT reader then
+   * writes the name as a DV_CODED_TEXT with this code.
+   */
+  nameCode?: { terminology: string; code: string };
   dependsOn?: string[];
   inputs?: WebTemplateInput[];
   children?: WebTemplateNode[];
