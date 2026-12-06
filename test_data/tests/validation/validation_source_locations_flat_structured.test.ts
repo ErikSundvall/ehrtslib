@@ -26,7 +26,8 @@ const BP_OPT_XML = await Deno.readTextFile(
 );
 const { operationalTemplate: BP_OPT } = parseOptXml(BP_OPT_XML);
 const BP_WT = buildWebTemplate(BP_OPT);
-const ROOT = "ehrbase_blood_pressure_simple.de.v0";
+// EHRbase profile (default): the root is the composition name.
+const ROOT = "encounter_training_sample";
 
 Deno.test("detectJsonSourceFormat - identifies canonical, FLAT, and STRUCTURED JSON", () => {
   assertEquals(

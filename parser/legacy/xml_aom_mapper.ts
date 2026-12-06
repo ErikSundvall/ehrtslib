@@ -656,6 +656,13 @@ function parseCTerminologyCode(
 
   const tid = terminologyIdValue(n.terminology_id ?? n.terminologyId);
   if (tid) t.terminology_id = tid;
+  // OPT 1.4 `C_CODE_REFERENCE` names its terminology or value set in
+  // `referenceSetUri` (optionally `terminology:<id>`) instead of
+  // `terminology_id`.
+  const refUri = n.referenceSetUri ?? n.reference_set_uri;
+  if (!t.terminology_id && typeof refUri === "string" && refUri.trim()) {
+    t.terminology_id = refUri.trim().replace(/^terminology:/, "");
+  }
 
   const fromList = asArray(n.code_list).map(String);
   const fromConstraint = asArray(n.constraint).filter((x) =>
