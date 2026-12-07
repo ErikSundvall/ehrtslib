@@ -36,6 +36,7 @@ import {
   DEFAULT_JSON_DESERIALIZATION_CONFIG,
 } from './json_config.ts';
 import { validateDeserializedInstance } from '../common/post_deserialize_validation.ts';
+import { isAbstractType } from '../../meta/mod.ts';
 import {
   declaredAttributeSlot,
   isDerivedRmProperty,
@@ -299,10 +300,10 @@ export class JsonConfigurableDeserializer {
   }
 
   /**
-   * Strict mode: abstract or polymorphic slots need an explicit `_type`.
-   * Concrete non-polymorphic slots (CODE_PHRASE, TERMINOLOGY_ID, …) may still
-   * be inferred. This runs before type inference so an abstract type such as
-   * PARTY_PROXY is not chosen as a best guess.
+   * Strict mode: abstract declared slots need an explicit `_type`. Concrete
+   * declared types (including those with subtypes, e.g. DV_TEXT) may omit it.
+   * This runs before type inference so an abstract type such as PARTY_PROXY is
+   * not chosen as a best guess.
    */
   private rejectMissingTypeOnAbstractSlot(
     obj: Record<string, unknown>,
@@ -315,7 +316,7 @@ export class JsonConfigurableDeserializer {
     const slot = declaredAttributeSlot(parentType, propertyName);
     if (!slot?.requiresTypeTag) return;
     throw this.deserializationError(
-      `Missing ${this.config.typePropertyName} for attribute '${propertyName}' on ${parentType}: declared type '${slot.typeName}' is abstract or polymorphic`,
+      `Missing ${this.config.typePropertyName} for attribute '${propertyName}' on ${parentType}: declared type '${slot.typeName}' is abstract`,
       JSON.stringify(obj),
       undefined,
       jsonPointer,
@@ -414,13 +415,21 @@ export class JsonConfigurableDeserializer {
     if (obj[this.config.typePropertyName]) {
       return obj[this.config.typePropertyName];
     }
+
+    // Strategy 2: ITS-JSON implied type — concrete declared slot, not shape guess
+    if (parentType && propertyName) {
+      const slot = declaredAttributeSlot(parentType, propertyName);
+      if (slot?.isRmObject && !isAbstractType(slot.typeName)) {
+        return slot.typeName;
+      }
+    }
     
-    // Strategy 2: Expected type
+    // Strategy 3: Expected type
     if (expectedType) {
       return expectedType;
     }
     
-    // Strategy 3: Type inference from context
+    // Strategy 4: Type inference from context
     if (parentType && propertyName) {
       const inferred = TypeInferenceEngine.inferType(propertyName, parentType, obj);
       if (inferred) {
@@ -428,7 +437,7 @@ export class JsonConfigurableDeserializer {
       }
     }
     
-    // Strategy 4: Type inference from structure
+    // Strategy 5: Type inference from structure
     const structureInferred = TypeInferenceEngine.inferFromStructure(obj);
     if (structureInferred) {
       return structureInferred;

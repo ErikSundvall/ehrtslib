@@ -3,15 +3,22 @@
  * 
  * Simplified, non-configurable deserializer for canonical openEHR JSON.
  * This class is optimized for performance and minimal code size - it always:
- * - Requires _type fields (no type inference)
+ * - Infers an omitted `_type` only from the RM attribute's declared type, and
+ *   only when that type is concrete (see below)
  * - Uses strict mode (fails on unknown types)
  * - Follows openEHR ITS-JSON specification strictly
  * - Does not support terse format parsing
  * 
- * **Important**: The openEHR ITS-JSON specification allows the _type field to be
- * omitted in some cases where the type can be inferred from context. However, this
- * deserializer REQUIRES _type fields and will throw errors if they are missing.
- * For flexible deserialization with type inference, use JsonConfigurableDeserializer.
+ * **Omitted `_type`**: the openEHR JSON schemas (ITS-JSON) require `_type` only
+ * where the RM attribute's declared type is abstract (`ITEM_STRUCTURE`,
+ * `PARTY_PROXY`, `DATA_VALUE`, `UID_BASED_ID`, ...). Where the declared type is
+ * concrete, an object without `_type` is an instance of exactly that type, even
+ * when the type has subtypes (an `ELEMENT.name` without `_type` is a `DV_TEXT`,
+ * never guessed to be a `DV_CODED_TEXT` from its shape). This deserializer
+ * applies that rule and nothing else: no inference from the object's shape. An
+ * object that has no `_type` and whose declared type is abstract (or unknown)
+ * is an error. For shape-based inference and other options, use
+ * JsonConfigurableDeserializer.
  * 
  * For configurable deserialization, use JsonConfigurableDeserializer instead.
  * 
@@ -30,6 +37,8 @@ import {
   DeserializationError,
   TypeNotFoundError,
 } from '../common/errors.ts';
+import { isAbstractType } from '../../meta/mod.ts';
+import { declaredAttributeSlot } from './canonical_rm_values.ts';
 
 /**
  * Canonical JSON Deserializer - Canonical openEHR JSON only
@@ -66,11 +75,17 @@ export class JsonCanonicalDeserializer {
    * Convert a plain JSON object to an RM object
    * 
    * @param obj - Plain JSON object
+   * @param parentType - RM type of the object holding this value (if any)
+   * @param propertyName - Attribute of `parentType` holding this value (if any)
    * @returns Deserialized RM object
    * @throws DeserializationError if type cannot be determined
    * @throws TypeNotFoundError if type is not registered
    */
-  private fromJsonObject<T = any>(obj: any): T {
+  private fromJsonObject<T = any>(
+    obj: any,
+    parentType?: string,
+    propertyName?: string,
+  ): T {
     // Handle primitives
     if (obj === null || obj === undefined) {
       return obj;
@@ -82,15 +97,21 @@ export class JsonCanonicalDeserializer {
     
     // Handle arrays
     if (Array.isArray(obj)) {
-      return obj.map(item => this.fromJsonObject(item)) as T;
+      return obj.map(item => this.fromJsonObject(item, parentType, propertyName)) as T;
     }
     
-    // Get type from _type field - required in canonical format
-    const typeName = obj[this.TYPE_PROPERTY];
+    // `_type` if present; otherwise the attribute's declared type when concrete
+    const typeName = obj[this.TYPE_PROPERTY] ??
+      this.declaredConcreteType(parentType, propertyName);
     
     if (!typeName) {
+      const slot = declaredAttributeSlot(parentType, propertyName);
       throw new DeserializationError(
-        'Cannot determine type for object: _type field is required in canonical JSON (canonical deserializer, strict mode). Note: The openEHR spec allows _type to be omitted in some cases, but this deserializer requires it.',
+        slot?.isRmObject
+          ? `Missing _type for attribute '${propertyName}' of ${parentType}: its declared type ${slot.typeName} is abstract, so _type is required`
+          : `Cannot determine type for object: _type is missing and no RM attribute type is known for ${
+            parentType ? `'${propertyName}' of ${parentType}` : 'the root object'
+          }`,
         JSON.stringify(obj)
       );
     }
@@ -117,7 +138,7 @@ export class JsonCanonicalDeserializer {
       
       // Recursively deserialize property
       try {
-        instance[key] = this.fromJsonObject(value);
+        instance[key] = this.fromJsonObject(value, typeName, key);
       } catch (error) {
         throw new DeserializationError(
           `Failed to deserialize property '${key}' of ${typeName}: ${
@@ -130,5 +151,19 @@ export class JsonCanonicalDeserializer {
     }
     
     return instance as T;
+  }
+
+  /**
+   * Declared RM type of `parentType.propertyName` when it is a concrete RM
+   * class (an omitted `_type` then means exactly that class).
+   */
+  private declaredConcreteType(
+    parentType: string | undefined,
+    propertyName: string | undefined,
+  ): string | undefined {
+    const slot = declaredAttributeSlot(parentType, propertyName);
+    return slot?.isRmObject && !isAbstractType(slot.typeName)
+      ? slot.typeName
+      : undefined;
   }
 }
