@@ -8,6 +8,10 @@ Add an entry under **Unreleased** in every PR that changes user-visible behaviou
 
 ## [Unreleased]
 
+## [0.21.0] - 2026-12-07
+
+- **FLAT dialect.** `buildWebTemplate` and the FLAT deserializer accept `dialect: "ehrbase"` to read that dialect's INPUT and OUTPUT FLAT. The default remains `dialect: "ehrtslib"`. The FLAT reader no longer drops a repeat when keys arrive out of index order (both dialects). Default `cdrProfile: "ehrbase"` now uses the composition name as the Web Template root (`treeRootId: "name"`); pass `treeRootId: "template"` for the old root. The OPT 1.4 parser reads `C_CODE_REFERENCE` terminology from `referenceSetUri`, which changes the contribution-builder template hash of templates that use it. Web Template labels for external-terminology codes are taken from `term_definitions` keyed `terminology::code` ([#342](https://github.com/ErikSundvall/ehrtslib/pull/342)).
+
 - **Serialization (JSON).** Strict canonical JSON deserialization (`CANONICAL_JSON_DESERIALIZE_CONFIG`) and `JsonCanonicalDeserializer` now treat an omitted `_type` as the declared type when that type is concrete (for example `COMPOSITION.name` as `DV_TEXT`), matching openEHR ITS-JSON. `_type` is still required for abstract slots such as `DATA_VALUE` and `PARTY_PROXY` ([#341](https://github.com/ErikSundvall/ehrtslib/issues/341)).
 
 ## [0.20.0] - 2026-11-26
