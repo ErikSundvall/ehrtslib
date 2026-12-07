@@ -1,0 +1,1657 @@
+[
+ {
+  "file": "009d301e6e-Composition-mii-exa-test-data-patient-6-encounter-1.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/fall/toOpenEHR/output/Composition-mii-exa-test-data-patient-6-encounter-1.json"
+   }
+  ]
+ },
+ {
+  "file": "01fc45eb0f-Composition-mii-exa-test-data-patient-1-encounter-2.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/fall/toOpenEHR/output/Composition-mii-exa-test-data-patient-1-encounter-2.json"
+   }
+  ]
+ },
+ {
+  "file": "05d8f81e93-Composition-mii-exa-test-data-patient-3-prozedur-2.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/procedure/toOpenEHR/output/Composition-mii-exa-test-data-patient-3-prozedur-2.json"
+   }
+  ]
+ },
+ {
+  "file": "05e08ff148-Composition-mii-exa-test-data-patient-9-medadmin-1.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/medikationsverabreichung/toOpenEHR/output/Composition-mii-exa-test-data-patient-9-medadmin-1.json"
+   }
+  ]
+ },
+ {
+  "file": "05f97b222e-Composition-mii-exa-test-data-patient-1-todesursache-1.json",
+  "sources": [
+   {
+    "repo": "https://github.com/SevKohler/FHIRconnect-mapping-lib",
+    "commit": "2ba7cf5dc9c37d135e06571ae0a8e58b702b3471",
+    "path": "projects/org.highmed/KDS/resources/examples/todesursache/openehr/Composition-mii-exa-test-data-patient-1-todesursache-1.json"
+   },
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/todesursache/toOpenEHR/output/Composition-mii-exa-test-data-patient-1-todesursache-1.json"
+   }
+  ]
+ },
+ {
+  "file": "073a30b111-Composition-mii-exa-test-data-patient-6-labrequest-1.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/laborauftrag/toOpenEHR/output/Composition-mii-exa-test-data-patient-6-labrequest-1.json"
+   }
+  ]
+ },
+ {
+  "file": "0825c66556-Composition-mii-exa-test-data-patient-8-diagnose-1.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/diagnose/toOpenEHR/output/Composition-mii-exa-test-data-patient-8-diagnose-1.json"
+   }
+  ]
+ },
+ {
+  "file": "083e668db2-Composition-mii-exa-test-data-patient-1-medstatement-1.json",
+  "sources": [
+   {
+    "repo": "https://github.com/SevKohler/FHIRconnect-mapping-lib",
+    "commit": "2ba7cf5dc9c37d135e06571ae0a8e58b702b3471",
+    "path": "projects/org.highmed/KDS/resources/examples/medikationseintrag/openehr/Composition-mii-exa-test-data-patient-1-medstatement-1.json"
+   },
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/medikationseintrag/toOpenEHR/output/Composition-mii-exa-test-data-patient-1-medstatement-1.json"
+   }
+  ]
+ },
+ {
+  "file": "0b45ba81c0-Composition-mii-exa-test-data-patient-9-prozedur-1.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/procedure/toOpenEHR/output/Composition-mii-exa-test-data-patient-9-prozedur-1.json"
+   }
+  ]
+ },
+ {
+  "file": "0c389902e9-Composition-mii-exa-test-data-patient-6-labreport-1.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/laborbericht/toOpenEHR/output/Composition-mii-exa-test-data-patient-6-labreport-1.json"
+   }
+  ]
+ },
+ {
+  "file": "0d9724f421-Composition-mii-exa-test-data-patient-8-medadmin-2.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/medikationsverabreichung/toOpenEHR/output/Composition-mii-exa-test-data-patient-8-medadmin-2.json"
+   }
+  ]
+ },
+ {
+  "file": "0e7f907f9c-Composition-mii-exa-test-data-patient-1.json",
+  "sources": [
+   {
+    "repo": "https://github.com/SevKohler/FHIRconnect-mapping-lib",
+    "commit": "2ba7cf5dc9c37d135e06571ae0a8e58b702b3471",
+    "path": "projects/org.highmed/KDS/resources/examples/person/openehr/Composition-mii-exa-test-data-patient-1.json"
+   },
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/person/toOpenEHR/output/Composition-mii-exa-test-data-patient-1.json"
+   }
+  ]
+ },
+ {
+  "file": "0f118474ba-Composition-mii-exa-test-data-patient-9-encounter-1.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/fall/toOpenEHR/output/Composition-mii-exa-test-data-patient-9-encounter-1.json"
+   }
+  ]
+ },
+ {
+  "file": "0f7b1f13b3-Composition-mii-exa-test-data-patient-3-prozedur-1.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/procedure/toOpenEHR/output/Composition-mii-exa-test-data-patient-3-prozedur-1.json"
+   }
+  ]
+ },
+ {
+  "file": "0ffb39aede-Composition-mii-exa-test-data-patient-2-medstatement-1.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/medikationseintrag/toOpenEHR/output/Composition-mii-exa-test-data-patient-2-medstatement-1.json"
+   }
+  ]
+ },
+ {
+  "file": "11d3731f76-Composition-mii-exa-test-data-patient-1-encounter-1.json",
+  "sources": [
+   {
+    "repo": "https://github.com/SevKohler/FHIRconnect-mapping-lib",
+    "commit": "2ba7cf5dc9c37d135e06571ae0a8e58b702b3471",
+    "path": "projects/org.highmed/KDS/resources/examples/fall/openehr/Composition-mii-exa-test-data-patient-1-encounter-1.json"
+   },
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/fall/toOpenEHR/output/Composition-mii-exa-test-data-patient-1-encounter-1.json"
+   }
+  ]
+ },
+ {
+  "file": "137ebc1656-Composition-mii-exa-test-data-patient-7-medstatement-2.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/medikationseintrag/toOpenEHR/output/Composition-mii-exa-test-data-patient-7-medstatement-2.json"
+   }
+  ]
+ },
+ {
+  "file": "13e30e4334-Composition-mii-exa-test-data-patient-2-medstatement-4.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/medikationseintrag/toOpenEHR/output/Composition-mii-exa-test-data-patient-2-medstatement-4.json"
+   }
+  ]
+ },
+ {
+  "file": "15d435cd12-Composition-mii-exa-test-data-patient-6-medadmin-1.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/medikationsverabreichung/toOpenEHR/output/Composition-mii-exa-test-data-patient-6-medadmin-1.json"
+   }
+  ]
+ },
+ {
+  "file": "16bc834fda-Composition-mii-exa-test-data-patient-5-consent-1.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/studienteilnahme/toOpenEHR/output/Composition-mii-exa-test-data-patient-5-consent-1.json"
+   }
+  ]
+ },
+ {
+  "file": "1793928718-Composition-mii-exa-test-data-patient-8-vitalstatus-1.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/vitalstatus/toOpenEHR/output/Composition-mii-exa-test-data-patient-8-vitalstatus-1.json"
+   }
+  ]
+ },
+ {
+  "file": "19afe91675-Composition-mii-exa-test-data-patient-10-prozedur-2.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/procedure/toOpenEHR/output/Composition-mii-exa-test-data-patient-10-prozedur-2.json"
+   }
+  ]
+ },
+ {
+  "file": "1b9c497c3a-Composition-mii-exa-test-data-patient-8-medstatement-1.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/medikationseintrag/toOpenEHR/output/Composition-mii-exa-test-data-patient-8-medstatement-1.json"
+   }
+  ]
+ },
+ {
+  "file": "22c2b6e2f4-Composition-mii-exa-test-data-patient-3.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/person/toOpenEHR/output/Composition-mii-exa-test-data-patient-3.json"
+   }
+  ]
+ },
+ {
+  "file": "2884745faa-Composition-mii-exa-test-data-patient-9-labreport-1.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/laborbericht/toOpenEHR/output/Composition-mii-exa-test-data-patient-9-labreport-1.json"
+   }
+  ]
+ },
+ {
+  "file": "2acf896e2c-Composition-mii-exa-test-data-patient-5-encounter-1.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/fall/toOpenEHR/output/Composition-mii-exa-test-data-patient-5-encounter-1.json"
+   }
+  ]
+ },
+ {
+  "file": "2c0b19a7fd-Composition-mii-exa-test-data-patient-11.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/person/toOpenEHR/output/Composition-mii-exa-test-data-patient-11.json"
+   }
+  ]
+ },
+ {
+  "file": "2d920d7a41-Composition-mii-exa-test-data-patient-2-vitalstatus-1.json",
+  "sources": [
+   {
+    "repo": "https://github.com/SevKohler/FHIRconnect-mapping-lib",
+    "commit": "2ba7cf5dc9c37d135e06571ae0a8e58b702b3471",
+    "path": "projects/org.highmed/KDS/resources/examples/vitalstatus/openehr/Composition-mii-exa-test-data-patient-2-vitalstatus-1.json"
+   },
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/vitalstatus/toOpenEHR/output/Composition-mii-exa-test-data-patient-2-vitalstatus-1.json"
+   }
+  ]
+ },
+ {
+  "file": "2ed79a28b6-Composition-mii-exa-test-data-patient-1-diagnose-1.json",
+  "sources": [
+   {
+    "repo": "https://github.com/SevKohler/FHIRconnect-mapping-lib",
+    "commit": "2ba7cf5dc9c37d135e06571ae0a8e58b702b3471",
+    "path": "projects/org.highmed/KDS/resources/examples/diagnose/openehr/Composition-mii-exa-test-data-patient-1-diagnose-1.json"
+   },
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/diagnose/toOpenEHR/output/Composition-mii-exa-test-data-patient-1-diagnose-1.json"
+   }
+  ]
+ },
+ {
+  "file": "2f35001858-Composition-mii-exa-test-data-patient-1-labrequest-1.json",
+  "sources": [
+   {
+    "repo": "https://github.com/SevKohler/FHIRconnect-mapping-lib",
+    "commit": "2ba7cf5dc9c37d135e06571ae0a8e58b702b3471",
+    "path": "projects/org.highmed/KDS/resources/examples/laborauftrag/openehr/Composition-mii-exa-test-data-patient-1-labrequest-1.json"
+   },
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/laborauftrag/toOpenEHR/output/Composition-mii-exa-test-data-patient-1-labrequest-1.json"
+   }
+  ]
+ },
+ {
+  "file": "33115f5b61-Composition-mii-exa-test-data-patient-1-medstatement-3.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/medikationseintrag/toOpenEHR/output/Composition-mii-exa-test-data-patient-1-medstatement-3.json"
+   }
+  ]
+ },
+ {
+  "file": "332fa1e86e-Composition-mii-exa-test-data-patient-3-medadmin-2.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/medikationsverabreichung/toOpenEHR/output/Composition-mii-exa-test-data-patient-3-medadmin-2.json"
+   }
+  ]
+ },
+ {
+  "file": "33ffdfa796-Composition-mii-exa-test-data-patient-9-diagnose-1.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/diagnose/toOpenEHR/output/Composition-mii-exa-test-data-patient-9-diagnose-1.json"
+   }
+  ]
+ },
+ {
+  "file": "353956642d-Composition-mii-exa-test-data-patient-2-medadmin-3.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/medikationsverabreichung/toOpenEHR/output/Composition-mii-exa-test-data-patient-2-medadmin-3.json"
+   }
+  ]
+ },
+ {
+  "file": "3636f2bd90-Composition-mii-exa-test-data-patient-7-medadmin-1.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/medikationsverabreichung/toOpenEHR/output/Composition-mii-exa-test-data-patient-7-medadmin-1.json"
+   }
+  ]
+ },
+ {
+  "file": "3a52819bb2-Composition-mii-exa-test-data-patient-3-medstatement-4.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/medikationseintrag/toOpenEHR/output/Composition-mii-exa-test-data-patient-3-medstatement-4.json"
+   }
+  ]
+ },
+ {
+  "file": "3b2014a3e3-Composition-mii-exa-test-data-patient-7-labreport-1.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/laborbericht/toOpenEHR/output/Composition-mii-exa-test-data-patient-7-labreport-1.json"
+   }
+  ]
+ },
+ {
+  "file": "3e2834381e-Composition-mii-exa-test-data-patient-2-prozedur-2.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/procedure/toOpenEHR/output/Composition-mii-exa-test-data-patient-2-prozedur-2.json"
+   }
+  ]
+ },
+ {
+  "file": "3e6fcd4ece-Composition-mii-exa-test-data-patient-4-labreport-1.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/laborbericht/toOpenEHR/output/Composition-mii-exa-test-data-patient-4-labreport-1.json"
+   }
+  ]
+ },
+ {
+  "file": "3f679f18ca-Composition-mii-exa-test-data-patient-8-prozedur-1.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/procedure/toOpenEHR/output/Composition-mii-exa-test-data-patient-8-prozedur-1.json"
+   }
+  ]
+ },
+ {
+  "file": "402213c91e-Composition-mii-exa-test-data-patient-7-medadmin-2.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/medikationsverabreichung/toOpenEHR/output/Composition-mii-exa-test-data-patient-7-medadmin-2.json"
+   }
+  ]
+ },
+ {
+  "file": "40c797170a-Composition-mii-exa-test-data-patient-8.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/person/toOpenEHR/output/Composition-mii-exa-test-data-patient-8.json"
+   }
+  ]
+ },
+ {
+  "file": "422640871f-Composition-mii-exa-test-data-patient-9.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/person/toOpenEHR/output/Composition-mii-exa-test-data-patient-9.json"
+   }
+  ]
+ },
+ {
+  "file": "42f30f2086-Composition-mii-exa-test-data-patient-5-labrequest-1.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/laborauftrag/toOpenEHR/output/Composition-mii-exa-test-data-patient-5-labrequest-1.json"
+   }
+  ]
+ },
+ {
+  "file": "43a0b29baa-Composition-mii-exa-test-data-patient-8-labrequest-1.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/laborauftrag/toOpenEHR/output/Composition-mii-exa-test-data-patient-8-labrequest-1.json"
+   }
+  ]
+ },
+ {
+  "file": "447b8ff206-Composition-KDS_Prozedur_bundle.json",
+  "sources": [
+   {
+    "repo": "https://github.com/SevKohler/FHIRconnect-mapping-lib",
+    "commit": "2ba7cf5dc9c37d135e06571ae0a8e58b702b3471",
+    "path": "projects/org.highmed/KDS/resources/examples/procedure/openehr/Composition-KDS_Prozedur_bundle.json"
+   },
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/procedure/toOpenEHR/output/Composition-KDS_Prozedur_bundle.json"
+   }
+  ]
+ },
+ {
+  "file": "4630605c45-Composition-mii-exa-test-data-patient-4-encounter-1.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/fall/toOpenEHR/output/Composition-mii-exa-test-data-patient-4-encounter-1.json"
+   }
+  ]
+ },
+ {
+  "file": "4a2b4afb50-Composition-mii-exa-test-data-patient-5-medstatement-2.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/medikationseintrag/toOpenEHR/output/Composition-mii-exa-test-data-patient-5-medstatement-2.json"
+   }
+  ]
+ },
+ {
+  "file": "5262f107d5-Composition-mii-exa-test-data-patient-2-encounter-1.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/fall/toOpenEHR/output/Composition-mii-exa-test-data-patient-2-encounter-1.json"
+   }
+  ]
+ },
+ {
+  "file": "54136740af-Composition-mii-exa-test-data-patient-9-consent-1.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/studienteilnahme/toOpenEHR/output/Composition-mii-exa-test-data-patient-9-consent-1.json"
+   }
+  ]
+ },
+ {
+  "file": "54a3561eb8-Composition-mii-exa-test-data-patient-10-vitalstatus-1.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/vitalstatus/toOpenEHR/output/Composition-mii-exa-test-data-patient-10-vitalstatus-1.json"
+   }
+  ]
+ },
+ {
+  "file": "56193dfe32-Composition-mii-exa-test-data-patient-2-prozedur-3.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/procedure/toOpenEHR/output/Composition-mii-exa-test-data-patient-2-prozedur-3.json"
+   }
+  ]
+ },
+ {
+  "file": "570bb1cfdb-Composition-mii-exa-test-data-patient-3-consent-1.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/studienteilnahme/toOpenEHR/output/Composition-mii-exa-test-data-patient-3-consent-1.json"
+   }
+  ]
+ },
+ {
+  "file": "571ce765a7-Composition-mii-exa-test-data-patient-7-labrequest-1.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/laborauftrag/toOpenEHR/output/Composition-mii-exa-test-data-patient-7-labrequest-1.json"
+   }
+  ]
+ },
+ {
+  "file": "5a04dc9e35-Composition-mii-exa-test-data-patient-7.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/person/toOpenEHR/output/Composition-mii-exa-test-data-patient-7.json"
+   }
+  ]
+ },
+ {
+  "file": "5aa5546d06-Composition-mii-exa-test-data-patient-1-medadmin-1.json",
+  "sources": [
+   {
+    "repo": "https://github.com/SevKohler/FHIRconnect-mapping-lib",
+    "commit": "2ba7cf5dc9c37d135e06571ae0a8e58b702b3471",
+    "path": "projects/org.highmed/KDS/resources/examples/medikationsverabreichung/openehr/Composition-mii-exa-test-data-patient-1-medadmin-1.json"
+   },
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/medikationsverabreichung/toOpenEHR/output/Composition-mii-exa-test-data-patient-1-medadmin-1.json"
+   }
+  ]
+ },
+ {
+  "file": "5d00c24251-Composition-mii-exa-test-data-patient-10-encounter-1.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/fall/toOpenEHR/output/Composition-mii-exa-test-data-patient-10-encounter-1.json"
+   }
+  ]
+ },
+ {
+  "file": "5d6d187345-Composition-mii-exa-test-data-patient-3-medadmin-1.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/medikationsverabreichung/toOpenEHR/output/Composition-mii-exa-test-data-patient-3-medadmin-1.json"
+   }
+  ]
+ },
+ {
+  "file": "5fa6171aa8-Composition-mii-exa-test-data-patient-7-vitalstatus-1.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/vitalstatus/toOpenEHR/output/Composition-mii-exa-test-data-patient-7-vitalstatus-1.json"
+   }
+  ]
+ },
+ {
+  "file": "61cdd0ff1e-Composition-studienteilnahme_bundle.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/studienteilnahme/toOpenEHR/output/Composition-studienteilnahme_bundle.json"
+   }
+  ]
+ },
+ {
+  "file": "63ba26d9ad-Composition-mii-exa-test-data-patient-1-medadmin-2.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/medikationsverabreichung/toOpenEHR/output/Composition-mii-exa-test-data-patient-1-medadmin-2.json"
+   }
+  ]
+ },
+ {
+  "file": "65677bfa3d-Composition-mii-exa-test-data-patient-6-medstatement-2.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/medikationseintrag/toOpenEHR/output/Composition-mii-exa-test-data-patient-6-medstatement-2.json"
+   }
+  ]
+ },
+ {
+  "file": "6719a61c52-Composition-mii-exa-test-data-patient-3-diagnose-1.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/diagnose/toOpenEHR/output/Composition-mii-exa-test-data-patient-3-diagnose-1.json"
+   }
+  ]
+ },
+ {
+  "file": "67a86e66d9-Composition-mii-exa-test-data-patient-4.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/person/toOpenEHR/output/Composition-mii-exa-test-data-patient-4.json"
+   }
+  ]
+ },
+ {
+  "file": "684cf5d98f-Composition-mii-exa-test-data-patient-7-medstatement-1.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/medikationseintrag/toOpenEHR/output/Composition-mii-exa-test-data-patient-7-medstatement-1.json"
+   }
+  ]
+ },
+ {
+  "file": "6cfe7921a4-Composition-mii-exa-test-data-patient-4-medadmin-2.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/medikationsverabreichung/toOpenEHR/output/Composition-mii-exa-test-data-patient-4-medadmin-2.json"
+   }
+  ]
+ },
+ {
+  "file": "6dd7ed1bca-Composition-mii-exa-test-data-patient-10-medadmin-2.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/medikationsverabreichung/toOpenEHR/output/Composition-mii-exa-test-data-patient-10-medadmin-2.json"
+   }
+  ]
+ },
+ {
+  "file": "6f53cd2aae-Composition-mii-exa-test-data-patient-4-medstatement-2.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/medikationseintrag/toOpenEHR/output/Composition-mii-exa-test-data-patient-4-medstatement-2.json"
+   }
+  ]
+ },
+ {
+  "file": "700d34835a-Composition-mii-exa-test-data-patient-3-medstatement-2.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/medikationseintrag/toOpenEHR/output/Composition-mii-exa-test-data-patient-3-medstatement-2.json"
+   }
+  ]
+ },
+ {
+  "file": "71b945c8b3-Composition-mii-exa-test-data-patient-3-labreport-1.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/laborbericht/toOpenEHR/output/Composition-mii-exa-test-data-patient-3-labreport-1.json"
+   }
+  ]
+ },
+ {
+  "file": "7a21e1773c-Composition-mii-exa-test-data-patient-3-encounter-1.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/fall/toOpenEHR/output/Composition-mii-exa-test-data-patient-3-encounter-1.json"
+   }
+  ]
+ },
+ {
+  "file": "7bde58bee6-Composition-mii-exa-test-data-patient-1-labreport-1.json",
+  "sources": [
+   {
+    "repo": "https://github.com/SevKohler/FHIRconnect-mapping-lib",
+    "commit": "2ba7cf5dc9c37d135e06571ae0a8e58b702b3471",
+    "path": "projects/org.highmed/KDS/resources/examples/laborbericht/openehr/Composition-mii-exa-test-data-patient-1-labreport-1.json"
+   },
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/laborbericht/toOpenEHR/output/Composition-mii-exa-test-data-patient-1-labreport-1.json"
+   }
+  ]
+ },
+ {
+  "file": "7c8ba1d51a-Composition-mii-exa-test-data-patient-2-medstatement-2.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/medikationseintrag/toOpenEHR/output/Composition-mii-exa-test-data-patient-2-medstatement-2.json"
+   }
+  ]
+ },
+ {
+  "file": "7f72c81f58-Composition-mii-exa-test-data-patient-9-labrequest-1.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/laborauftrag/toOpenEHR/output/Composition-mii-exa-test-data-patient-9-labrequest-1.json"
+   }
+  ]
+ },
+ {
+  "file": "7fa23e9160-Composition-mii-exa-test-data-patient-2-consent-1.json",
+  "sources": [
+   {
+    "repo": "https://github.com/SevKohler/FHIRconnect-mapping-lib",
+    "commit": "2ba7cf5dc9c37d135e06571ae0a8e58b702b3471",
+    "path": "projects/org.highmed/KDS/resources/examples/studienteilnahme/openehr/Composition-mii-exa-test-data-patient-2-consent-1.json"
+   },
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/studienteilnahme/toOpenEHR/output/Composition-mii-exa-test-data-patient-2-consent-1.json"
+   }
+  ]
+ },
+ {
+  "file": "801ac0b31f-Composition-mii-exa-test-data-patient-1-consent-1.json",
+  "sources": [
+   {
+    "repo": "https://github.com/SevKohler/FHIRconnect-mapping-lib",
+    "commit": "2ba7cf5dc9c37d135e06571ae0a8e58b702b3471",
+    "path": "projects/org.highmed/KDS/resources/examples/studienteilnahme/openehr/Composition-mii-exa-test-data-patient-1-consent-1.json"
+   },
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/studienteilnahme/toOpenEHR/output/Composition-mii-exa-test-data-patient-1-consent-1.json"
+   }
+  ]
+ },
+ {
+  "file": "82110073ae-Composition-mii-exa-test-data-patient-5-medstatement-1.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/medikationseintrag/toOpenEHR/output/Composition-mii-exa-test-data-patient-5-medstatement-1.json"
+   }
+  ]
+ },
+ {
+  "file": "829b981805-Composition-mii-exa-test-data-patient-6.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/person/toOpenEHR/output/Composition-mii-exa-test-data-patient-6.json"
+   }
+  ]
+ },
+ {
+  "file": "82bf3275ec-Composition-mii-exa-test-data-patient-6-prozedur-1.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/procedure/toOpenEHR/output/Composition-mii-exa-test-data-patient-6-prozedur-1.json"
+   }
+  ]
+ },
+ {
+  "file": "85cb7e2bb7-Composition-mii-exa-test-data-patient-9-vitalstatus-1.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/vitalstatus/toOpenEHR/output/Composition-mii-exa-test-data-patient-9-vitalstatus-1.json"
+   }
+  ]
+ },
+ {
+  "file": "86943c9b27-Composition-mii-exa-test-data-patient-2-medstatement-5.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/medikationseintrag/toOpenEHR/output/Composition-mii-exa-test-data-patient-2-medstatement-5.json"
+   }
+  ]
+ },
+ {
+  "file": "87e790bd93-Composition-mii-exa-test-data-patient-5-medadmin-1.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/medikationsverabreichung/toOpenEHR/output/Composition-mii-exa-test-data-patient-5-medadmin-1.json"
+   }
+  ]
+ },
+ {
+  "file": "89d960c815-Composition-mii-exa-test-data-patient-5-diagnose-1.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/diagnose/toOpenEHR/output/Composition-mii-exa-test-data-patient-5-diagnose-1.json"
+   }
+  ]
+ },
+ {
+  "file": "8a22a58884-Composition-mii-exa-test-data-patient-2-medadmin-1.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/medikationsverabreichung/toOpenEHR/output/Composition-mii-exa-test-data-patient-2-medadmin-1.json"
+   }
+  ]
+ },
+ {
+  "file": "8be651fd9f-Composition-mii-exa-test-data-patient-10-medadmin-1.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/medikationsverabreichung/toOpenEHR/output/Composition-mii-exa-test-data-patient-10-medadmin-1.json"
+   }
+  ]
+ },
+ {
+  "file": "8c4a578eea-Composition-mii-exa-test-data-patient-8-medstatement-3.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/medikationseintrag/toOpenEHR/output/Composition-mii-exa-test-data-patient-8-medstatement-3.json"
+   }
+  ]
+ },
+ {
+  "file": "8d8cef5478-Composition-mii-exa-test-data-patient-10-consent-1.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/studienteilnahme/toOpenEHR/output/Composition-mii-exa-test-data-patient-10-consent-1.json"
+   }
+  ]
+ },
+ {
+  "file": "8e69140ba9-Composition-mii-exa-test-data-patient-7-diagnose-1.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/diagnose/toOpenEHR/output/Composition-mii-exa-test-data-patient-7-diagnose-1.json"
+   }
+  ]
+ },
+ {
+  "file": "8ea80df665-Composition-mii-exa-test-data-patient-5-medadmin-2.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/medikationsverabreichung/toOpenEHR/output/Composition-mii-exa-test-data-patient-5-medadmin-2.json"
+   }
+  ]
+ },
+ {
+  "file": "8f7635393a-Composition-mii-exa-test-data-patient-4-medstatement-1.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/medikationseintrag/toOpenEHR/output/Composition-mii-exa-test-data-patient-4-medstatement-1.json"
+   }
+  ]
+ },
+ {
+  "file": "90a60de0c7-Composition-mii-exa-test-data-patient-2-labreport-1.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/laborbericht/toOpenEHR/output/Composition-mii-exa-test-data-patient-2-labreport-1.json"
+   }
+  ]
+ },
+ {
+  "file": "9221a090d6-growth_chart_composition.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/growth_chart/growth_chart_composition.json"
+   }
+  ]
+ },
+ {
+  "file": "9643a41e38-Composition-mii-exa-test-data-patient-10-medstatement-1.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/medikationseintrag/toOpenEHR/output/Composition-mii-exa-test-data-patient-10-medstatement-1.json"
+   }
+  ]
+ },
+ {
+  "file": "9678692d2a-Composition-mii-exa-test-data-patient-9-medstatement-1.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/medikationseintrag/toOpenEHR/output/Composition-mii-exa-test-data-patient-9-medstatement-1.json"
+   }
+  ]
+ },
+ {
+  "file": "99b74c9426-Composition-mii-exa-test-data-patient-3-medadmin-3.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/medikationsverabreichung/toOpenEHR/output/Composition-mii-exa-test-data-patient-3-medadmin-3.json"
+   }
+  ]
+ },
+ {
+  "file": "9a77eebc97-Composition-mii-exa-test-data-patient-2-medadmin-2.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/medikationsverabreichung/toOpenEHR/output/Composition-mii-exa-test-data-patient-2-medadmin-2.json"
+   }
+  ]
+ },
+ {
+  "file": "9b8595c160-Composition-mii-exa-test-data-patient-7-prozedur-2.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/procedure/toOpenEHR/output/Composition-mii-exa-test-data-patient-7-prozedur-2.json"
+   }
+  ]
+ },
+ {
+  "file": "9d168826cd-Composition-mii-exa-test-data-patient-2-medstatement-3.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/medikationseintrag/toOpenEHR/output/Composition-mii-exa-test-data-patient-2-medstatement-3.json"
+   }
+  ]
+ },
+ {
+  "file": "9d6d8710d8-Composition-mii-exa-test-data-patient-8-prozedur-3.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/procedure/toOpenEHR/output/Composition-mii-exa-test-data-patient-8-prozedur-3.json"
+   }
+  ]
+ },
+ {
+  "file": "9da4ea44d9-Composition-mii-exa-test-data-patient-3-medstatement-3.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/medikationseintrag/toOpenEHR/output/Composition-mii-exa-test-data-patient-3-medstatement-3.json"
+   }
+  ]
+ },
+ {
+  "file": "a122edc6c9-Composition-mii-exa-test-data-patient-6-prozedur-2.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/procedure/toOpenEHR/output/Composition-mii-exa-test-data-patient-6-prozedur-2.json"
+   }
+  ]
+ },
+ {
+  "file": "a2396ea799-Composition-mii-exa-test-data-patient-1-prozedur-1.json",
+  "sources": [
+   {
+    "repo": "https://github.com/SevKohler/FHIRconnect-mapping-lib",
+    "commit": "2ba7cf5dc9c37d135e06571ae0a8e58b702b3471",
+    "path": "projects/org.highmed/KDS/resources/examples/procedure/openehr/Composition-mii-exa-test-data-patient-1-prozedur-1.json"
+   },
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/procedure/toOpenEHR/output/Composition-mii-exa-test-data-patient-1-prozedur-1.json"
+   }
+  ]
+ },
+ {
+  "file": "a3f514a76e-Composition-mii-exa-test-data-patient-2-todesursache-1.json",
+  "sources": [
+   {
+    "repo": "https://github.com/SevKohler/FHIRconnect-mapping-lib",
+    "commit": "2ba7cf5dc9c37d135e06571ae0a8e58b702b3471",
+    "path": "projects/org.highmed/KDS/resources/examples/todesursache/openehr/Composition-mii-exa-test-data-patient-2-todesursache-1.json"
+   },
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/todesursache/toOpenEHR/output/Composition-mii-exa-test-data-patient-2-todesursache-1.json"
+   }
+  ]
+ },
+ {
+  "file": "a42e6f855f-KDS_Diagnose_Composition_bundle_whole.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/diagnose/toOpenEHR/output/KDS_Diagnose_Composition_bundle_whole.json"
+   }
+  ]
+ },
+ {
+  "file": "a9fc02189c-Composition-mii-exa-test-data-patient-5-labreport-1.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/laborbericht/toOpenEHR/output/Composition-mii-exa-test-data-patient-5-labreport-1.json"
+   }
+  ]
+ },
+ {
+  "file": "ac25ea3afc-Composition-mii-exa-test-data-patient-8-prozedur-2.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/procedure/toOpenEHR/output/Composition-mii-exa-test-data-patient-8-prozedur-2.json"
+   }
+  ]
+ },
+ {
+  "file": "ade9346369-Composition-mii-exa-test-data-patient-8-medstatement-2.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/medikationseintrag/toOpenEHR/output/Composition-mii-exa-test-data-patient-8-medstatement-2.json"
+   }
+  ]
+ },
+ {
+  "file": "ae2d3764ee-Composition-mii-exa-test-data-patient-10-medstatement-2.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/medikationseintrag/toOpenEHR/output/Composition-mii-exa-test-data-patient-10-medstatement-2.json"
+   }
+  ]
+ },
+ {
+  "file": "b54816883b-Composition-mii-exa-test-data-patient-3-medstatement-1.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/medikationseintrag/toOpenEHR/output/Composition-mii-exa-test-data-patient-3-medstatement-1.json"
+   }
+  ]
+ },
+ {
+  "file": "b5782d409b-Composition-KDS_Fall_einfach.Bundle.json",
+  "sources": [
+   {
+    "repo": "https://github.com/SevKohler/FHIRconnect-mapping-lib",
+    "commit": "2ba7cf5dc9c37d135e06571ae0a8e58b702b3471",
+    "path": "projects/org.highmed/KDS/resources/examples/fall/openehr/Composition-KDS_Fall_einfach.Bundle.json"
+   },
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/fall/toOpenEHR/output/Composition-KDS_Fall_einfach.Bundle.json"
+   }
+  ]
+ },
+ {
+  "file": "b634dc7fed-Composition-mii-exa-test-data-patient-6-medadmin-2.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/medikationsverabreichung/toOpenEHR/output/Composition-mii-exa-test-data-patient-6-medadmin-2.json"
+   }
+  ]
+ },
+ {
+  "file": "b8c6fbd37f-Composition-mii-exa-test-data-patient-9-medstatement-2.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/medikationseintrag/toOpenEHR/output/Composition-mii-exa-test-data-patient-9-medstatement-2.json"
+   }
+  ]
+ },
+ {
+  "file": "b8f72aaad4-Composition-mii-exa-test-data-patient-5-prozedur-1.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/procedure/toOpenEHR/output/Composition-mii-exa-test-data-patient-5-prozedur-1.json"
+   }
+  ]
+ },
+ {
+  "file": "ba42165408-Composition-mii-exa-test-data-patient-6-diagnose-1.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/diagnose/toOpenEHR/output/Composition-mii-exa-test-data-patient-6-diagnose-1.json"
+   }
+  ]
+ },
+ {
+  "file": "bb433e0e96-Composition-mii-exa-test-data-patient-4-prozedur-2.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/procedure/toOpenEHR/output/Composition-mii-exa-test-data-patient-4-prozedur-2.json"
+   }
+  ]
+ },
+ {
+  "file": "bbe2d4b81a-Composition-mii-exa-test-data-patient-4-diagnose-1.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/diagnose/toOpenEHR/output/Composition-mii-exa-test-data-patient-4-diagnose-1.json"
+   }
+  ]
+ },
+ {
+  "file": "bc9104fd05-Composition-mii-exa-test-data-patient-1-vitalstatus-1.json",
+  "sources": [
+   {
+    "repo": "https://github.com/SevKohler/FHIRconnect-mapping-lib",
+    "commit": "2ba7cf5dc9c37d135e06571ae0a8e58b702b3471",
+    "path": "projects/org.highmed/KDS/resources/examples/vitalstatus/openehr/Composition-mii-exa-test-data-patient-1-vitalstatus-1.json"
+   },
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/vitalstatus/toOpenEHR/output/Composition-mii-exa-test-data-patient-1-vitalstatus-1.json"
+   }
+  ]
+ },
+ {
+  "file": "bce2257c28-Composition-mii-exa-test-data-patient-8-encounter-1.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/fall/toOpenEHR/output/Composition-mii-exa-test-data-patient-8-encounter-1.json"
+   }
+  ]
+ },
+ {
+  "file": "c0b4a454dc-Composition-mii-exa-test-data-patient-3-labrequest-1.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/laborauftrag/toOpenEHR/output/Composition-mii-exa-test-data-patient-3-labrequest-1.json"
+   }
+  ]
+ },
+ {
+  "file": "c2d4205592-Composition_Laborbericht_bundle.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/laborbericht/toOpenEHR/output/Composition_Laborbericht_bundle.json"
+   }
+  ]
+ },
+ {
+  "file": "c2eb108a93-Composition-mii-exa-test-data-patient-6-medstatement-3.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/medikationseintrag/toOpenEHR/output/Composition-mii-exa-test-data-patient-6-medstatement-3.json"
+   }
+  ]
+ },
+ {
+  "file": "c30f4c7584-Composition-mii-exa-test-data-patient-8-medadmin-3.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/medikationsverabreichung/toOpenEHR/output/Composition-mii-exa-test-data-patient-8-medadmin-3.json"
+   }
+  ]
+ },
+ {
+  "file": "c4b97d24ca-Composition-mii-exa-test-data-patient-8-consent-1.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/studienteilnahme/toOpenEHR/output/Composition-mii-exa-test-data-patient-8-consent-1.json"
+   }
+  ]
+ },
+ {
+  "file": "c6b67e507b-Composition-mii-exa-test-data-patient-10-labreport-1.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/laborbericht/toOpenEHR/output/Composition-mii-exa-test-data-patient-10-labreport-1.json"
+   }
+  ]
+ },
+ {
+  "file": "c99eadb543-Composition-mii-exa-test-data-patient-7-prozedur-1.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/procedure/toOpenEHR/output/Composition-mii-exa-test-data-patient-7-prozedur-1.json"
+   }
+  ]
+ },
+ {
+  "file": "cbb44f201f-Composition-mii-exa-test-data-patient-4-labrequest-1.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/laborauftrag/toOpenEHR/output/Composition-mii-exa-test-data-patient-4-labrequest-1.json"
+   }
+  ]
+ },
+ {
+  "file": "cc3ea420bc-Composition-mii-exa-test-data-patient-8-todesursache-1.json",
+  "sources": [
+   {
+    "repo": "https://github.com/SevKohler/FHIRconnect-mapping-lib",
+    "commit": "2ba7cf5dc9c37d135e06571ae0a8e58b702b3471",
+    "path": "projects/org.highmed/KDS/resources/examples/todesursache/openehr/Composition-mii-exa-test-data-patient-8-todesursache-1.json"
+   },
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/todesursache/toOpenEHR/output/Composition-mii-exa-test-data-patient-8-todesursache-1.json"
+   }
+  ]
+ },
+ {
+  "file": "cd0d4589a3-Composition-mii-exa-test-data-patient-9-medadmin-2.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/medikationsverabreichung/toOpenEHR/output/Composition-mii-exa-test-data-patient-9-medadmin-2.json"
+   }
+  ]
+ },
+ {
+  "file": "cdbb7ff948-KDS_Diagnose_Composition_bundle.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/diagnose/toOpenEHR/output/KDS_Diagnose_Composition_bundle.json"
+   }
+  ]
+ },
+ {
+  "file": "d204f0ae70-Composition-mii-exa-test-data-patient-2-diagnose-1.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/diagnose/toOpenEHR/output/Composition-mii-exa-test-data-patient-2-diagnose-1.json"
+   }
+  ]
+ },
+ {
+  "file": "d2b8a66795-Composition-mii-exa-test-data-patient-1-medstatement-2.json",
+  "sources": [
+   {
+    "repo": "https://github.com/SevKohler/FHIRconnect-mapping-lib",
+    "commit": "2ba7cf5dc9c37d135e06571ae0a8e58b702b3471",
+    "path": "projects/org.highmed/KDS/resources/examples/medikationseintrag/openehr/Composition-mii-exa-test-data-patient-1-medstatement-2.json"
+   },
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/medikationseintrag/toOpenEHR/output/Composition-mii-exa-test-data-patient-1-medstatement-2.json"
+   }
+  ]
+ },
+ {
+  "file": "d3533f1293-Composition-mii-exa-test-data-patient-10-prozedur-1.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/procedure/toOpenEHR/output/Composition-mii-exa-test-data-patient-10-prozedur-1.json"
+   }
+  ]
+ },
+ {
+  "file": "d40006e426-Composition-mii-exa-test-data-patient-4-medadmin-1.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/medikationsverabreichung/toOpenEHR/output/Composition-mii-exa-test-data-patient-4-medadmin-1.json"
+   }
+  ]
+ },
+ {
+  "file": "d593161f92-Composition-mii-exa-test-data-patient-10-labrequest-1.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/laborauftrag/toOpenEHR/output/Composition-mii-exa-test-data-patient-10-labrequest-1.json"
+   }
+  ]
+ },
+ {
+  "file": "d9f16b52a1-Composition-mii-exa-test-data-patient-10.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/person/toOpenEHR/output/Composition-mii-exa-test-data-patient-10.json"
+   }
+  ]
+ },
+ {
+  "file": "da144c44cb-Composition-mii-exa-test-data-patient-2-prozedur-1.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/procedure/toOpenEHR/output/Composition-mii-exa-test-data-patient-2-prozedur-1.json"
+   }
+  ]
+ },
+ {
+  "file": "dadefa2c66-Composition-mii-exa-test-data-patient-6-vitalstatus-1.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/vitalstatus/toOpenEHR/output/Composition-mii-exa-test-data-patient-6-vitalstatus-1.json"
+   }
+  ]
+ },
+ {
+  "file": "dc797916fd-Composition-mii-exa-test-data-patient-5-vitalstatus-1.json",
+  "sources": [
+   {
+    "repo": "https://github.com/SevKohler/FHIRconnect-mapping-lib",
+    "commit": "2ba7cf5dc9c37d135e06571ae0a8e58b702b3471",
+    "path": "projects/org.highmed/KDS/resources/examples/vitalstatus/openehr/Composition-mii-exa-test-data-patient-5-vitalstatus-1.json"
+   },
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/vitalstatus/toOpenEHR/output/Composition-mii-exa-test-data-patient-5-vitalstatus-1.json"
+   }
+  ]
+ },
+ {
+  "file": "df7de56cbd-Composition-mii-exa-test-data-patient-6-medstatement-1.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/medikationseintrag/toOpenEHR/output/Composition-mii-exa-test-data-patient-6-medstatement-1.json"
+   }
+  ]
+ },
+ {
+  "file": "dfd280747a-Composition-mii-exa-test-data-patient-5-prozedur-2.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/procedure/toOpenEHR/output/Composition-mii-exa-test-data-patient-5-prozedur-2.json"
+   }
+  ]
+ },
+ {
+  "file": "e1d5253439-Composition-mii-exa-test-data-patient-6-consent-1.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/studienteilnahme/toOpenEHR/output/Composition-mii-exa-test-data-patient-6-consent-1.json"
+   }
+  ]
+ },
+ {
+  "file": "e24dc82be1-Composition-mii-exa-test-data-patient-1-prozedur-2.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/procedure/toOpenEHR/output/Composition-mii-exa-test-data-patient-1-prozedur-2.json"
+   }
+  ]
+ },
+ {
+  "file": "e6dcc29b13-Composition-mii-exa-test-data-patient-10-diagnose-1.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/diagnose/toOpenEHR/output/Composition-mii-exa-test-data-patient-10-diagnose-1.json"
+   }
+  ]
+ },
+ {
+  "file": "e7391dfd17-Composition-KDS_Laborauftrag_bundle.json",
+  "sources": [
+   {
+    "repo": "https://github.com/SevKohler/FHIRconnect-mapping-lib",
+    "commit": "2ba7cf5dc9c37d135e06571ae0a8e58b702b3471",
+    "path": "projects/org.highmed/KDS/resources/examples/laborauftrag/openehr/Composition-KDS_Laborauftrag_bundle.json"
+   },
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/laborauftrag/toOpenEHR/output/Composition-KDS_Laborauftrag_bundle.json"
+   }
+  ]
+ },
+ {
+  "file": "e7dd356a51-Composition-mii-exa-test-data-patient-8-labreport-1.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/laborbericht/toOpenEHR/output/Composition-mii-exa-test-data-patient-8-labreport-1.json"
+   }
+  ]
+ },
+ {
+  "file": "eb3b38b573-Composition-mii-exa-test-data-patient-3-prozedur-3.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/procedure/toOpenEHR/output/Composition-mii-exa-test-data-patient-3-prozedur-3.json"
+   }
+  ]
+ },
+ {
+  "file": "ecb1e20531-Composition-mii-exa-test-data-patient-4-consent-1.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/studienteilnahme/toOpenEHR/output/Composition-mii-exa-test-data-patient-4-consent-1.json"
+   }
+  ]
+ },
+ {
+  "file": "f1282b7926-Composition-mii-exa-test-data-patient-8-medadmin-1.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/medikationsverabreichung/toOpenEHR/output/Composition-mii-exa-test-data-patient-8-medadmin-1.json"
+   }
+  ]
+ },
+ {
+  "file": "f2231d5fad-Composition-mii-exa-test-data-patient-5.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/person/toOpenEHR/output/Composition-mii-exa-test-data-patient-5.json"
+   }
+  ]
+ },
+ {
+  "file": "f46544dc0c-Composition-mii-exa-test-data-patient-9-prozedur-2.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/procedure/toOpenEHR/output/Composition-mii-exa-test-data-patient-9-prozedur-2.json"
+   }
+  ]
+ },
+ {
+  "file": "f50eca8f08-Composition-mii-exa-test-data-patient-4-prozedur-1.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/procedure/toOpenEHR/output/Composition-mii-exa-test-data-patient-4-prozedur-1.json"
+   }
+  ]
+ },
+ {
+  "file": "f83fd405c4-Composition-mii-exa-test-data-patient-7-consent-1.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/studienteilnahme/toOpenEHR/output/Composition-mii-exa-test-data-patient-7-consent-1.json"
+   }
+  ]
+ },
+ {
+  "file": "f986b605f8-Composition-mii-exa-test-data-patient-2.json",
+  "sources": [
+   {
+    "repo": "https://github.com/SevKohler/FHIRconnect-mapping-lib",
+    "commit": "2ba7cf5dc9c37d135e06571ae0a8e58b702b3471",
+    "path": "projects/org.highmed/KDS/resources/examples/person/openehr/Composition-mii-exa-test-data-patient-2.json"
+   },
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/person/toOpenEHR/output/Composition-mii-exa-test-data-patient-2.json"
+   }
+  ]
+ },
+ {
+  "file": "fab6c34544-Composition-mii-exa-test-data-patient-7-encounter-1.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/fall/toOpenEHR/output/Composition-mii-exa-test-data-patient-7-encounter-1.json"
+   }
+  ]
+ },
+ {
+  "file": "ff310af604-Composition-mii-exa-test-data-patient-2-labrequest-1.json",
+  "sources": [
+   {
+    "repo": "https://github.com/openFHIR/openfhir",
+    "commit": "554a83b5bbf22ebdcfa21a710caed064fb5ac35d",
+    "path": "core/src/test/resources/kds/laborauftrag/toOpenEHR/output/Composition-mii-exa-test-data-patient-2-labrequest-1.json"
+   }
+  ]
+ }
+]

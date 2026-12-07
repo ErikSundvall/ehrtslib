@@ -54,9 +54,9 @@ export interface DeclaredAttributeSlot {
   /** True when the (element) type is an RM object type, not a primitive or container. */
   isRmObject: boolean;
   /**
-   * True when canonical JSON must carry `_type`: the declared type is abstract
-   * or polymorphic (has RM object subtypes). Concrete types such as CODE_PHRASE
-   * stay inferable.
+   * True when canonical JSON must carry `_type`: the declared type is abstract.
+   * Concrete types may omit `_type` even when they have RM subtypes (e.g.
+   * `DV_TEXT` / `DV_CODED_TEXT`).
    */
   requiresTypeTag: boolean;
 }
@@ -90,8 +90,7 @@ export function declaredAttributeSlot(
   if (!typeName) return undefined;
 
   const isRmObject = isRmObjectType(typeName);
-  const requiresTypeTag = isRmObject &&
-    TypeInferenceEngine.isPolymorphic(typeName);
+  const requiresTypeTag = isRmObject && isAbstractType(typeName);
 
   return { rawTypeName, typeName, isList, isRmObject, requiresTypeTag };
 }
@@ -214,7 +213,7 @@ function prepareOne(
   if (concreteTypeTag(value)) return value;
 
   const detail = slot.requiresTypeTag
-    ? `declared type '${slot.typeName}' is abstract or polymorphic and the value has no concrete _type`
+    ? `declared type '${slot.typeName}' is abstract and the value has no concrete _type`
     : 'value is not a known RM class instance';
   throw nonRmError(propertyLabel, slot, detail);
 }

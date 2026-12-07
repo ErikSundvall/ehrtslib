@@ -80,7 +80,7 @@ Deno.test("canonical serialize throws on subject object without _type", () => {
     "Non-RM value",
   );
   assertStringIncludes(err.message, "subject");
-  assertStringIncludes(err.message, "abstract or polymorphic");
+  assertStringIncludes(err.message, "abstract");
 });
 
 Deno.test("strict canonical deserialize throws on subject without _type and does not guess PARTY_PROXY", () => {
@@ -102,7 +102,7 @@ Deno.test("strict canonical deserialize throws on subject without _type and does
       DeserializationError,
       "subject",
     );
-    assertStringIncludes(err.message, "abstract or polymorphic");
+    assertStringIncludes(err.message, "abstract");
     assert(!err.message.includes("best guess"));
   } finally {
     console.debug = original;

@@ -8,6 +8,8 @@ Add an entry under **Unreleased** in every PR that changes user-visible behaviou
 
 ## [Unreleased]
 
+- **Serialization (JSON).** Strict canonical JSON deserialization (`CANONICAL_JSON_DESERIALIZE_CONFIG`) and `JsonCanonicalDeserializer` now treat an omitted `_type` as the declared type when that type is concrete (for example `COMPOSITION.name` as `DV_TEXT`), matching openEHR ITS-JSON. `_type` is still required for abstract slots such as `DATA_VALUE` and `PARTY_PROXY` ([#341](https://github.com/ErikSundvall/ehrtslib/issues/341)).
+
 ## [0.20.0] - 2026-11-26
 
 - **Template label resolution.** `createTemplateLabelResolver` no longer leaks terms from an unrelated fallback language (for example Chinese `问题/诊断名字` from another archetype) onto elided intermediate RM nodes such as `ITEM_TREE` or `HISTORY`. Isolated `wt:*` and archetype scopes are recognised even when a tertiary fallback language has no translation of that scope ([#338](https://github.com/ErikSundvall/ehrtslib/issues/338)).

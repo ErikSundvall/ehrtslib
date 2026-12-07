@@ -97,7 +97,7 @@ export interface JsonDeserializationConfig {
 
   /**
    * Strict mode (canonical JSON). When true, fail on unknown types, require
-   * `_type` when the declared attribute type is abstract or polymorphic,
+   * `_type` when the declared attribute type is abstract,
    * reject a primitive where an RM object type is declared, and reject
    * attributes the class does not have. Lenient mode (`false`) still infers
    * types and keeps unknown attributes.
@@ -175,7 +175,8 @@ export const CANONICAL_JSON_CONFIG: JsonSerializationConfig = {
 
 /**
  * Preset: Canonical JSON deserialization (strict openEHR compliance).
- * Requires `_type` on abstract or polymorphic slots, rejects a primitive where
+ * Requires `_type` on abstract slots; concrete declared types may omit `_type`.
+ * Rejects a primitive where
  * an RM object type is declared, and rejects unknown attributes.
  */
 export const CANONICAL_JSON_DESERIALIZE_CONFIG: JsonDeserializationConfig = {
