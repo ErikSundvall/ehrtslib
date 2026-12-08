@@ -17,6 +17,7 @@ import {
 import * as openehr_am from "../../am/openehr_am.ts";
 import { resolveAllValuesAtPath } from "../simplified/instance_nav.ts";
 import type { WebTemplate, WebTemplateNode } from "../simplified/types.ts";
+import { stripInvalidXmlChars } from "./shared.ts";
 
 export const DATA_ANTN_PREFIX = "data-antn-";
 
@@ -48,9 +49,9 @@ export function resetAnnotationSlugCollisionWarnForTests(): void {
   annotationSlugCollisionWarn = console.warn.bind(console);
 }
 
-/** HTML comment body safe for `<!-- … -->` (no raw `--`). */
+/** HTML comment body safe for `<!-- … -->` (no raw `--` or XML-invalid chars). */
 export function escapeHtmlCommentBody(text: string): string {
-  return text.replace(/--/g, "‑‑");
+  return stripInvalidXmlChars(text).replace(/--/g, "‑‑");
 }
 
 export function formatSafeHtmlComment(body: string): string {

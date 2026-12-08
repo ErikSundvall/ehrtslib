@@ -114,6 +114,7 @@
   EVALUATION: ["EV","💭","🧐","🤔","🧠","📝","📋","🔍","📊","🧾","📑","📌","⚖️","📛","🧭","🔖"],
   INSTRUCTION: ["IN","💬","🗣️","❏","📋","📜","📝","📅","🧭","📌","🧾","📑","📋","🛎️","🔔","⚙️","🧩"],
   ACTION: ["AN","✅","🗹","🛠️","🔧","🧾","📌","📋","🧭","🩺","📅","📑","🧾","🔁"],
+  INSTRUCTION_DETAILS: ["ID","💬🔍"],
   # Versioning related:
   VERSIONED_OBJECT: ["VO","🗃️","🔁","📦","🧾","📑","🕰️","🧾","🔖","📂","🗳️","🧭","📚","📝"],
   CONTRIBUTION: ["CB","📮","✍️","🧾","📑","📅","🧭","📌","🔗","🧾","📝","🧾","🧾","🔍"]
@@ -151,6 +152,7 @@
   DV_PARSABLE: prs,
   DV_PROPORTION: prp,
   DV_URI: uri,
+  INSTRUCTION_DETAILS: ind,
 }, am_types: {
   # AOM2 / OPT HTML5 symbols (prefix `a-` on the wire; see opt_html5_v1.md).
   # Compound patterns (emoji dialect):

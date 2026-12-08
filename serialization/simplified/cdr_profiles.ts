@@ -58,11 +58,19 @@ function profileWebTemplate(profile: CdrProfile): WebTemplateOpts {
         elementNameId: "term",
       };
     case "better":
-      // Evidence: openEHR ITS simplified formats (Better origin); SIMPLIFIED_FORMATS.md
-      // INPUT/OUTPUT flavours. Better-specific WT node-id rules beyond shared
-      // buildId-style slugs: unverified without Better Web Template export here.
+      // Evidence: better-care/web-template (`WebTemplateIdBuilder.kt`,
+      // `RawToFlatConverter.kt`, `StructuredToRawConverter.kt`) and
+      // `better-care/ehr-common` (`AmTreeBuilder.kt` / `SimpleNameBuilder` /
+      // `TermNameBuilder`), verified on Better compatibility fixtures
+      // (`Adverse Reaction List.v1` -> `adverse_reaction_list`,
+      // `LAB - Laboratory Test Report` -> `laboratory_report`,
+      // `Vital Signs Pathfinder Demo` -> `vital_signs_pathfinder_demo`):
+      // Better derives `tree.id` / `tree.jsonId` from the root COMPOSITION's
+      // `name` (constrained `name/value`, else root `at0000` term), not the
+      // archetype concept or `templateId`. Callers wanting template-id FLAT
+      // roots can pass explicit `treeRootId: "template"`.
       return {
-        treeRootId: "archetype",
+        treeRootId: "name",
         omitSectionNameNode: true,
         renamedArchetypeRootId: "label",
         elementNameId: "term",

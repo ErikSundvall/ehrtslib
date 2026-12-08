@@ -64,9 +64,36 @@ export function shouldEmitPropertyComment(mode: RmPropertyEmitMode): boolean {
   return mode === "comment";
 }
 
+/**
+ * Code points forbidden in XML 1.0 (Fifth Edition, [2] Char): everything
+ * outside `#x9 | #xA | #xD | [#x20-#xD7FF] | [#xE000-#xFFFD] | [#x10000-#x10FFFF]`.
+ * Uses `/u` so valid astral characters (emoji) are preserved while lone
+ * UTF-16 surrogates, C0 controls, and U+FFFE/U+FFFF are stripped.
+ */
+// deno-lint-ignore no-control-regex
+const XML10_INVALID_CHAR_RE = /[^\u0009\u000A\u000D\u0020-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/gu;
+
+/** Strip characters forbidden by XML 1.0 (C0 controls except tab/LF/CR, lone surrogates, U+FFFE/U+FFFF). */
+export function stripInvalidXmlChars(text: string): string {
+  return text.replace(XML10_INVALID_CHAR_RE, "");
+}
+
+/** Escape XML text content after stripping XML 1.0 invalid characters. */
+export function escapeXmlText(text: string): string {
+  return stripInvalidXmlChars(text)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+/** Escape XML attribute value after stripping XML 1.0 invalid characters. */
+export function escapeXmlAttr(text: string): string {
+  return escapeXmlText(text).replace(/"/g, "&quot;");
+}
+
 /** Compact HTML comment for an RM property name (`<!--start_time-->`). */
 export function formatPropertyComment(propertyName: string): string {
-  const safe = propertyName.replace(/--/g, "‑‑");
+  const safe = stripInvalidXmlChars(propertyName).replace(/--/g, "‑‑");
   return `<!--${safe}-->`;
 }
 
@@ -630,6 +657,18 @@ export function extractFirstScalar(n: unknown): string | null {
 
 export function isSymbolKey(key: string): boolean {
   return /[^\x00-\x7F]/.test(key) || key === "_";
+}
+
+/** Expected BMM property type on parent RM class (includes foundation primitives). */
+export function defaultPropertyType(
+  parentType?: string,
+  propertyName?: string,
+): string | undefined {
+  if (!parentType || !propertyName) return undefined;
+  return TypeInferenceEngine.getDefaultTypeForProperty(
+    parentType,
+    propertyName,
+  );
 }
 
 /** Property type from parent RM class when not polymorphic (`zipehr.yaml` type inference). */

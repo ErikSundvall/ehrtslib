@@ -63,6 +63,7 @@ export function buildReverseSymbolMap(
   const seenTypes = new Set<string>();
   for (const [typeName, symbol] of Object.entries(map)) {
     if (typeName !== typeName.toUpperCase()) continue;
+    if (typeName.includes(".")) continue;
     if (seenTypes.has(typeName)) continue;
     seenTypes.add(typeName);
     if (!reverse.has(symbol)) {

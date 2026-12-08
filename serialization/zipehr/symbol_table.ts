@@ -81,6 +81,7 @@ export const SYMBOL_TABLE_LETTER_SYMBOLS = {
   EVALUATION: "EV",
   INSTRUCTION: "IN",
   ACTION: "AN",
+  INSTRUCTION_DETAILS: "ID",
   VERSIONED_OBJECT: "VO",
   CONTRIBUTION: "CB",
   "C_OBJECT.node_id": "ni",
@@ -205,6 +206,7 @@ export const SYMBOL_TABLE_EMOJI_SYMBOLS = {
   EVALUATION: "💭",
   INSTRUCTION: "💬",
   ACTION: "✅",
+  INSTRUCTION_DETAILS: "💬🔍",
   VERSIONED_OBJECT: "🗃️",
   CONTRIBUTION: "📮",
   "C_OBJECT.node_id": "🆔",
@@ -257,6 +259,7 @@ export const SYMBOL_TABLE_HTML5_SHORT_TAGS = {
   DV_PARSABLE: "prs",
   DV_PROPORTION: "prp",
   DV_URI: "uri",
+  INSTRUCTION_DETAILS: "ind",
 } as const;
 
 /** OPT HTML5 short-dialect tag suffix overrides (`a-{suffix}`). */

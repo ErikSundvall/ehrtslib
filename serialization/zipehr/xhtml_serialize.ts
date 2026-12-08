@@ -5,6 +5,9 @@
 import { convertObjectDirect } from "./convert.ts";
 import { toTerseCodePhrase, toTerseDvCodedText } from "./compact.ts";
 import {
+  defaultPropertyType,
+  escapeXmlAttr,
+  escapeXmlText,
   extractCompactArchetypeDetails,
   extractFirstScalar,
   extractLanguageCode,
@@ -94,45 +97,81 @@ export class UnsupportedZipehrXhtmlTypeError extends Error {
   }
 }
 
-function escapeXmlText(text: string): string {
-  return text
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
-}
-
-function escapeXmlAttr(text: string): string {
-  return escapeXmlText(text).replace(/"/g, "&quot;");
-}
-
 function assertSafeTagName(tag: string): void {
   if (FORBIDDEN_TAGS.has(tag.toLowerCase())) {
     throw new Error(`Forbidden XHTML tag: ${tag}`);
   }
 }
 
+type XhtmlToken = {
+  kind: "comment" | "close" | "self" | "open" | "text";
+  raw: string;
+};
+
+function tokenizeXhtml(html: string): XhtmlToken[] {
+  const tokens: XhtmlToken[] = [];
+  let i = 0;
+  while (i < html.length) {
+    if (html[i] === "<") {
+      if (html.startsWith("<!--", i)) {
+        const end = html.indexOf("-->", i + 4);
+        const stop = end >= 0 ? end + 3 : html.length;
+        tokens.push({ kind: "comment", raw: html.slice(i, stop) });
+        i = stop;
+        continue;
+      }
+      let j = i + 1;
+      let quote: string | null = null;
+      while (j < html.length) {
+        const ch = html[j];
+        if (quote) {
+          if (ch === quote) quote = null;
+        } else if (ch === '"' || ch === "'") {
+          quote = ch;
+        } else if (ch === ">") {
+          j++;
+          break;
+        }
+        j++;
+      }
+      const raw = html.slice(i, j);
+      const kind = raw.startsWith("</")
+        ? "close"
+        : raw.endsWith("/>")
+        ? "self"
+        : "open";
+      tokens.push({ kind, raw });
+      i = j;
+      continue;
+    }
+    const nextTag = html.indexOf("<", i);
+    const stop = nextTag >= 0 ? nextTag : html.length;
+    tokens.push({ kind: "text", raw: html.slice(i, stop) });
+    i = stop;
+  }
+  return tokens;
+}
+
 function prettyPrintXhtml(html: string): string {
   const pad = "  ";
   let depth = 0;
-  const pretty = html
-    .replace(/>\s+</g, "><")
-    .replace(/></g, ">\n<")
-    .split("\n")
-    .map((line) => {
-      const trimmed = line.trim();
-      if (!trimmed) return "";
-      if (/^<\//.test(trimmed)) depth = Math.max(0, depth - 1);
-      const indented = pad.repeat(depth) + trimmed;
-      if (/^<[^!?/][^>]*>$/.test(trimmed)) depth++;
-      return indented;
-    })
-    .filter(Boolean)
-    .join("\n") + "\n";
-  // Keep empty elements compact (e.g. technical-id spans with title only).
-  return pretty.replace(
-    /<(span|div)(\s[^>]*)?>\s*<\/\1>/g,
-    "<$1$2></$1>",
-  );
+  let out = "";
+  let prevKind: XhtmlToken["kind"] | null = null;
+  for (const t of tokenizeXhtml(html)) {
+    if (t.kind === "close") depth = Math.max(0, depth - 1);
+    if (
+      prevKind !== null &&
+      prevKind !== "text" &&
+      t.kind !== "text" &&
+      !(prevKind === "open" && t.kind === "close")
+    ) {
+      out += "\n" + pad.repeat(depth);
+    }
+    out += t.raw;
+    if (t.kind === "open") depth++;
+    prevKind = t.kind;
+  }
+  return out ? out + "\n" : "";
 }
 
 function buildLocatableTitleFields(
@@ -254,6 +293,10 @@ function formatValueTitle(
     case "OBJECT_VERSION_ID":
     case "ARCHETYPE_ID":
     case "TEMPLATE_ID":
+    case "HIER_OBJECT_ID":
+    case "INTERNET_ID":
+    case "UUID":
+    case "GENERIC_ID":
       return obj.value != null ? String(obj.value) : undefined;
     default:
       return undefined;
@@ -435,7 +478,12 @@ function renderChildren(
   const keys = orderedChildKeys(
     rmType,
     Object.keys(obj).filter((k) => {
-      if (k === "_" || isClassTokenKey(k, ctx.reverseMap)) return false;
+      if (
+        k === "_" ||
+        (isClassTokenKey(k, ctx.reverseMap) && !defaultPropertyType(rmType, k))
+      ) {
+        return false;
+      }
       // Native HTML `lang` carries openEHR language — do not emit as a child.
       if (k === "language" && LANGUAGE_CARRIER_TYPES.has(rmType ?? "")) {
         return false;
@@ -574,6 +622,24 @@ function renderZipehrNode(
         propertyName,
       );
     }
+    if (parentType && propertyName) {
+      const primType = defaultPropertyType(parentType, propertyName) ??
+        (typeof node === "boolean"
+          ? "Boolean"
+          : typeof node === "number"
+          ? (Number.isInteger(node) ? "Integer" : "Real")
+          : "String");
+      const classToken = classFromRmType(primType, letterMap);
+      if (classToken) {
+        const titleBody = formatTitleWithProperty(propertyName, "", true);
+        const titleAttr = ` title="${escapeXmlAttr(titleBody)}"`;
+        return withPropertyComment(
+          `<span ${formatClassAttr(classToken)}${titleAttr}>${escapeXmlText(String(node))}</span>`,
+          propertyName,
+          ctx.propertyMode,
+        );
+      }
+    }
     return escapeXmlText(String(node));
   }
 
@@ -708,9 +774,17 @@ function renderZipehrNode(
       childKeys.length === 1 &&
       childKeys[0] === "value"
     ) {
-      const valueRm = inferrablePropertyType(parentType, propertyName) ??
+      const resolvedValue = resolveXhtmlTypeToken(
+        rawToken,
+        letterMap,
+        reverseMap,
+        obj,
+      );
+      const valueRm = resolvedValue?.rmType ??
+        inferrablePropertyType(parentType, propertyName) ??
         rawToken;
-      const valueClass = classFromRmType(valueRm, letterMap) ?? rawToken;
+      const valueClass = resolvedValue?.classToken ??
+        classFromRmType(valueRm, letterMap) ?? rawToken;
       return renderValueSpan(
         valueRm,
         valueClass,
@@ -730,6 +804,20 @@ function renderZipehrNode(
       throw new UnsupportedZipehrXhtmlTypeError(rawToken);
     }
     const { classToken, rmType } = resolved;
+    if (
+      TECHNICAL_ID_TYPES.has(rmType) &&
+      childKeys.length === 1 &&
+      childKeys[0] === "value"
+    ) {
+      return renderValueSpan(
+        rmType,
+        classToken,
+        obj.value,
+        ctx,
+        parentType,
+        propertyName,
+      );
+    }
     const langAttr = langAttrFromSiblings(rmType, obj);
     const childHtml = renderChildren(obj, rmType, ctx);
     const titleAttr = composeTitleAttr(

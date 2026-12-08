@@ -8,6 +8,12 @@ Add an entry under **Unreleased** in every PR that changes user-visible behaviou
 
 ## [Unreleased]
 
+- **ZipEHR.** `prettyPrintXhtml` now formats using an XML token scanner without trimming lines or dropping blank lines inside text nodes, so ZipEHR XHTML round-trips multi-line and padded `DV_TEXT` values losslessly with default `prettyPrint: true` ([#345](https://github.com/ErikSundvall/ehrtslib/issues/345)).
+- **ZipEHR.** Shared `stripInvalidXmlChars` / `escapeXmlText` / `escapeXmlAttr` helpers strip XML 1.0 invalid control characters and lone surrogates while preserving astral emoji across `xhtml_serialize`, `html5_serialize`, `opt_html5_serialize`, and HTML comments ([#346](https://github.com/ErikSundvall/ehrtslib/issues/346)).
+- **ZipEHR.** Added `INSTRUCTION_DETAILS` support (`ID` / `💬🔍`, HTML5 short tag `o-ind`) and lossless XHTML round-trip support for `INSTRUCTION_DETAILS`, `LOCATABLE_REF`, `HIER_OBJECT_ID` (plus `INTERNET_ID` / `UUID`), and primitive foundation attributes (`Fs`, `Fb`, `Fi`, `Fr`, …) ([#347](https://github.com/ErikSundvall/ehrtslib/issues/347)).
+- **Simplified formats / CDR profiles.** `cdrProfile: "better"` now uses `treeRootId: "name"` (composition name root), matching `better-care/web-template` and Better compatibility fixtures; pass `treeRootId: "template"` explicitly when a template-id FLAT root is wanted ([#348](https://github.com/ErikSundvall/ehrtslib/issues/348)).
+- **OPT 1.4 XML parser.** `parseLegacyTemplateXml` sets `parseTagValue: false`, `textValue` handles booleans, and `parseOptAnnotations` preserves empty items (`""`), so annotation items with values `true`, `false`, or empty are no longer dropped ([#349](https://github.com/ErikSundvall/ehrtslib/issues/349)).
+
 ## [0.21.0] - 2026-12-07
 
 - **FLAT dialect.** `buildWebTemplate` and the FLAT deserializer accept `dialect: "ehrbase"` to read that dialect's INPUT and OUTPUT FLAT. The default remains `dialect: "ehrtslib"`. The FLAT reader no longer drops a repeat when keys arrive out of index order (both dialects). Default `cdrProfile: "ehrbase"` now uses the composition name as the Web Template root (`treeRootId: "name"`); pass `treeRootId: "template"` for the old root. The OPT 1.4 parser reads `C_CODE_REFERENCE` terminology from `referenceSetUri`, which changes the contribution-builder template hash of templates that use it. Web Template labels for external-terminology codes are taken from `term_definitions` keyed `terminology::code` ([#342](https://github.com/ErikSundvall/ehrtslib/pull/342)).
