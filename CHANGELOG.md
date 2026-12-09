@@ -8,6 +8,8 @@ Add an entry under **Unreleased** in every PR that changes user-visible behaviou
 
 ## [Unreleased]
 
+- **ADL2 sibling order.** The cADL parser reads `before [code]` / `after [code]` ahead of a child object in specialised archetypes (previously a fatal parse error) into the new AOM2 field `C_OBJECT.sibling_order` (`SIBLING_ORDER`). `ADL2Serializer` writes it back, and AOM cloning keeps it. Flattening does not yet use it to reorder siblings. `SIBLING_ORDER.is_after()` is implemented.
+
 ## [0.21.0] - 2026-12-07
 
 - **FLAT dialect.** `buildWebTemplate` and the FLAT deserializer accept `dialect: "ehrbase"` to read that dialect's INPUT and OUTPUT FLAT. The default remains `dialect: "ehrtslib"`. The FLAT reader no longer drops a repeat when keys arrive out of index order (both dialects). Default `cdrProfile: "ehrbase"` now uses the composition name as the Web Template root (`treeRootId: "name"`); pass `treeRootId: "template"` for the old root. The OPT 1.4 parser reads `C_CODE_REFERENCE` terminology from `referenceSetUri`, which changes the contribution-builder template hash of templates that use it. Web Template labels for external-terminology codes are taken from `term_definitions` keyed `terminology::code` ([#342](https://github.com/ErikSundvall/ehrtslib/pull/342)).
