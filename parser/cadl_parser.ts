@@ -1504,6 +1504,8 @@ export class CadlParser {
         }
         this.consume(TokenType.RBRACKET, "Expected ']' after use_node id");
       }
+      // ADL2: `use_node TYPE[id] occurrences matches {..} /path`.
+      if (this.check(TokenType.OCCURRENCES)) this.parseOccurrences(proxy);
     }
     proxy.target_path = this.consumeArchetypePath();
     return proxy;
@@ -1511,11 +1513,19 @@ export class CadlParser {
 
   private consumeArchetypePath(): string {
     let path = "";
+    // A path is `/attr[id]/attr…`: an attribute name only follows a slash,
+    // so the next sibling (`use_node X[..]`, `ELEMENT[..]`) is not swallowed.
+    let afterSlash = false;
     while (!this.isAtEnd()) {
       const t = this.peek();
-      if (t.type === TokenType.SLASH || t.type === TokenType.IDENTIFIER) {
+      if (t.type === TokenType.SLASH) {
         path += this.advance().value;
-      } else if (t.type === TokenType.LBRACKET) {
+        afterSlash = true;
+      } else if (t.type === TokenType.IDENTIFIER && afterSlash) {
+        path += this.advance().value;
+        afterSlash = false;
+      } else if (t.type === TokenType.LBRACKET && path && !afterSlash) {
+        afterSlash = false;
         path += this.advance().value;
         while (!this.check(TokenType.RBRACKET) && !this.isAtEnd()) {
           path += this.advance().value;

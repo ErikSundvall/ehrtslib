@@ -238,9 +238,21 @@ export class ADL2Serializer {
     if (cObject instanceof openehr_am.C_PRIMITIVE) {
       return this.serializeBarePrimitive(cObject, level);
     }
+    if (cObject instanceof openehr_am.C_COMPLEX_OBJECT_PROXY) {
+      return this.serializeProxy(cObject, level);
+    }
     const rm = cObject.rm_type_name;
     if (rm) return this.cObjectHead(rm, cObject, level) + "\n";
     return "";
+  }
+
+  /** `use_node TYPE[id] occurrences matches {..} /target/path` */
+  protected serializeProxy(
+    proxy: openehr_am.C_COMPLEX_OBJECT_PROXY,
+    level: number,
+  ): string {
+    const head = this.cObjectHead(proxy.rm_type_name ?? "", proxy, level, "use_node");
+    return `${head} ${proxy.target_path ?? ""}\n`;
   }
 
   protected serializeComplexObject(
