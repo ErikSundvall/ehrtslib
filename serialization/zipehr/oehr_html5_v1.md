@@ -89,6 +89,7 @@ Letter codes from [`symbol_table.yaml`](symbol_table.yaml), lowercased, with **H
 | DV_PARSABLE | `o-prs` | override |
 | DV_PROPORTION | `o-prp` | override |
 | DV_URI | `o-uri` | override |
+| INSTRUCTION_DETAILS | `o-ind` | override |
 
 Serializer: `SYMBOL_TABLE_HTML5_SHORT_TAGS[type] ?? letterCode.toLowerCase()`.
 

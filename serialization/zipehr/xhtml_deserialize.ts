@@ -119,11 +119,14 @@ function appendChildNodes(
   out.push(normalizeNode(tag, raw));
 }
 
-function elementText(node: XhtmlElement): string {
+function rawElementText(node: XhtmlElement): string {
   return node.children
-    .map((child) => (isText(child) ? child.text : elementText(child)))
-    .join("")
-    .trim();
+    .map((child) => (isText(child) ? child.text : rawElementText(child)))
+    .join("");
+}
+
+function elementText(node: XhtmlElement): string {
+  return rawElementText(node).trim();
 }
 
 function childElements(node: XhtmlElement): XhtmlElement[] {
@@ -221,7 +224,7 @@ function warnNameMismatch(
 
 function deserializeValueSpan(span: XhtmlElement): Record<string, unknown> {
   const token = classToken(span.attrs.class);
-  const display = elementText(span);
+  const display = rawElementText(span);
   const { rest: titleRest } = splitTitlePropertyPrefix(span.attrs.title ?? "");
   // Expand terminology emoji shortcuts when present in title values.
   const raw = titleRest || display;
@@ -262,6 +265,12 @@ function childPropertyMatches(
   childRmType: string,
 ): boolean {
   if (expectedType === childRmType) return true;
+  if (
+    expectedType === "OBJECT_VERSION_ID" &&
+    isSubtypeOf(childRmType, "UID_BASED_ID")
+  ) {
+    return true;
+  }
   if (!isPolymorphicType(expectedType)) return false;
   return isSubtypeOf(childRmType, expectedType);
 }
@@ -312,7 +321,7 @@ function resolveChildPropertyName(
 function assignChildProperty(
   out: Record<string, unknown>,
   propName: string,
-  childObj: Record<string, unknown>,
+  childObj: unknown,
 ): void {
   if (ARRAY_PROPERTIES.has(propName)) {
     const current = out[propName];
@@ -328,6 +337,31 @@ function assignChildProperty(
     return;
   }
   out[propName] = childObj;
+}
+
+function coerceFoundationPrimitive(
+  rmType: string,
+  raw: string,
+): string | number | boolean | undefined {
+  switch (rmType) {
+    case "STRING":
+    case "CHARACTER":
+      return raw;
+    case "BOOLEAN":
+      return raw === "true";
+    case "INTEGER":
+    case "INTEGER64":
+    case "REAL":
+    case "DOUBLE":
+    case "BYTE":
+    case "OCTET": {
+      if (raw === "") return raw;
+      const n = Number(raw);
+      return Number.isFinite(n) ? n : raw;
+    }
+    default:
+      return undefined;
+  }
 }
 
 function childRmTypeFromNode(
@@ -403,15 +437,21 @@ function deserializeElement(
   for (const child of childDivs) {
     if (child.tag === "span") {
       const valueRm = childRmTypeFromNode(child, reverseMap);
-      const valueObj = deserializeValueSpan(child);
       const explicit = titleProperty(child.attrs.title);
       if (valueRm) {
+        const raw = splitTitlePropertyPrefix(child.attrs.title ?? "").rest ||
+          rawElementText(child);
+        const primVal = coerceFoundationPrimitive(valueRm, raw);
         const propName = explicit ??
           resolveChildPropertyName(rmType, valueRm, usedProperties);
         usedProperties.add(propName);
-        assignChildProperty(out, propName, valueObj);
+        assignChildProperty(
+          out,
+          propName,
+          primVal !== undefined ? primVal : deserializeValueSpan(child),
+        );
       } else {
-        Object.assign(out, valueObj);
+        Object.assign(out, deserializeValueSpan(child));
       }
       continue;
     }

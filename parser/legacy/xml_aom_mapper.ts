@@ -16,7 +16,7 @@ export function parseLegacyTemplateXml(xml: string): Record<string, unknown> {
     ignoreAttributes: false,
     attributeNamePrefix: "@_",
     removeNSPrefix: true,
-    parseTagValue: true,
+    parseTagValue: false,
     trimValues: true,
     isArray: (_name, jpath) => {
       const p = jpath as string;
@@ -47,21 +47,30 @@ export function asArray<T>(value: T | T[] | undefined | null): T[] {
 
 export function textValue(node: unknown, key = "value"): string | undefined {
   if (node === undefined || node === null) return undefined;
-  if (typeof node === "string" || typeof node === "number") return String(node);
+  if (
+    typeof node === "string" || typeof node === "number" ||
+    typeof node === "boolean"
+  ) {
+    return String(node);
+  }
   if (typeof node === "object") {
     const rec = node as Record<string, unknown>;
     if (rec[key] !== undefined) return textValue(rec[key], key);
     if (rec.code_string !== undefined) return String(rec.code_string);
     const text = rec["#text"];
     if (text !== undefined && text !== null) {
-      if (typeof text === "string" || typeof text === "number") {
+      if (
+        typeof text === "string" || typeof text === "number" ||
+        typeof text === "boolean"
+      ) {
         return String(text);
       }
       if (Array.isArray(text)) {
         const joined = text
           .map((
             part,
-          ) => (typeof part === "string" || typeof part === "number"
+          ) => (typeof part === "string" || typeof part === "number" ||
+              typeof part === "boolean"
             ? String(part)
             : "")
           )

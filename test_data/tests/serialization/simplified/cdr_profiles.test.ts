@@ -85,3 +85,28 @@ Deno.test("buildWebTemplate ehrbase matches explicit label/term ids", () => {
   assertEquals(ids.has("excluded_concept"), true);
   assertEquals(ids.has("adverse_reaction_substance"), false);
 });
+
+Deno.test("better profile sets treeRootId to name matching Better web-template (#348)", () => {
+  const r = resolveCdrProfile({ cdrProfile: "better" });
+  assertEquals(r.webTemplate.treeRootId, "name");
+  assertEquals(r.webTemplate.omitSectionNameNode, true);
+  assertEquals(r.webTemplate.renamedArchetypeRootId, "label");
+  assertEquals(r.webTemplate.elementNameId, "term");
+  assertEquals(r.flat.flavor, "output");
+  assertEquals(r.flat.locatableName, "path");
+
+  const bpUrl = new URL(
+    "../../../opt14/ehrbase_blood_pressure_simple.de.v0.opt",
+    import.meta.url,
+  );
+  const bpOpt = parseOptXml(Deno.readTextFileSync(bpUrl)).operationalTemplate!;
+  assertEquals(
+    buildWebTemplate(bpOpt, { cdrProfile: "better" }).tree.id,
+    "encounter_training_sample",
+  );
+  assertEquals(
+    buildWebTemplate(bpOpt, { cdrProfile: "better", treeRootId: "template" }).tree.id,
+    "ehrbase_blood_pressure_simple.de.v0",
+  );
+});
+

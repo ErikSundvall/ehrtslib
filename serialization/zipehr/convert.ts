@@ -5,6 +5,7 @@
 import { jsonToCompactPlain, toTerseDvCodedTextShort } from "./compact.ts";
 import {
   buildLocatableStructuredObject,
+  canFoldInferrableValueLeaf,
   compactArchetypeDetails,
   extractFirstScalar,
   extractTerminologyFieldCode,
@@ -16,6 +17,7 @@ import {
   resolveType,
   shortenTerseString,
   shouldUseTerminologyShortcuts,
+  TECHNICAL_ID_TYPES,
   TERMINOLOGY_FIELD_PROMOTIONS,
 } from "./shared.ts";
 
@@ -192,6 +194,9 @@ function convertObjectDirectInner(
 
     const valueOnlyIdTypes = new Set([
       "OBJECT_VERSION_ID",
+      "HIER_OBJECT_ID",
+      "INTERNET_ID",
+      "UUID",
       "TERMINOLOGY_ID",
       "ARCHETYPE_ID",
       "TEMPLATE_ID",
@@ -403,12 +408,22 @@ export function applyEmojiToCompact(
     Object.prototype.hasOwnProperty.call(compactObj, "value") &&
     !Object.prototype.hasOwnProperty.call(compactObj, "_type")
   ) {
-    if (inferrablePropertyType(parentType, propertyName)) {
+    if (
+      canFoldInferrableValueLeaf(
+        typeName ? String(typeName) : undefined,
+        parentType,
+        propertyName,
+      )
+    ) {
       return compactObj.value;
     }
     const dvType = resolveType(original, parentType, propertyName);
     if (dvType && dvType.startsWith("DV_")) {
       return wrapDvScalar(dvType, compactObj.value, symbolMap);
+    }
+    if (dvType && TECHNICAL_ID_TYPES.has(dvType)) {
+      const symbol = getSymbolFor(symbolMap, dvType) || dvType;
+      return { [symbol]: compactObj.value };
     }
   }
 
@@ -474,7 +489,8 @@ export function applyEmojiToCompact(
     };
   }
 
-  if (inferrablePropertyType(parentType, propertyName)) {
+  const inferredObjType = inferrablePropertyType(parentType, propertyName);
+  if (inferredObjType && (!typeName || inferredObjType === String(typeName))) {
     const out: Record<string, unknown> = {};
     for (const k of Object.keys(compactObj)) {
       if (k === "_type") continue;

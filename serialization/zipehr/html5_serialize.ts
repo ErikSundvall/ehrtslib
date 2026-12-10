@@ -13,6 +13,8 @@ import {
 } from "./symbol_table.ts";
 import {
   escapeWireField,
+  escapeXmlAttr,
+  escapeXmlText,
   formatPropertyComment,
   isLocatableLike,
   isQuietStructuralHeading,
@@ -107,17 +109,6 @@ const SKIP_PROPS = new Set([
   "archetype_node_id",
   "archetype_details",
 ]);
-
-function escapeXmlText(text: string): string {
-  return text
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
-}
-
-function escapeXmlAttr(text: string): string {
-  return escapeXmlText(text).replace(/"/g, "&quot;");
-}
 
 function rmToKebab(rmType: string): string {
   return rmType.toLowerCase().replace(/_/g, "-");

@@ -10,6 +10,7 @@ import {
   SYMBOL_TABLE_LETTER_SYMBOLS,
   SYMBOL_TABLE_OPT_HTML5_SHORT_TAGS,
 } from "./symbol_table.ts";
+import { escapeXmlAttr, escapeXmlText } from "./shared.ts";
 import type { Html5Dialect, Html5Layout } from "./html5_serialize.ts";
 
 export type OptHtml5Dialect = Html5Dialect;
@@ -59,17 +60,6 @@ type Ctx = {
   terms: TermBag;
   lang: string;
 };
-
-function escapeXmlText(text: string): string {
-  return text
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
-}
-
-function escapeXmlAttr(text: string): string {
-  return escapeXmlText(text).replace(/"/g, "&quot;");
-}
 
 function amToKebab(amType: string): string {
   return amType.toLowerCase().replace(/_/g, "-");

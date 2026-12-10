@@ -261,6 +261,11 @@ function inferProperty(
     .filter(([prop, t]) => {
       if (used.has(prop)) return false;
       if (t === childType) return true;
+      if (
+        t === "OBJECT_VERSION_ID" && isSubtypeOf(childType, "UID_BASED_ID")
+      ) {
+        return true;
+      }
       if (!isPolymorphicType(t)) return false;
       // Child must be a legal substitute for the declared slot type
       return isSubtypeOf(childType, t);

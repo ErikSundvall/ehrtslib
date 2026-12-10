@@ -4,6 +4,7 @@
 
 import {
   ARCHETYPE_DETAIL_SYMBOLS,
+  defaultPropertyType,
   expandTerseString,
   getSymbolFor,
   inferrablePropertyType,
@@ -15,6 +16,7 @@ import {
   parseLocatableStructuredObject,
   parseTerseDvCodedText,
   shouldUseTerminologyShortcuts,
+  TECHNICAL_ID_TYPES,
   TERMINOLOGY_FIELD_PROMOTIONS,
 } from "./shared.ts";
 import { buildReverseSymbolMap, type ZipehrSymbolVariant } from "./symbol_map.ts";
@@ -119,8 +121,7 @@ function expandTerseScalar(
 ): unknown {
   const expanded = expandTerseString(value, symbolMap);
   if (
-    expectedType === "OBJECT_VERSION_ID" || expectedType === "ARCHETYPE_ID" ||
-    expectedType === "TEMPLATE_ID" || expectedType === "TERMINOLOGY_ID" ||
+    TECHNICAL_ID_TYPES.has(expectedType ?? "") ||
     expectedType === "DV_TEXT"
   ) {
     return { _type: expectedType, value: expanded };
@@ -333,10 +334,18 @@ function expandNode(
     );
   }
 
-  const symbolKeys = Object.keys(obj).filter((k) =>
-    reverseMap ? reverseMap.has(k) && k !== "_" : isSymbolKey(k) && k !== "_"
-  );
   const typeMarker = obj._;
+  const explicitMarkerType = typeof typeMarker === "string"
+    ? (reverseMap.get(typeMarker) ?? typeMarker)
+    : undefined;
+  const knownNodeType = explicitMarkerType ?? expectedType;
+  const symbolKeys = typeof typeMarker === "string"
+    ? []
+    : Object.keys(obj).filter((k) => {
+      if (k === "_") return false;
+      if (knownNodeType && defaultPropertyType(knownNodeType, k)) return false;
+      return reverseMap ? reverseMap.has(k) : isSymbolKey(k);
+    });
 
   // ZipEHR shorthand fold reverse:
   // { "🔹": { "🪧": "Namn", "🆔": "at0001" }, value: { "🗉": "Brand..." } }
@@ -399,10 +408,7 @@ function expandNode(
       return out;
     }
 
-    if (
-      typeName === "OBJECT_VERSION_ID" || typeName === "TERMINOLOGY_ID" ||
-      typeName === "ARCHETYPE_ID" || typeName === "TEMPLATE_ID"
-    ) {
+    if (typeName != null && TECHNICAL_ID_TYPES.has(typeName)) {
       return expandInferrableLeaf(strVal, typeName, symbolMap);
     }
   }
@@ -462,11 +468,25 @@ function expandNode(
     if (k === "_") continue;
 
     const v = obj[k];
-    if (typeof v === "string" && isTerseCodePhrase(expandTerseString(v, symbolMap))) {
+    const propBmmType = defaultPropertyType(nodeType, k);
+    const isNonCodeProperty = propBmmType === "String" ||
+      (propBmmType != null &&
+        (TECHNICAL_ID_TYPES.has(propBmmType) ||
+          propBmmType === "UID_BASED_ID" ||
+          propBmmType === "OBJECT_ID"));
+    if (
+      !isNonCodeProperty &&
+      typeof v === "string" &&
+      isTerseCodePhrase(expandTerseString(v, symbolMap))
+    ) {
       out[k] = expandCodePhraseTerse(v, symbolMap);
       continue;
     }
-    if (typeof v === "string" && isTerseDvCodedText(expandTerseString(v, symbolMap))) {
+    if (
+      !isNonCodeProperty &&
+      typeof v === "string" &&
+      isTerseDvCodedText(expandTerseString(v, symbolMap))
+    ) {
       out[k] = expandDvCodedTextTerse(v, symbolMap);
       continue;
     }
