@@ -8,6 +8,8 @@ Add an entry under **Unreleased** in every PR that changes user-visible behaviou
 
 ## [Unreleased]
 
+- **Bound openEHR value codes.** When an archetype constrains an RM attribute whose terminology must be openEHR (such as `COMPOSITION.category`) to a local value code bound to openEHR terminology (`[at9000]` with at9000 → `openehr::433`), `RMInstanceGenerator` now writes the bound code `openehr::433` with its rubric, not `local::at9000`, which the RM rules reject. `TemplateValidator` accepts an openEHR code that an allowed local code is bound to (in the innermost archetype scope first), so such data passes both template and RM validation. New helper `rmRequiredTerminology(rmType, attribute)` in `validation/rm_specification_validator.ts`.
+
 ## [0.21.0] - 2026-12-07
 
 - **FLAT dialect.** `buildWebTemplate` and the FLAT deserializer accept `dialect: "ehrbase"` to read that dialect's INPUT and OUTPUT FLAT. The default remains `dialect: "ehrtslib"`. The FLAT reader no longer drops a repeat when keys arrive out of index order (both dialects). Default `cdrProfile: "ehrbase"` now uses the composition name as the Web Template root (`treeRootId: "name"`); pass `treeRootId: "template"` for the old root. The OPT 1.4 parser reads `C_CODE_REFERENCE` terminology from `referenceSetUri`, which changes the contribution-builder template hash of templates that use it. Web Template labels for external-terminology codes are taken from `term_definitions` keyed `terminology::code` ([#342](https://github.com/ErikSundvall/ehrtslib/pull/342)).

@@ -13,6 +13,11 @@ import * as openehr_am from "../am/openehr_am.ts";
 import { resolveDvCodedTextValue } from "./coded_text_value.ts";
 import { hasRmAttribute, isSubtypeOf } from "../meta/mod.ts";
 import { resolveTemplateLanguage } from "./term_codes.ts";
+import { parseTermBinding } from "./term_binding.ts";
+import {
+  openehrCodeMeaning,
+  rmRequiredTerminology,
+} from "../validation/rm_specification_validator.ts";
 import {
   isPathArchetypeRef,
   lookupTermInBag,
@@ -23,6 +28,8 @@ import {
   type TermScopeMeta,
   termTablesByScope,
 } from "./term_scope.ts";
+
+type TermBindings = Record<string, Record<string, string>>;
 
 type MultiplicityLike = {
   lower?: number;
@@ -101,6 +108,10 @@ export class RMInstanceGenerator {
   private config: GeneratorConfig;
   private terms: TermBag = {};
   private archetypeTerms: Record<string, TermBag> = {};
+  /** `term_bindings` (terminology → code → target) of the root archetype. */
+  private rootBindings: TermBindings = {};
+  /** `term_bindings` per inlined archetype scope (OPT `archetype_term_bindings`). */
+  private scopedBindings: Record<string, TermBindings> = {};
   private language = "en";
 
   constructor(config?: GeneratorConfig) {
@@ -125,6 +136,10 @@ export class RMInstanceGenerator {
     this.language = override ? override : resolveTemplateLanguage(template);
     this.terms = this.collectTerms(template);
     this.archetypeTerms = this.collectArchetypeTerms(template);
+    this.rootBindings = (template.ontology as { term_bindings?: TermBindings } | undefined)
+      ?.term_bindings ?? {};
+    this.scopedBindings = (template as { archetype_term_bindings?: Record<string, TermBindings> })
+      .archetype_term_bindings ?? {};
 
     return this.generateFromCObject(template.definition, 0, "root", {});
   }
@@ -244,6 +259,8 @@ export class RMInstanceGenerator {
       const value = this.generateAttributeValue(cAttribute, depth, termContext);
       if (value === undefined) continue;
 
+      const required = rmRequiredTerminology(cObject.rm_type_name, attrName);
+      if (required) this.applyBoundCode(value, required, termContext.scope);
       instance[attrName] = value;
       generatedAttributes.add(attrName);
     }
@@ -848,6 +865,37 @@ export class RMInstanceGenerator {
       value,
       defining_code: this.codePhrase(terminology, code),
     };
+  }
+
+  /**
+   * The RM requires `terminology` here (`COMPOSITION.category` is openEHR), but
+   * the archetype may constrain the attribute to a local value code bound to
+   * that terminology (`[at9000]` with at9000 → openehr::433). Write the bound
+   * code, which is what valid data carries.
+   */
+  private applyBoundCode(
+    value: unknown,
+    terminology: string,
+    scope: string | undefined,
+  ): void {
+    const coded = value as {
+      _type?: string;
+      value?: string;
+      defining_code?: { terminology_id?: { value?: string }; code_string?: string };
+    } | null;
+    const phrase = coded?.defining_code;
+    if (!coded || coded._type !== "DV_CODED_TEXT" || !phrase?.code_string) return;
+    if (phrase.terminology_id?.value === terminology) return;
+    const local = phrase.code_string;
+    const target = (scope ? this.scopedBindings[scope]?.[terminology]?.[local] : undefined) ??
+      this.rootBindings[terminology]?.[local];
+    if (typeof target !== "string") return;
+    const bound = parseTermBinding(terminology, target).binding;
+    if (!bound || bound.terminology !== terminology) return;
+    coded.defining_code = this.codePhrase(terminology, bound.code);
+    if (terminology === "openehr") {
+      coded.value = openehrCodeMeaning(bound.code) ?? coded.value;
+    }
   }
 
   private codePhrase(terminology: string, code: string): any {
