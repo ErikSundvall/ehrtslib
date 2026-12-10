@@ -9,6 +9,7 @@ import { isDurationConstraint } from "./adl_primitive_literals.ts";
 import { Token, TokenType } from "./adl2_tokenizer.ts";
 import * as openehr_am from "../am/openehr_am.ts";
 import * as openehr_base from "../base/openehr_base.ts";
+import { attributesFor } from "../meta/mod.ts";
 import type { QuantityItemInterval } from "./legacy/xml_aom_mapper.ts";
 import {
   copyAttributeTuples,
@@ -94,7 +95,9 @@ export class CadlParser {
         const attribute = this.parseAttribute();
         if (attribute) {
           if (!cObject.attributes) cObject.attributes = [];
-          cObject.attributes.push(attribute);
+          cObject.attributes.push(
+            asRmContainer(attribute, cObject.rm_type_name),
+          );
         } else if (this.position === posBefore) {
           this.rejectUnexpectedInMatches();
         }
@@ -174,7 +177,7 @@ export class CadlParser {
         const attribute = this.parseAttribute();
         if (attribute) {
           if (!root.attributes) root.attributes = [];
-          root.attributes.push(attribute);
+          root.attributes.push(asRmContainer(attribute, root.rm_type_name));
         } else if (this.position === posBefore) {
           this.rejectUnexpectedInMatches();
         }
@@ -1842,4 +1845,37 @@ function parseCadlIntervalPattern(expr: string): QuantityItemInterval | undefine
     return interval;
   }
   return undefined;
+}
+
+/**
+ * ADL2 leaves `cardinality` optional on a container attribute; whether an
+ * attribute is multiple comes from the reference model. Promote an attribute
+ * parsed without `cardinality` to C_MULTIPLE_ATTRIBUTE when the owning RM
+ * type declares it as a container (`ITEM_TREE.items`, `COMPOSITION.content`).
+ */
+function asRmContainer(
+  attribute: openehr_am.C_ATTRIBUTE,
+  ownerRmType: string | undefined,
+): openehr_am.C_ATTRIBUTE {
+  const name = attribute.rm_attribute_name;
+  if (
+    attribute instanceof openehr_am.C_MULTIPLE_ATTRIBUTE || !ownerRmType ||
+    !name || name.includes("/")
+  ) {
+    return attribute;
+  }
+  const rm = attributesFor(ownerRmType).find((a) => a.name === name);
+  const max = rm?.multiplicity.max;
+  if (!rm || (max !== null && max <= 1)) return attribute;
+  const multi = new openehr_am.C_MULTIPLE_ATTRIBUTE();
+  multi.rm_attribute_name = name;
+  const existence = (attribute as { existence?: openehr_base.Multiplicity_interval })
+    .existence;
+  if (existence) {
+    (multi as { existence?: openehr_base.Multiplicity_interval }).existence =
+      existence;
+  }
+  (multi as { children?: openehr_am.C_OBJECT[] }).children =
+    (attribute as { children?: openehr_am.C_OBJECT[] }).children;
+  return multi;
 }

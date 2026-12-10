@@ -8,6 +8,8 @@ Add an entry under **Unreleased** in every PR that changes user-visible behaviou
 
 ## [Unreleased]
 
+- **ADL2 container attributes.** The cADL parser builds a `C_MULTIPLE_ATTRIBUTE` for an attribute that the RM declares as a container (`ITEM_TREE.items`, `COMPOSITION.content`, `HISTORY.events`, …) even when the archetype writes no `cardinality` clause, which ADL2 allows. Before, such attributes became `C_SINGLE_ATTRIBUTE`, so `RMInstanceGenerator` wrote a single object where the RM requires a list (`items must be a List<ITEM>, got object`), and other consumers that branch on the attribute class treated the container as single-valued.
+
 ## [0.21.0] - 2026-12-07
 
 - **FLAT dialect.** `buildWebTemplate` and the FLAT deserializer accept `dialect: "ehrbase"` to read that dialect's INPUT and OUTPUT FLAT. The default remains `dialect: "ehrtslib"`. The FLAT reader no longer drops a repeat when keys arrive out of index order (both dialects). Default `cdrProfile: "ehrbase"` now uses the composition name as the Web Template root (`treeRootId: "name"`); pass `treeRootId: "template"` for the old root. The OPT 1.4 parser reads `C_CODE_REFERENCE` terminology from `referenceSetUri`, which changes the contribution-builder template hash of templates that use it. Web Template labels for external-terminology codes are taken from `term_definitions` keyed `terminology::code` ([#342](https://github.com/ErikSundvall/ehrtslib/pull/342)).
