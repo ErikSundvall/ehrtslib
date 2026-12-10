@@ -29,6 +29,7 @@ import {
   matchesAdlTemporalPattern,
 } from "./temporal_pattern.ts";
 import { termScopeOf } from "../generation/term_scope.ts";
+import { parseTermBinding } from "../generation/term_binding.ts";
 
 /**
  * Validation result
@@ -201,6 +202,13 @@ export class TemplateValidator {
             template,
             code,
             language,
+            this.rubricArchetypeStack,
+          ),
+        boundCode: (terminology, localCode) =>
+          lookupTemplateBoundCode(
+            template,
+            terminology,
+            localCode,
             this.rubricArchetypeStack,
           ),
       });
@@ -1120,13 +1128,18 @@ export class TerminologyValidator {
   private rubricContext?: {
     language: string;
     lookup: (code: string) => string | undefined;
+    boundCode?: (terminology: string, localCode: string) => string | undefined;
   };
 
-  /** Template rubrics for the composition language. Cleared when unset. */
+  /**
+   * Template rubrics for the composition language, and the template's term
+   * bindings (`boundCode`). Cleared when unset.
+   */
   setRubricContext(
     context?: {
       language: string;
       lookup: (code: string) => string | undefined;
+      boundCode?: (terminology: string, localCode: string) => string | undefined;
     },
   ): void {
     this.rubricContext = context;
@@ -1229,7 +1242,17 @@ export class TerminologyValidator {
       code_list?: string[];
       terminology_id?: string;
     };
-    if (runtime.terminology_id && terminologyId) {
+    const allowed = runtime.code_list?.length
+      ? runtime.code_list
+      : (runtime.constraint ? [runtime.constraint] : []);
+    // Data may carry the openEHR code an allowed local code is bound to, e.g.
+    // openehr::433 for `[at9000]` with at9000 → openehr::433 on
+    // COMPOSITION.category, where the RM requires openEHR terminology.
+    const matchesBoundCode = terminologyId === "openehr" && !!codeString &&
+      allowed.some((local) =>
+        this.rubricContext?.boundCode?.(terminologyId, local) === codeString
+      );
+    if (runtime.terminology_id && terminologyId && !matchesBoundCode) {
       if (runtime.terminology_id !== terminologyId) {
         messages.push({
           path,
@@ -1240,10 +1263,10 @@ export class TerminologyValidator {
         });
       }
     }
-    const allowed = runtime.code_list?.length
-      ? runtime.code_list
-      : (runtime.constraint ? [runtime.constraint] : []);
-    if (allowed.length && codeString && !allowed.includes(codeString)) {
+    if (
+      allowed.length && codeString && !allowed.includes(codeString) &&
+      !matchesBoundCode
+    ) {
       messages.push({
         path,
         message: `code_string "${codeString}" is not in C_CODE_PHRASE.code_list`,
@@ -1489,6 +1512,35 @@ function lookupTemplateRubric(
       const text = entryText(table[lang]?.[code]);
       if (text) return text;
     }
+  }
+  return undefined;
+}
+
+/**
+ * Code in `terminology` that `localCode` is bound to by the template's
+ * `term_bindings`, innermost archetype scope first, or undefined.
+ */
+function lookupTemplateBoundCode(
+  template: openehr_am.OPERATIONAL_TEMPLATE | openehr_am.ARCHETYPE,
+  terminology: string,
+  localCode: string,
+  archetypeStack: readonly string[],
+): string | undefined {
+  type Bindings = Record<string, Record<string, string>>;
+  const scoped = template as {
+    archetype_term_bindings?: Record<string, Bindings | undefined>;
+    ontology?: { term_bindings?: Bindings };
+  };
+  const tables: Array<Bindings | undefined> = [];
+  for (let i = archetypeStack.length - 1; i >= 0; i--) {
+    tables.push(scoped.archetype_term_bindings?.[archetypeStack[i]]);
+  }
+  tables.push(scoped.ontology?.term_bindings);
+  for (const table of tables) {
+    const target = table?.[terminology]?.[localCode];
+    if (typeof target !== "string") continue;
+    const bound = parseTermBinding(terminology, target).binding;
+    if (bound?.terminology === terminology) return bound.code;
   }
   return undefined;
 }
