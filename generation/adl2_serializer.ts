@@ -110,11 +110,37 @@ export class ADL2Serializer {
     };
   }
 
+  /**
+   * Serialize an archetype, a template (`template`, followed by its
+   * `template_overlay` sections) or a single template overlay.
+   */
   serialize(archetype: openehr_am.ARCHETYPE): string {
-    const indent = this.config.indent || "    ";
-    let adl = "archetype";
+    if (archetype instanceof openehr_am.TEMPLATE_OVERLAY) {
+      return this.serializeArtefact(archetype, "template_overlay");
+    }
+    if (!(archetype instanceof openehr_am.TEMPLATE)) {
+      return this.serializeArtefact(archetype, "archetype");
+    }
+    let adl = this.serializeArtefact(archetype, "template");
+    for (const overlay of archetype.overlays ?? []) {
+      adl += `\n${"-".repeat(61)}\n` +
+        this.serializeArtefact(overlay, "template_overlay");
+    }
+    return adl;
+  }
 
-    if (archetype.adl_version || archetype.rm_release) {
+  private serializeArtefact(
+    archetype: openehr_am.ARCHETYPE,
+    keyword: "archetype" | "template" | "template_overlay",
+  ): string {
+    const indent = this.config.indent || "    ";
+    let adl: string = keyword;
+
+    // An overlay takes its metadata from the owning template.
+    if (
+      keyword !== "template_overlay" &&
+      (archetype.adl_version || archetype.rm_release)
+    ) {
       adl += " (";
       const meta: string[] = [];
       if (archetype.adl_version) meta.push(`adl_version=${archetype.adl_version}`);

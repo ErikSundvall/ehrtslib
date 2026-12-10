@@ -26,6 +26,8 @@ Better Archetype Designer can store **TEMPLATE_OVERLAY** objects two ways:
 
 `collectTemplateJsonExternalRefs` therefore enqueues overlay `parentArchetypeId` values (while still skipping inlined overlay ids such as `ovl-…`). ADL `parent_archetype_id` chains are followed after a parent file is fetched.
 
+ADL2 templates (`.adls`, `.adlt`) carry their overlays in the same file, as `template_overlay` sections after the template, separated by a dashed line. `parseAdl` returns them as `overlays` (also set as `template.overlays`). `flattenToOperationalTemplate` resolves `use_archetype` references to those overlays before asking the resolver, and `ArchetypeRepository` registers them when it loads the template.
+
 ### Nested templates that share an archetype id
 
 A slot may point at another `.t.json` by Better `templateId` (`C_ARCHETYPE_ROOT.archetypeRef` + `referenceType: "templateId"`), not by archetype id. Symptom templates such as `ChemoQ-fatigue` and `ChemoQ-weight` often specialise one cluster archetype and reuse `at0005.1` for different questions.
