@@ -330,6 +330,26 @@ const RM_CONSTRAINTS = {
 };
 
 /**
+ * Terminology the RM requires for a coded attribute of `rmType` or one of its
+ * ancestors (`COMPOSITION.category` → `"openehr"`), or undefined.
+ */
+export function rmRequiredTerminology(
+  rmType: string | undefined,
+  attributeName: string,
+): string | undefined {
+  if (!rmType) return undefined;
+  for (const [key, c] of Object.entries(RM_CONSTRAINTS)) {
+    const dot = key.indexOf(".");
+    if (key.slice(dot + 1) !== attributeName) continue;
+    const owner = key.slice(0, dot);
+    if (owner !== rmType && !isSubtypeOf(rmType, owner)) continue;
+    const terminology = (c as { terminology_id?: string }).terminology_id;
+    if (terminology) return terminology;
+  }
+  return undefined;
+}
+
+/**
  * English rubric of an openEHR terminology code that the RM constrains
  * (category, setting, ISM states, …), or undefined.
  */
