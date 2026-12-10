@@ -9,6 +9,8 @@ Add an entry under **Unreleased** in every PR that changes user-visible behaviou
 ## [Unreleased]
 
 - **Bound openEHR value codes.** When an archetype constrains an RM attribute whose terminology must be openEHR (such as `COMPOSITION.category`) to a local value code bound to openEHR terminology (`[at9000]` with at9000 → `openehr::433`), `RMInstanceGenerator` now writes the bound code `openehr::433` with its rubric, not `local::at9000`, which the RM rules reject. `TemplateValidator` accepts an openEHR code that an allowed local code is bound to (in the innermost archetype scope first), so such data passes both template and RM validation. New helper `rmRequiredTerminology(rmType, attribute)` in `validation/rm_specification_validator.ts`.
+- **ADL2 `use_node`.** The cADL parser accepts occurrences between the node id and the target path (`use_node ELEMENT[id3] occurrences matches {0..1} /items[id2]`), and no longer runs a target path into the following sibling. `ADL2Serializer` now writes `C_COMPLEX_OBJECT_PROXY` nodes as `use_node`; before, it wrote them as plain unconstrained objects and lost the target path.
+- **ADL2 sibling order.** The cADL parser reads `before [code]` / `after [code]` ahead of a child object in specialised archetypes (previously a fatal parse error) into the new AOM2 field `C_OBJECT.sibling_order` (`SIBLING_ORDER`). `ADL2Serializer` writes it back, and AOM cloning keeps it. Flattening does not yet use it to reorder siblings. `SIBLING_ORDER.is_after()` is implemented.
 
 ## [0.21.0] - 2026-12-07
 

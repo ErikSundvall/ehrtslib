@@ -90,6 +90,10 @@ export abstract class C_OBJECT extends ARCHETYPE_CONSTRAINT {
    */
   occurrences?: openehr_base.Multiplicity_interval;
   /**
+   * Optional indicator of order of this node with respect to another sibling. Only meaningful in a specialised archetype for a \`C_OBJECT\` within a \`C_ATTRIBUTE\` with \`_is_multiple_ = True\`.
+   */
+  sibling_order?: SIBLING_ORDER;
+  /**
    * Internal storage for node_id
    * @protected
    */
@@ -422,9 +426,7 @@ export class SIBLING_ORDER {
    * @returns Result value
    */
   is_after(): openehr_base.Boolean {
-    // TODO: Implement is_after behavior
-    // This will be covered in Phase 3 (see ROADMAP.md)
-    throw new Error("Method is_after not yet implemented.");
+    return openehr_base.Boolean.from(this.is_before !== true);
   }
 }
 
