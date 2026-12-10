@@ -129,20 +129,66 @@ export function buildArchetypeTermIndex(
   return index;
 }
 
-/** Raw `term_bindings` (terminology → code → target) per archetype scope key (#252). */
+type TermBindingTable = Record<string, Record<string, string>>;
+
+function ownTermBindings(
+  arch: openehr_am.ARCHETYPE,
+): TermBindingTable | undefined {
+  const onto =
+    (arch.ontology ?? (arch as { terminology?: unknown }).terminology) as
+      | { term_bindings?: TermBindingTable }
+      | undefined;
+  const bindings = onto?.term_bindings;
+  return bindings && typeof bindings === "object" ? bindings : undefined;
+}
+
+/**
+ * `term_bindings` of an archetype merged over those of its specialisation
+ * parents (a child binding replaces the parent's for the same code).
+ */
+export function termBindingsWithParents(
+  arch: openehr_am.ARCHETYPE,
+  resolver?: ArchetypeResolver,
+): TermBindingTable | undefined {
+  const chain: openehr_am.ARCHETYPE[] = [arch];
+  const seen = new Set<string>();
+  let parentId = arch.parent_archetype_id?.value ??
+    arch.parent_archetype_id?.toString();
+  while (resolver && parentId && !seen.has(parentId)) {
+    seen.add(parentId);
+    const parent = resolver.resolve(parentId);
+    if (!parent) break;
+    chain.push(parent);
+    parentId = parent.parent_archetype_id?.value ??
+      parent.parent_archetype_id?.toString();
+  }
+  let merged: TermBindingTable | undefined;
+  for (const a of chain.reverse()) {
+    const own = ownTermBindings(a);
+    if (!own) continue;
+    merged ??= {};
+    for (const [terminology, codes] of Object.entries(own)) {
+      merged[terminology] = { ...merged[terminology], ...codes };
+    }
+  }
+  return merged;
+}
+
+/**
+ * Raw `term_bindings` (terminology → code → target) per archetype scope key
+ * (#252), including bindings inherited from specialisation parents when a
+ * `resolver` is given.
+ */
 export function buildArchetypeBindingIndex(
   inlinedArchetypes: Iterable<openehr_am.ARCHETYPE | undefined>,
   scopeKeys?: WeakMap<openehr_am.ARCHETYPE, ReadonlySet<string>>,
+  resolver?: ArchetypeResolver,
 ): Record<string, Record<string, Record<string, string>>> {
   const index: Record<string, Record<string, Record<string, string>>> = {};
   for (const arch of inlinedArchetypes) {
     if (!arch) continue;
-    const onto =
-      (arch.ontology ?? (arch as { terminology?: unknown }).terminology) as
-        | { term_bindings?: Record<string, Record<string, string>> }
-        | undefined;
-    const bindings = onto?.term_bindings;
-    if (!bindings || typeof bindings !== "object") continue;
+    const bindings = termBindingsWithParents(arch, resolver);
+    if (!bindings) continue;
     const keys = new Set<string>(
       [
         archetypeIdString(arch),

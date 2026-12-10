@@ -8,6 +8,8 @@ Add an entry under **Unreleased** in every PR that changes user-visible behaviou
 
 ## [Unreleased]
 
+- **ADL2 template flattening.** `flattenToOperationalTemplate` (and `TemplateWorkspace` / `ArchetypeRepository.flattenTemplate`) now merges a source template's `specialize` parent, as for any specialised archetype. Before, the operational template held only the template's differential definition: for example `t_middle_name_and_nickname`, which specialises `structured_name`, flattened to 3 nodes instead of 11. The OPT's root `term_bindings` and `archetype_term_bindings` now include bindings inherited from specialisation parents. The OPT gets its own copy of the ontology, so flattening no longer writes the merged `term_definitions` into the source archetype or template.
+
 ## [0.21.0] - 2026-12-07
 
 - **FLAT dialect.** `buildWebTemplate` and the FLAT deserializer accept `dialect: "ehrbase"` to read that dialect's INPUT and OUTPUT FLAT. The default remains `dialect: "ehrtslib"`. The FLAT reader no longer drops a repeat when keys arrive out of index order (both dialects). Default `cdrProfile: "ehrbase"` now uses the composition name as the Web Template root (`treeRootId: "name"`); pass `treeRootId: "template"` for the old root. The OPT 1.4 parser reads `C_CODE_REFERENCE` terminology from `referenceSetUri`, which changes the contribution-builder template hash of templates that use it. Web Template labels for external-terminology codes are taken from `term_definitions` keyed `terminology::code` ([#342](https://github.com/ErikSundvall/ehrtslib/pull/342)).
