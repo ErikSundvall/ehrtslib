@@ -17,6 +17,7 @@ import {
   buildArchetypeTermIndex,
   buildMergedTerminology,
   readTemplateId,
+  termBindingsWithParents,
 } from "../ontology_merge.ts";
 import { specializeComplexObject } from "./specialize.ts";
 
@@ -257,7 +258,13 @@ export function flattenToOperationalTemplate(
   opt.parent_archetype_id = source.parent_archetype_id;
   opt.original_language = source.original_language;
   opt.description = source.description;
-  opt.ontology = source.ontology;
+  // Own copy: the merged terminology below must not be written into the source.
+  opt.ontology = source.ontology
+    ? Object.assign(
+      Object.create(Object.getPrototypeOf(source.ontology)),
+      source.ontology,
+    )
+    : undefined;
   opt.adl_version = source.adl_version ?? "2.0";
   opt.rm_release = source.rm_release;
   opt.is_generated = true;
@@ -267,14 +274,14 @@ export function flattenToOperationalTemplate(
   if (source instanceof openehr_am.TEMPLATE) {
     const templateId = readTemplateId(source);
     if (templateId) opt.template_id = templateId;
-    opt.definition = source.definition
-      ? resolveSlotsInTree(
-        cloneComplexObject(source.definition),
-        resolver,
-        inlinedArchetypes,
-        scopeKeys,
-      )
-      : undefined;
+    // A source template is a specialised archetype: merge its `specialize`
+    // parent first (when resolvable), then resolve slots and archetype roots.
+    opt.definition = flattenArchetypeDefinition(
+      source,
+      resolver,
+      inlinedArchetypes,
+      scopeKeys,
+    );
   } else {
     opt.definition = flattenArchetypeDefinition(
       source,
@@ -288,6 +295,11 @@ export function flattenToOperationalTemplate(
     opt,
     buildMergedTerminology(source, resolver, inlinedArchetypes),
   );
+  // Root bindings include the specialisation parents', like term_definitions.
+  const rootBindings = termBindingsWithParents(source, resolver);
+  if (rootBindings && opt.ontology) {
+    (opt.ontology as { term_bindings?: unknown }).term_bindings = rootBindings;
+  }
   // Scope the root to its own archetype so at0000 does not suffix-match a
   // nested template's at0000.1 in the flat ontology. Inlined nodes already
   // carry their template-id scope and are left in place.
@@ -318,7 +330,7 @@ export function flattenToOperationalTemplate(
     .archetype_term_bindings = buildArchetypeBindingIndex([
       source,
       ...inlinedArchetypes,
-    ], scopeKeys);
+    ], scopeKeys, resolver);
 
   return opt;
 }

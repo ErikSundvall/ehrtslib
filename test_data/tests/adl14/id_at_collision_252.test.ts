@@ -266,6 +266,12 @@ Deno.test("#252 faeces: commit() down-converts with the bound template's code ma
   const build = ContributionBuild.create({ author: { id: "u" } });
   const draft = build.newComposition(tpl, { language: "en", territory: "SE" });
   build.setComposer(draft, { _type: "PARTY_IDENTIFIED", name: "Dr A" });
+  // The template makes one faeces OBSERVATION mandatory, so the new draft's
+  // skeleton already holds one; replace it with the observation below.
+  // deno-lint-ignore no-explicit-any
+  const skeleton = build.toCanonicalJson(draft) as any;
+  assertEquals(skeleton.content.length, 1);
+  build.removeInstance(draft, skeleton.content[0].uid.value);
   const time = { _type: "DV_DATE_TIME", value: "2026-11-01T10:00:00Z" };
   build.addInstance(draft, ROOT_TARGET, "content", {
     _type: "OBSERVATION",
