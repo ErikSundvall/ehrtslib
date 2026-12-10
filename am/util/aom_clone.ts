@@ -87,6 +87,12 @@ function copyObjectFields(
   if (src.occurrences) {
     dest.occurrences = cloneMultiplicity(src.occurrences);
   }
+  if (src.sibling_order) {
+    const order = new openehr_am.SIBLING_ORDER();
+    order.is_before = src.sibling_order.is_before;
+    order.sibling_node_id = src.sibling_order.sibling_node_id;
+    dest.sibling_order = order;
+  }
   const srcMeta = src as TermScopeMeta;
   const destMeta = dest as TermScopeMeta;
   if (srcMeta[TERM_OCCURRENCE_SCOPE_KEY]) {
