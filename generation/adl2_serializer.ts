@@ -366,6 +366,11 @@ export class ADL2Serializer {
       } else {
         adl += " matches {\n";
         for (const child of children) {
+          const order = child.sibling_order;
+          if (order?.sibling_node_id) {
+            const keyword = order.is_before ? "before" : "after";
+            adl += `${this.getIndent(level + 1)}${keyword} [${order.sibling_node_id}]\n`;
+          }
           adl += this.serializeCObject(child, level + 1);
         }
         adl += `${indent}}\n`;
