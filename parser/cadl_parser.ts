@@ -349,6 +349,10 @@ export class CadlParser {
         while (this.check(TokenType.COMMA)) this.advance();
         if (this.check(TokenType.RBRACE)) break;
         const posBefore = this.position;
+        if (this.isSiblingOrder()) {
+          this.pushAttributeChild(attribute, this.parseOrderedChildObject());
+          continue;
+        }
         const termChild = this.tryParseTerminologyConstraint();
         if (termChild) {
           this.pushAttributeChild(attribute, termChild);
@@ -564,6 +568,10 @@ export class CadlParser {
         while (this.check(TokenType.COMMA)) this.advance();
         if (this.check(TokenType.RBRACE)) break;
         const posBefore = this.position;
+        if (this.isSiblingOrder()) {
+          this.pushAttributeChild(attribute, this.parseOrderedChildObject());
+          continue;
+        }
         const termChild = this.tryParseTerminologyConstraint();
         if (termChild) {
           this.pushAttributeChild(attribute, termChild);
@@ -1448,6 +1456,29 @@ export class CadlParser {
   private rejectUnexpectedInMatches(): void {
     if (this.check(TokenType.RBRACE)) return;
     throw this.error(`Unexpected token: ${this.peek().value}`);
+  }
+
+  /** ADL2 `before [code]` / `after [code]` ahead of a child object. */
+  private isSiblingOrder(): boolean {
+    const word = this.peek();
+    if (word.type !== TokenType.IDENTIFIER) return false;
+    if (word.value !== "before" && word.value !== "after") return false;
+    const code = this.peekAhead(2)?.type;
+    return this.checkAhead(TokenType.LBRACKET, 1) &&
+      (code === TokenType.ID_CODE || code === TokenType.AT_CODE) &&
+      this.checkAhead(TokenType.RBRACKET, 3);
+  }
+
+  private parseOrderedChildObject(): openehr_am.C_OBJECT {
+    const order = new openehr_am.SIBLING_ORDER();
+    order.is_before = this.advance().value === "before";
+    this.advance(); // '['
+    order.sibling_node_id = this.advance().value;
+    this.advance(); // ']'
+    const child = this.parseChildObject();
+    if (!child) throw this.error("Expected an object constraint after sibling order");
+    child.sibling_order = order;
+    return child;
   }
 
   private isUseNode(): boolean {
