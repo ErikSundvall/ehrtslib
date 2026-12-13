@@ -38,6 +38,12 @@ export interface ADL2ParseResult {
   kind: "archetype" | "template" | "operational_template";
   archetype?: openehr_am.ARCHETYPE;
   template?: openehr_am.TEMPLATE;
+  /**
+   * The template's `template_overlay` sections, in file order. Also set as
+   * `template.overlays`. Each overlay is a specialised archetype local to the
+   * template, referenced from it (or another overlay) by `use_archetype`.
+   */
+  overlays?: openehr_am.TEMPLATE_OVERLAY[];
   operationalTemplate?: openehr_am.OPERATIONAL_TEMPLATE;
   /**
    * Fatal parse problems (e.g. cADL definition failure). Non-empty means the
@@ -79,7 +85,28 @@ export class ADL2Parser {
     if (keyword === TokenType.TEMPLATE) {
       const template = this.parseTemplate();
       this.warnCodingVersion(template);
-      return { kind: "template", template, errors: this.errors, warnings: this.warnings };
+      const overlays: openehr_am.TEMPLATE_OVERLAY[] = [];
+      while (this.check(TokenType.TEMPLATE_OVERLAY)) {
+        this.advance();
+        const overlay = this.parseAuthoredArchetype(
+          new openehr_am.TEMPLATE_OVERLAY(),
+        );
+        // An overlay has no header metadata of its own.
+        overlay.adl_version ??= template.adl_version;
+        overlay.rm_release ??= template.rm_release;
+        overlays.push(overlay);
+      }
+      if (!this.isAtEnd()) {
+        throw this.error(`Unexpected '${this.peek().value}' after template`);
+      }
+      if (overlays.length) template.overlays = overlays;
+      return {
+        kind: "template",
+        template,
+        ...(overlays.length ? { overlays } : {}),
+        errors: this.errors,
+        warnings: this.warnings,
+      };
     }
     if (keyword === TokenType.OPERATIONAL_TEMPLATE) {
       const operationalTemplate = this.parseOperationalTemplate();
@@ -366,7 +393,8 @@ export class ADL2Parser {
           token.type === TokenType.TERMINOLOGY ||
           token.type === TokenType.ONTOLOGY ||
           token.type === TokenType.ANNOTATIONS ||
-          token.type === TokenType.RM_OVERLAY)
+          token.type === TokenType.RM_OVERLAY ||
+          token.type === TokenType.TEMPLATE_OVERLAY)
       ) {
         break;
       }
@@ -402,7 +430,8 @@ export class ADL2Parser {
         token.type === TokenType.TERMINOLOGY ||
         token.type === TokenType.ANNOTATIONS ||
         token.type === TokenType.RM_OVERLAY ||
-        token.type === TokenType.COMPONENT_TERMINOLOGIES
+        token.type === TokenType.COMPONENT_TERMINOLOGIES ||
+        token.type === TokenType.TEMPLATE_OVERLAY
       ) {
         break;
       }
@@ -547,7 +576,8 @@ export class ADL2Parser {
           token.type === TokenType.ONTOLOGY ||
           token.type === TokenType.ANNOTATIONS ||
           token.type === TokenType.RM_OVERLAY ||
-          token.type === TokenType.COMPONENT_TERMINOLOGIES)
+          token.type === TokenType.COMPONENT_TERMINOLOGIES ||
+          token.type === TokenType.TEMPLATE_OVERLAY)
       ) {
         break;
       }
@@ -589,7 +619,8 @@ export class ADL2Parser {
           token.type === TokenType.TERMINOLOGY ||
           token.type === TokenType.ANNOTATIONS ||
           token.type === TokenType.COMPONENT_TERMINOLOGIES ||
-          token.type === TokenType.RM_OVERLAY)
+          token.type === TokenType.RM_OVERLAY ||
+          token.type === TokenType.TEMPLATE_OVERLAY)
       ) {
         break;
       }

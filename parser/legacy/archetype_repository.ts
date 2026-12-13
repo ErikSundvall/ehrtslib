@@ -205,6 +205,7 @@ export class ArchetypeRepository implements ArchetypeResolver {
       return { path, kind: "archetype", archetypeId: id };
     }
     if (parsed.kind === "template" && parsed.template) {
+      for (const overlay of parsed.overlays ?? []) this.add(overlay);
       this.indexTemplate(parsed.template, path);
       const id = parsed.template.archetype_id?.value ?? path;
       return { path, kind: "template", archetypeId: id };

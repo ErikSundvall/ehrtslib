@@ -337,7 +337,7 @@ export class TEMPLATE extends AUTHORED_ARCHETYPE {
   /**
    * Overlay archetypes, i.e. partial archetypes that include full definition and terminology, but logically derive all their meta-data from the owning template.
    */
-  overlays?: undefined;
+  overlays?: TEMPLATE_OVERLAY[];
   /**
    * Better / ADL 1.4 template identifier (`ChemoForm-MBA.v8`).
    * Several templates may specialise one `archetype_id`; this id keeps them apart.

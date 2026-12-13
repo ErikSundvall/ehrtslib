@@ -243,13 +243,47 @@ function inlineArchetypeRoot(
   return result;
 }
 
+/** Archetype id without its version (`openEHR-EHR-ACTION.procedure`). */
+function unversionedId(id: string): string {
+  return id.replace(/\.v\d+(?:\.\d+)*(?:-[\w.]+)?$/, "");
+}
+
+/**
+ * A template's `template_overlay` archetypes are local to it: `use_archetype`
+ * references (from the template or from another overlay) resolve to them
+ * before any archetype the external resolver knows.
+ */
+function withTemplateOverlays(
+  source: openehr_am.TEMPLATE | openehr_am.ARCHETYPE,
+  resolver: ArchetypeResolver,
+): ArchetypeResolver {
+  const overlays = source instanceof openehr_am.TEMPLATE
+    ? source.overlays ?? []
+    : [];
+  if (!overlays.length) return resolver;
+  return {
+    resolve(archetypeId: string) {
+      const exact = overlays.find((o) =>
+        o.archetype_id?.value === archetypeId
+      );
+      if (exact) return exact;
+      const base = unversionedId(archetypeId);
+      return overlays.find((o) =>
+        o.archetype_id?.value !== undefined &&
+        unversionedId(o.archetype_id.value) === base
+      ) ?? resolver.resolve(archetypeId);
+    },
+  };
+}
+
 /**
  * Build an operational template from a source template or archetype.
  */
 export function flattenToOperationalTemplate(
   source: openehr_am.TEMPLATE | openehr_am.ARCHETYPE,
-  resolver: ArchetypeResolver,
+  externalResolver: ArchetypeResolver,
 ): openehr_am.OPERATIONAL_TEMPLATE {
+  const resolver = withTemplateOverlays(source, externalResolver);
   const opt = new openehr_am.OPERATIONAL_TEMPLATE();
 
   opt.archetype_id = source.archetype_id;
