@@ -8,6 +8,7 @@ Add an entry under **Unreleased** in every PR that changes user-visible behaviou
 
 ## [Unreleased]
 
+- **ADL2 constraint status.** The cADL parser reads an optional `required`, `extensible`, `preferred` or `example` keyword before a terminology code constraint (`preferred [ac1]`) into `C_TERMINOLOGY_CODE.constraint_status` (0–3). `ADL2Serializer` and `OPT2Serializer` write it back. Before, the keyword was a parse error.
 - **ADL2 archetype ids with keyword concepts.** An archetype id whose concept name is an ADL keyword, such as `openEHR-EHR-CLUSTER.language.v1.1.2`, parses. The tokenizer used to read `language` in the id as the section keyword, which cut the id short and failed the parse. A word directly after `word.` is now always part of the dotted name.
 - **ADL2 `DV_QUANTITY` attribute constraints.** The cADL parser keeps a single unit (`units matches {"cc3"}`), which it used to drop without an error. A single unit followed by an assumed value (`{"cc3"; "cc3"}`) no longer fails to parse. A single precision value (`precision matches {2}`) is kept as a point interval. `ADL2Serializer` writes the assumed units, magnitude and precision back, so OPT2 output from an OPT 1.4 with a quantity `assumed_value` keeps it.
 

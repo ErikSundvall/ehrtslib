@@ -25,6 +25,7 @@ import {
   getRmOverlayVisibility,
 } from "../parser/aom_odin_sections.ts";
 import { serializeRulesSection } from "../parser/rules_serializer.ts";
+import { CONSTRAINT_STATUS_NAMES } from "../parser/cadl_parser.ts";
 
 /**
  * Serializer configuration
@@ -839,7 +840,8 @@ export class ADL2Serializer {
     }
     const body = codes.map((code) => this.formatTermCode(runtime.terminology_id, code))
       .join(", ");
-    return `${indent}${body}\n`;
+    const statusName = CONSTRAINT_STATUS_NAMES[term.constraint_status?.value ?? -1];
+    return `${indent}${statusName ? statusName + " " : ""}${body}\n`;
   }
 
   protected serializePrimitiveObject(
