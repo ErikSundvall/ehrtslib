@@ -1,0 +1,18 @@
+template_overlay
+    openEHR-EHR-SECTION.t_lone_overlay.v1.0.0
+
+specialize
+    openEHR-EHR-SECTION.test_section.v1.0.0
+
+definition
+    SECTION[id1.1]
+
+terminology
+    term_definitions = <
+        ["en"] = <
+            ["id1.1"] = <
+                text = <"Lone overlay">
+                description = <"Lone overlay">
+            >
+        >
+    >

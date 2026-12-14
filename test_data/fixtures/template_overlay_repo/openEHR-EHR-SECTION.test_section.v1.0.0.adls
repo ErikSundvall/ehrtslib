@@ -1,0 +1,18 @@
+archetype (adl_version=2.0.6; rm_release=1.1.0)
+    openEHR-EHR-SECTION.test_section.v1.0.0
+
+language
+    original_language = <[ISO_639-1::en]>
+
+definition
+    SECTION[id1]
+
+terminology
+    term_definitions = <
+        ["en"] = <
+            ["id1"] = <
+                text = <"Section">
+                description = <"Section">
+            >
+        >
+    >
