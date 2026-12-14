@@ -442,6 +442,11 @@ export class ADL2Tokenizer {
   
   private scanIdentifierOrKeyword(startLine: number, startColumn: number): Token {
     let value = "";
+    // A word directly after `word.` is part of a dotted name such as the
+    // archetype id `openEHR-EHR-CLUSTER.language.v1`, never a keyword.
+    const inDottedName = this.position >= 2 &&
+      this.input[this.position - 1] === "." &&
+      /[A-Za-z0-9_\-]/.test(this.input[this.position - 2]);
     
     // Check for special codes (at0000, id1, ac0000)
     if (this.peek() === "a") {
@@ -546,7 +551,7 @@ export class ADL2Tokenizer {
     }
 
     // Check if it's a keyword
-    const type = this.getKeywordType(value);
+    const type = inDottedName ? TokenType.IDENTIFIER : this.getKeywordType(value);
     return this.makeToken(type, value, startLine, startColumn);
   }
   

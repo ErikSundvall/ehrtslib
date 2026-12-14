@@ -8,6 +8,8 @@ Add an entry under **Unreleased** in every PR that changes user-visible behaviou
 
 ## [Unreleased]
 
+- **ADL2 archetype ids with keyword concepts.** An archetype id whose concept name is an ADL keyword, such as `openEHR-EHR-CLUSTER.language.v1.1.2`, parses. The tokenizer used to read `language` in the id as the section keyword, which cut the id short and failed the parse. A word directly after `word.` is now always part of the dotted name.
+
 - **ADL2 template overlays.** The ADL2 parser reads the `template_overlay` sections of a template file as `TEMPLATE_OVERLAY` archetypes, returned as `overlays` and set as `template.overlays`. Before, the overlay sections were not recognised: the template's terminology absorbed each overlay's header, and each overlay's `definition` overwrote the template's, so the parsed template had the last overlay's root (for example a `SECTION` instead of the template's `COMPOSITION`). `flattenToOperationalTemplate` resolves `use_archetype` references to the template's own overlays first, `ArchetypeRepository` registers them, and `ADL2Serializer` writes a template with the `template` keyword followed by its overlays.
 
 ## [0.22.0] - 2026-12-10
