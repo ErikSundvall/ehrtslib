@@ -507,18 +507,33 @@ export class ADL2Serializer {
       lines.push(`${inner}property matches {${body}}`);
     }
     if (items.length && this.quantityItemsShareRanges(items)) {
+      const assumed = (quantity as {
+        assumed_value?: { units?: string; magnitude?: number; precision?: number };
+      }).assumed_value ?? {};
+      const suffix = (value: string | number | undefined) =>
+        value === undefined ? "" : `; ${JSON.stringify(value)}`;
       const units = items.map((item) => item.units).filter((u): u is string =>
         !!u
       );
       if (units.length) {
         lines.push(
-          `${inner}units matches {${units.map((u) => JSON.stringify(u)).join(", ")}}`,
+          `${inner}units matches {${
+            units.map((u) => JSON.stringify(u)).join(", ")
+          }${suffix(assumed.units)}}`,
         );
       }
       const magnitude = formatInterval(items[0].magnitude);
-      if (magnitude) lines.push(`${inner}magnitude matches {|${magnitude}|}`);
+      if (magnitude) {
+        lines.push(
+          `${inner}magnitude matches {|${magnitude}|${suffix(assumed.magnitude)}}`,
+        );
+      }
       const precision = formatInterval(items[0].precision);
-      if (precision) lines.push(`${inner}precision matches {|${precision}|}`);
+      if (precision) {
+        lines.push(
+          `${inner}precision matches {|${precision}|${suffix(assumed.precision)}}`,
+        );
+      }
     } else if (items.length) {
       lines.push(this.quantityTuple(items, level));
     }
