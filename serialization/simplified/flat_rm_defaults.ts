@@ -13,7 +13,7 @@ import { openehrCodeMeaning } from "../../validation/rm_specification_validator.
 import type { FlatPayload, WebTemplate, WebTemplateNode } from "./types.ts";
 import {
   resolveAllAtWebTemplateNode,
-  resolveChildWebTemplateNodes,
+  resolveSiblingWebTemplateNodeValues,
 } from "./instance_nav.ts";
 
 type RmObject = Record<string, unknown>;
@@ -769,15 +769,17 @@ function enrichCodedValues(
 
   for (const value of values) {
     if (!value || typeof value !== "object") continue;
-    for (const child of node.children ?? []) {
-      const childValues = resolveChildWebTemplateNodes(
-        root,
-        value,
-        node,
-        child,
-      );
+    const children = node.children ?? [];
+    const childResolved = resolveSiblingWebTemplateNodeValues(
+      root,
+      value,
+      node,
+      children,
+    );
+    for (const child of children) {
+      const childValues = childResolved.get(child) ?? [];
       for (const childValue of childValues) {
-        enrichCodedValues(root, child, issues, language, handling, childValue);
+        enrichCodedValues(root, child, issues, language, handling, childValue.value);
       }
     }
   }

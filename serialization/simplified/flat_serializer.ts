@@ -7,10 +7,7 @@ import type { CdrProfile } from "./cdr_profiles.ts";
 import { mergeFlatSerializerOptions } from "./cdr_profiles.ts";
 import type { FlatPayload, WebTemplate, WebTemplateNode } from "./types.ts";
 import { flatRootId } from "./normalize.ts";
-import {
-  resolveAllValuesAtWebTemplateNode,
-  resolveChildWebTemplateNodeValues,
-} from "./instance_nav.ts";
+import { resolveSiblingWebTemplateNodeValues } from "./instance_nav.ts";
 import { extractValueFields } from "./value_extract.ts";
 import {
   elementValueChoiceNode,
@@ -148,8 +145,15 @@ export class FlatSerializer {
 
     // FLAT keys carry a single root segment (`tree.id`); the tree root
     // node itself contributes no extra path segment.
-    for (const child of this.webTemplate.tree.children ?? []) {
-      const values = resolveAllValuesAtWebTemplateNode(instance, child);
+    const rootChildren = this.webTemplate.tree.children ?? [];
+    const rootResolved = resolveSiblingWebTemplateNodeValues(
+      instance,
+      instance,
+      this.webTemplate.tree,
+      rootChildren,
+    );
+    for (const child of rootChildren) {
+      const values = rootResolved.get(child) ?? [];
       for (let i = 0; i < values.length; i++) {
         this.walkNode(child, [this.rootId], i, values[i].value, [instance], values[i].element);
       }
@@ -215,13 +219,15 @@ export class FlatSerializer {
       return;
     }
 
-    for (const child of node.children ?? []) {
-      const childValues = resolveChildWebTemplateNodeValues(
-        this.instance,
-        data,
-        node,
-        child,
-      );
+    const children = node.children ?? [];
+    const childResolved = resolveSiblingWebTemplateNodeValues(
+      this.instance,
+      data,
+      node,
+      children,
+    );
+    for (const child of children) {
+      const childValues = childResolved.get(child) ?? [];
       for (let i = 0; i < childValues.length; i++) {
         this.walkNode(child, nextPath, i, childValues[i].value, [...ancestors, data], childValues[i].element);
       }

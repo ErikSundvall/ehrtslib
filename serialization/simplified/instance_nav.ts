@@ -97,6 +97,127 @@ function filterPairsByRmType(values: ResolvedValue[], rmType?: string): Resolved
   return filtered.length ? filtered : values;
 }
 
+function resolveRawChildValues(
+  rootInstance: unknown,
+  parentInstance: unknown,
+  parentNode: WebTemplateNode,
+  childNode: WebTemplateNode,
+): ResolvedValue[] {
+  const parentPath = parentNode.aqlPath ?? "/";
+  const childPath = childNode.aqlPath ?? "/";
+
+  if (parentPath === "/" || parentPath === "") {
+    return childPath === "/"
+      ? [{ value: rootInstance }]
+      : resolveAllValuesAtPath(rootInstance, childPath);
+  }
+
+  if (childPath.startsWith(parentPath)) {
+    const relative = childPath.slice(parentPath.length);
+    const relativePath = relative.startsWith("/") ? relative : `/${relative}`;
+    return resolveAllValuesAtPath(parentInstance, relativePath);
+  }
+
+  // Child path is not under the parent path (e.g. sibling attribute);
+  // resolve it absolutely from the root instance.
+  return childPath === "/"
+    ? [{ value: rootInstance }]
+    : resolveAllValuesAtPath(rootInstance, childPath);
+}
+
+/**
+ * Choose which sibling Web Template node sharing an AQL path owns an RM value
+ * of `actualType` (for example two `ELEMENT[at0041]` constraints with the same
+ * fixed name where one takes `DV_CODED_TEXT` and the other `DV_TEXT`).
+ */
+function pickBestSibling(
+  siblings: readonly WebTemplateNode[],
+  actualType: string,
+): WebTemplateNode | undefined {
+  if (actualType) {
+    const exact = siblings.find((s) => s.rmType === actualType);
+    if (exact) return exact;
+
+    if (hasRmType(actualType)) {
+      const subtypeMatches = siblings.filter((s) =>
+        hasRmType(s.rmType) && isSubtypeOf(actualType, s.rmType)
+      );
+      if (subtypeMatches.length) {
+        const mostSpecific = subtypeMatches.find((cand) =>
+          !subtypeMatches.some((other) =>
+            other.rmType !== cand.rmType &&
+            isSubtypeOf(other.rmType, cand.rmType)
+          )
+        );
+        return mostSpecific ?? subtypeMatches[0];
+      }
+    }
+
+    // Open coded-text fallback when the sibling set only constrains DV_CODED_TEXT.
+    if (actualType === "DV_TEXT") {
+      const coded = siblings.find((s) => s.rmType === "DV_CODED_TEXT");
+      if (coded) return coded;
+    }
+  }
+
+  // Null-flavour ELEMENT (unwrapped only when it carries a value) or untyped object.
+  if (actualType === "ELEMENT" || actualType === "") {
+    return siblings[0];
+  }
+
+  return undefined;
+}
+
+/**
+ * Resolve child Web Template nodes relative to a parent instance, routing
+ * values exclusively to the best-matching sibling when multiple siblings
+ * share the exact same `aqlPath`.
+ */
+export function resolveSiblingWebTemplateNodeValues(
+  rootInstance: unknown,
+  parentInstance: unknown,
+  parentNode: WebTemplateNode,
+  children: readonly WebTemplateNode[],
+): Map<WebTemplateNode, ResolvedValue[]> {
+  const result = new Map<WebTemplateNode, ResolvedValue[]>();
+  const byPath = new Map<string, WebTemplateNode[]>();
+  for (const child of children) {
+    const key = child.aqlPath ?? "/";
+    let group = byPath.get(key);
+    if (!group) byPath.set(key, group = []);
+    group.push(child);
+  }
+
+  for (const group of byPath.values()) {
+    if (group.length === 1) {
+      result.set(
+        group[0],
+        resolveChildWebTemplateNodeValues(
+          rootInstance,
+          parentInstance,
+          parentNode,
+          group[0],
+        ),
+      );
+      continue;
+    }
+
+    for (const sibling of group) result.set(sibling, []);
+    const rawValues = resolveRawChildValues(
+      rootInstance,
+      parentInstance,
+      parentNode,
+      group[0],
+    );
+    for (const item of rawValues) {
+      const target = pickBestSibling(group, rmTypeName(item.value));
+      if (target) result.get(target)!.push(item);
+    }
+  }
+
+  return result;
+}
+
 /**
  * Like {@link resolveChildWebTemplateNodes}, with the ELEMENT of each leaf
  * value (for its own attributes such as `uid`, `links`, `feeder_audit`).
@@ -171,7 +292,7 @@ export function resolveAtPath(instance: unknown, aqlPath: string): unknown {
     const obj = current as RmObject;
     if (!obj || typeof obj !== "object") return null;
 
-    let next = rmProp(obj, attr);
+    const next = rmProp(obj, attr);
     if (next == null) return null;
 
     if (Array.isArray(next)) {
