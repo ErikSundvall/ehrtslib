@@ -6,11 +6,12 @@ Cloud agents clone this repo but **do not** read `~/.cursor/mcp.json` or global 
 
 | Item | Path |
 |------|------|
-| MCP definitions (reference + local IDE) | [`.cursor/mcp.json`](../.cursor/mcp.json) |
-| Agent skills (openEHR, Context7, personal workflows) | [`.cursor/skills/`](../.cursor/skills/) |
-| openEHR project rule | [`.cursor/rules/openehr-context.mdc`](../.cursor/rules/openehr-context.mdc) |
-| Cloud VM install (Deno) | [`.cursor/environment.json`](../.cursor/environment.json) |
-| Agent instructions | [`AGENTS.md`](../AGENTS.md) |
+| MCP definitions (reference + local IDE) | [`.cursor/mcp.json`](../../.cursor/mcp.json) |
+| Agent skills (openEHR, Context7, personal workflows) | [`.cursor/skills/`](../../.cursor/skills/) |
+| Cursor / Cloud agent project rule | [`.cursor/rules/cursor-cloud.mdc`](../../.cursor/rules/cursor-cloud.mdc) |
+| openEHR project rule | [`.cursor/rules/openehr-context.mdc`](../../.cursor/rules/openehr-context.mdc) |
+| Cloud VM install (Deno) | [`.cursor/environment.json`](../../.cursor/environment.json) |
+| Agent instructions | [`AGENTS.md`](../../AGENTS.md) |
 
 The install script takes the current Deno stable release. ISO 8601 code needs the built-in `Temporal` global, which is unflagged from Deno 2.7. `denoland/setup-deno` `v2.x` in CI installs a newer 2.x, so it does not need a pin.
 

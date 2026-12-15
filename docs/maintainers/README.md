@@ -17,7 +17,7 @@ Material for people who change ehrtslib itself (codegen, BMM, agents, roadmap).
 | Spec vs impl notes | [inconsistencies.md](inconsistencies.md) |
 | Archie test-data attribution | [archie-attribution.md](archie-attribution.md) |
 | Veredictum CNF fixture attribution | [veredictum-attribution.md](veredictum-attribution.md) |
-| Cursor Cloud / MCP | [cursor-cloud-setup.md](cursor-cloud-setup.md) |
+| Cursor Cloud / MCP / rules | [cursor-cloud-setup.md](cursor-cloud-setup.md) · [../../.cursor/rules/](../../.cursor/rules/) |
 | Library / demo / TAAAT releases | [releases.md](releases.md) |
 | Pre-1.0 API removals and renames | [api-changes.md](api-changes.md) |
 | Agent instructions | [../../AGENTS.md](../../AGENTS.md) · [../../CLAUDE.md](../../CLAUDE.md) |

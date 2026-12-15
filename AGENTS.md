@@ -2,17 +2,6 @@
 
 ehrtslib is a TypeScript library for openEHR (RM, AM, BASE, LANG, TERM models plus parsers, serializers, validators and generators), usable in browsers and on Deno/Node. It ships two browser apps built on it: the converter **Demo** (`examples/demo-app/`) and **TAAAT**, the Template and Archetype Annotation Tool (`examples/taaat-app/`).
 
-## Cursor Cloud agents
-
-Cloud agents use **this repo**, not your machine's `~/.cursor/` folder.
-
-- **Skills**: Loaded from `.cursor/skills/` (openEHR, Context7, and synced personal workflows).
-- **Rules**: `.cursor/rules/` (e.g. `openehr-context.mdc` for `*.adl` / `*.oet` / `*.opt`).
-- **MCP**: Repo [`.cursor/mcp.json`](.cursor/mcp.json) documents servers for the local IDE; **cloud agents need the same servers enabled at [cursor.com/agents](https://cursor.com/agents)** (see [`docs/maintainers/cursor-cloud-setup.md`](docs/maintainers/cursor-cloud-setup.md)).
-- **Runtime (Deno)**: Cloud VM installs Deno 2.x via [`.cursor/environment.json`](.cursor/environment.json) (`$HOME/.deno/bin`) on first use; cloud VMs should already have `deno` on `PATH` after the environment install step.
-
-Before openEHR modeling tasks, use openehr-assistant MCP (`guide_search`, CKM, terminology) and skills under `.cursor/skills/`.
-
 ## Documentation guidance
 
 - Always prefer reading and analyzing original documentation of latest version
