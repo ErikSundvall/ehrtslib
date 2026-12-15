@@ -1,0 +1,48 @@
+template (adl_version=2.0.6; rm_release=1.1.0)
+    openEHR-EHR-SECTION.t_test_section.v1.0.0
+
+specialize
+    openEHR-EHR-SECTION.test_section.v1.0.0
+
+language
+    original_language = <[ISO_639-1::en]>
+
+definition
+    SECTION[id1.1] matches {
+        items matches {
+            use_archetype SECTION[id0.1, openEHR-EHR-SECTION.t_test_section-inner.v1]
+        }
+    }
+
+terminology
+    term_definitions = <
+        ["en"] = <
+            ["id1.1"] = <
+                text = <"Test template">
+                description = <"Test template">
+            >
+            ["id0.1"] = <
+                text = <"Inner">
+                description = <"Inner">
+            >
+        >
+    >
+------------------------------------------------------------
+template_overlay
+    openEHR-EHR-SECTION.t_test_section-inner.v1.0.0
+
+specialize
+    openEHR-EHR-SECTION.test_section.v1.0.0
+
+definition
+    SECTION[id1.1]
+
+terminology
+    term_definitions = <
+        ["en"] = <
+            ["id1.1"] = <
+                text = <"Inner section">
+                description = <"Inner section">
+            >
+        >
+    >

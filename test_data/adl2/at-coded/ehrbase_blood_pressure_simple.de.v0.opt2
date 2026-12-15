@@ -197,9 +197,9 @@ definition
                                                 value existence matches {0..1} matches {
                                                     DV_QUANTITY[at9007] occurrences matches {1..1} matches {
                                                         property matches {[openehr::497]}
-                                                        units matches {"°"}
-                                                        magnitude matches {|-90..90|}
-                                                        precision matches {|0..0|}
+                                                        units matches {"°"; "°"}
+                                                        magnitude matches {|-90..90|; 0}
+                                                        precision matches {|0..0|; 0}
                                                     }
                                                 }
                                             }

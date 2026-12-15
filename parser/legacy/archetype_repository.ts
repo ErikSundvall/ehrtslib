@@ -130,7 +130,7 @@ export class ArchetypeRepository implements ArchetypeResolver {
         await this.loadDirectory(path);
         continue;
       }
-      if (!/\.(adl|adls|opt|oet|t\.json|xml)$/i.test(entry.name)) continue;
+      if (!/\.(adl|adls|adlt|opt|oet|t\.json|xml)$/i.test(entry.name)) continue;
       try {
         const text = await Deno.readTextFile(path);
         this.loadFile(path, text);
@@ -287,6 +287,6 @@ function templateIdOf(template: openehr_am.TEMPLATE): string | undefined {
 function templateBasename(path: string): string | undefined {
   const name = path.split(/[/\\]/).pop();
   if (!name) return undefined;
-  const stem = name.replace(/\.t\.json$/i, "").replace(/\.adls?$/i, "");
+  const stem = name.replace(/\.t\.json$/i, "").replace(/\.adl[st]?$/i, "");
   return stem.length > 0 && stem !== name ? stem : undefined;
 }

@@ -22,6 +22,12 @@ import {
 } from "./attribute_tuple_support.ts";
 
 /**
+ * ADL2 constraint strength keywords, indexed by their AOM2
+ * CONSTRAINT_STATUS value (required = 0 … example = 3).
+ */
+export const CONSTRAINT_STATUS_NAMES = ["required", "extensible", "preferred", "example"];
+
+/**
  * cADL Parser for definition section
  */
 export class CadlParser {
@@ -603,6 +609,7 @@ export class CadlParser {
           : null;
         if (unitListChild) {
           this.pushAttributeChild(attribute, unitListChild);
+          this.maybeApplyAssumedValueSuffix(unitListChild);
           continue;
         }
         const regexChild = this.tryParseRegexConstraint();
@@ -689,15 +696,22 @@ export class CadlParser {
     return prim;
   }
 
-  /** `units matches {"mg", "kg"}` — do not collapse to a pipe-separated pattern. */
+  /**
+   * `units matches {"mg", "kg"}` — do not collapse to a pipe-separated
+   * pattern. A single unit is left to the string constraint parser.
+   */
   private tryParseUnitListConstraint(): openehr_am.C_PRIMITIVE_OBJECT | null {
     if (!this.check(TokenType.STRING)) return null;
+    const start = this.position;
     const list = [this.advance().value];
     while (this.check(TokenType.COMMA) && this.checkAhead(TokenType.STRING, 1)) {
       this.advance();
       list.push(this.advance().value);
     }
-    if (list.length < 2) return null;
+    if (list.length < 2) {
+      this.position = start;
+      return null;
+    }
     const prim = new openehr_am.C_PRIMITIVE_OBJECT();
     prim.rm_type_name = "STRING";
     const str = new openehr_am.C_STRING() as openehr_am.C_STRING & {
@@ -808,8 +822,25 @@ export class CadlParser {
   }
 
   private tryParseTerminologyConstraint(): openehr_am.C_TERMINOLOGY_CODE | null {
+    // Optional constraint strength ahead of the code: `preferred [ac1]`
+    // (AOM2 C_TERMINOLOGY_CODE.constraint_status).
+    const start = this.position;
+    let status: number | undefined;
+    const statusIndex = this.check(TokenType.IDENTIFIER)
+      ? CONSTRAINT_STATUS_NAMES.indexOf(this.peek().value)
+      : -1;
+    if (statusIndex >= 0 && this.peekAhead(1)?.type === TokenType.LBRACKET) {
+      this.advance();
+      status = statusIndex;
+    }
     const first = this.parseOneTerminologyConstraint();
-    if (!first) return null;
+    if (!first) {
+      this.position = start;
+      return null;
+    }
+    if (status !== undefined) {
+      first.constraint_status = new openehr_am.CONSTRAINT_STATUS(status);
+    }
     const runtime = first as openehr_am.C_TERMINOLOGY_CODE & {
       code_list?: string[];
       terminology_id?: string;
@@ -1205,9 +1236,18 @@ export class CadlParser {
   ): QuantityItemInterval | undefined {
     const child = (attr as { children?: openehr_am.C_OBJECT[] })?.children?.[0];
     if (!(child instanceof openehr_am.C_PRIMITIVE_OBJECT)) return undefined;
-    const str = child.item;
-    if (!(str instanceof openehr_am.C_STRING) || !str.pattern) return undefined;
-    return parseCadlIntervalPattern(str.pattern);
+    const item = child.item;
+    // `precision matches {2}`: a single value is a point interval.
+    const values = (item as { list?: unknown[] } | undefined)?.list;
+    if (
+      !(item instanceof openehr_am.C_STRING) && values?.length === 1 &&
+      typeof values[0] === "number"
+    ) {
+      const v = values[0];
+      return { lower: v, upper: v, lower_included: true, upper_included: true };
+    }
+    if (!(item instanceof openehr_am.C_STRING) || !item.pattern) return undefined;
+    return parseCadlIntervalPattern(item.pattern);
   }
 
   private tryParseAttributeTuple(): openehr_am.C_ATTRIBUTE_TUPLE | null {

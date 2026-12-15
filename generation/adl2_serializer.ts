@@ -25,6 +25,7 @@ import {
   getRmOverlayVisibility,
 } from "../parser/aom_odin_sections.ts";
 import { serializeRulesSection } from "../parser/rules_serializer.ts";
+import { CONSTRAINT_STATUS_NAMES } from "../parser/cadl_parser.ts";
 
 /**
  * Serializer configuration
@@ -507,18 +508,33 @@ export class ADL2Serializer {
       lines.push(`${inner}property matches {${body}}`);
     }
     if (items.length && this.quantityItemsShareRanges(items)) {
+      const assumed = (quantity as {
+        assumed_value?: { units?: string; magnitude?: number; precision?: number };
+      }).assumed_value ?? {};
+      const suffix = (value: string | number | undefined) =>
+        value === undefined ? "" : `; ${JSON.stringify(value)}`;
       const units = items.map((item) => item.units).filter((u): u is string =>
         !!u
       );
       if (units.length) {
         lines.push(
-          `${inner}units matches {${units.map((u) => JSON.stringify(u)).join(", ")}}`,
+          `${inner}units matches {${
+            units.map((u) => JSON.stringify(u)).join(", ")
+          }${suffix(assumed.units)}}`,
         );
       }
       const magnitude = formatInterval(items[0].magnitude);
-      if (magnitude) lines.push(`${inner}magnitude matches {|${magnitude}|}`);
+      if (magnitude) {
+        lines.push(
+          `${inner}magnitude matches {|${magnitude}|${suffix(assumed.magnitude)}}`,
+        );
+      }
       const precision = formatInterval(items[0].precision);
-      if (precision) lines.push(`${inner}precision matches {|${precision}|}`);
+      if (precision) {
+        lines.push(
+          `${inner}precision matches {|${precision}|${suffix(assumed.precision)}}`,
+        );
+      }
     } else if (items.length) {
       lines.push(this.quantityTuple(items, level));
     }
@@ -824,7 +840,8 @@ export class ADL2Serializer {
     }
     const body = codes.map((code) => this.formatTermCode(runtime.terminology_id, code))
       .join(", ");
-    return `${indent}${body}\n`;
+    const statusName = CONSTRAINT_STATUS_NAMES[term.constraint_status?.value ?? -1];
+    return `${indent}${statusName ? statusName + " " : ""}${body}\n`;
   }
 
   protected serializePrimitiveObject(

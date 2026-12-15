@@ -32,18 +32,7 @@ Before openEHR modeling tasks, use openehr-assistant MCP (`guide_search`, CKM, t
   is installed and use those skills, agents etc. 
 
 ## Development process guidance
-
-- If asked to make a `PRD` (Product Requirements Document) based on a prompt,
-  then follow the instructions in
-  https://raw.githubusercontent.com/snarktank/ai-dev-tasks/refs/heads/main/create-prd.md
-- If asked to create a `task list` then look in the /tasks subdirectory for a
-  PRD file to base it on. If there are several PRD files that don't already have
-  associated task lists, then ask user for disambiguation. Then follow
-  instructions in
-  https://raw.githubusercontent.com/snarktank/ai-dev-tasks/refs/heads/main/generate-tasks.md
-  using the PRD file as input. Refer to PRD in task list document.
-- Put PRDs and task lists in a /tasks subdirectory
-- PRs that change user-visible behaviour add a line under **Unreleased** in
+- PRs that change library user-visible behaviour add a line under **Unreleased** in
   [`CHANGELOG.md`](CHANGELOG.md). The release PR renames that section to the
   new version. See [`docs/maintainers/releases.md`](docs/maintainers/releases.md).
 - `Fixes #n` closes an issue on merge the same way `Closes #n` does. GitHub's
@@ -67,12 +56,9 @@ archetype rules).
 ## Development tooling guidance
 
 - When working with Javascript or Typescript based projects prefer using Deno
-  for management over using Node.js and NPM. Deno is installed in the local
-  environment, but remote agents (like Jules) might need to install Deno in 
+  for management over using Node.js and NPM. Deno is usually installed in the local
+  environment, but remote agents might need to install Deno in 
   its VM before using it.
-- The local environment is a Windows machine without admin privileges,
-  Powershell and CMD are available. It uses [Scoop](https://scoop.sh/)
-  for package installation, so base any advice on that.
 
 ## Cursor Cloud specific instructions
 
