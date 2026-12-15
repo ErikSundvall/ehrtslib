@@ -20,7 +20,7 @@ Material for people who change ehrtslib itself (codegen, BMM, agents, roadmap).
 | Cursor Cloud / MCP | [cursor-cloud-setup.md](cursor-cloud-setup.md) |
 | Library / demo / TAAAT releases | [releases.md](releases.md) |
 | Pre-1.0 API removals and renames | [api-changes.md](api-changes.md) |
-| Agent runtime notes | [../../AGENTS.md](../../AGENTS.md) |
+| Agent instructions | [../../AGENTS.md](../../AGENTS.md) · [../../CLAUDE.md](../../CLAUDE.md) |
 | Test fixtures | [../../test_data/README.md](../../test_data/README.md) |
 | Offline vendor specs | [../vendor/](../vendor/) |
 | PRDs / task lists | [../../tasks/](../../tasks/) |
