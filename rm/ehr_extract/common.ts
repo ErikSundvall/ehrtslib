@@ -14,6 +14,7 @@ import { applyRmInit, type RmInit } from "../../base/apply_rm_init.ts";
  * Generic model of an Extract of some information from a repository.
  */
 export class EXTRACT extends LOCATABLE {
+  static override readonly _typeName: string = "EXTRACT";
   constructor(init?: RmInit) { super(); applyRmInit(this, init); }
 
   /**
@@ -80,6 +81,7 @@ export class EXTRACT extends LOCATABLE {
  * Generic model of a Request for an Extract, containing an Extract specification.
  */
 export class EXTRACT_ACTION_REQUEST extends LOCATABLE {
+  static override readonly _typeName: string = "EXTRACT_ACTION_REQUEST";
   constructor(init?: RmInit) { super(); applyRmInit(this, init); }
 
   /**
@@ -97,6 +99,7 @@ export class EXTRACT_ACTION_REQUEST extends LOCATABLE {
  * One content chapter of an Extract; contains information relating to only one entity.
  */
 export class EXTRACT_CHAPTER extends LOCATABLE {
+  static override readonly _typeName: string = "EXTRACT_CHAPTER";
   constructor(init?: RmInit) { super(); applyRmInit(this, init); }
 
   /**
@@ -109,12 +112,14 @@ export class EXTRACT_CHAPTER extends LOCATABLE {
  * Abstract parent of Extract Folder and Content types.
  */
 export abstract class EXTRACT_ITEM extends LOCATABLE {
+  static override readonly _typeName: string = "EXTRACT_ITEM";
 }
 
 /**
  * Abstract model of a wrapper for one content item in an Extract, containing various meta-data. Indicates whether it was part of the primary set and what its original path was. Intended to be subtyped for wrappers of specific types of content.
  */
 export abstract class EXTRACT_CONTENT_ITEM extends EXTRACT_ITEM {
+  static override readonly _typeName: string = "EXTRACT_CONTENT_ITEM";
   /**
    * Internal storage for is_primary
    * @protected
@@ -227,6 +232,7 @@ export abstract class EXTRACT_CONTENT_ITEM extends EXTRACT_ITEM {
  * Type of chapter that contains information relating to a single demographic entity.
  */
 export class EXTRACT_ENTITY_CHAPTER extends EXTRACT_CHAPTER {
+  static override readonly _typeName: string = "EXTRACT_ENTITY_CHAPTER";
   constructor(init?: RmInit) { super(); applyRmInit(this, init); }
 
   /**
@@ -270,6 +276,7 @@ export class EXTRACT_ENTITY_CHAPTER extends EXTRACT_CHAPTER {
  * Various identifiers may be provided for the entity; these are to be used by the receiver system to locate the entity. The \`_extract_id_key_\` attribute is used to record the identifier that will be used throughout the Extract for this entity, including in instances of \`EXTRACT_ENTITY_IDENTIFIER\`.
  */
 export class EXTRACT_ENTITY_MANIFEST {
+  static readonly _typeName: string = "EXTRACT_ENTITY_MANIFEST";
   constructor(init?: RmInit) { applyRmInit(this, init); }
 
   /**
@@ -385,6 +392,7 @@ export class EXTRACT_ENTITY_MANIFEST {
 }
 
 export class EXTRACT_ERROR {
+  static readonly _typeName: string = "EXTRACT_ERROR";
   constructor(init?: RmInit) { applyRmInit(this, init); }
 
   request_id?: openehr_base.OBJECT_REF;
@@ -395,6 +403,7 @@ export class EXTRACT_ERROR {
  * Folder in local Folder structure in an Extract. Empty Folders are allowed.
  */
 export class EXTRACT_FOLDER extends EXTRACT_ITEM {
+  static override readonly _typeName: string = "EXTRACT_FOLDER";
   constructor(init?: RmInit) { super(); applyRmInit(this, init); }
 
   /**
@@ -407,6 +416,7 @@ export class EXTRACT_FOLDER extends EXTRACT_ITEM {
  * Specification of the candidate entities and optionally top-level items (e.g. Compositions) to be included in the Extract.
  */
 export class EXTRACT_MANIFEST {
+  static readonly _typeName: string = "EXTRACT_MANIFEST";
   constructor(init?: RmInit) { applyRmInit(this, init); }
 
   /**
@@ -421,6 +431,7 @@ export class EXTRACT_MANIFEST {
  * Should not be used in place of more permanent relationships between demographic entities.
  */
 export class EXTRACT_PARTICIPATION {
+  static readonly _typeName: string = "EXTRACT_PARTICIPATION";
   constructor(init?: RmInit) { applyRmInit(this, init); }
 
   /**
@@ -474,6 +485,7 @@ export class EXTRACT_PARTICIPATION {
  * Generic model of a Request for an Extract, containing an Extract specification.
  */
 export class EXTRACT_REQUEST extends LOCATABLE {
+  static override readonly _typeName: string = "EXTRACT_REQUEST";
   constructor(init?: RmInit) { super(); applyRmInit(this, init); }
 
   /**
@@ -496,6 +508,7 @@ export class EXTRACT_REQUEST extends LOCATABLE {
  * Use: Used in a request to specify an Extract, as well as to describe what is contained in an Extract.
  */
 export class EXTRACT_SPEC {
+  static readonly _typeName: string = "EXTRACT_SPEC";
   constructor(init?: RmInit) { applyRmInit(this, init); }
 
   /**
@@ -645,6 +658,7 @@ export class EXTRACT_SPEC {
  * The update mode may be event-driven and periodic update or a mixture of both. The candidate items to be sent each time are the result of re-evaluating the content and versioning parts of the specification; what is actually sent is determined by the \`_send_changes_only_\` flag.
  */
 export class EXTRACT_UPDATE_SPEC {
+  static readonly _typeName: string = "EXTRACT_UPDATE_SPEC";
   constructor(init?: RmInit) { applyRmInit(this, init); }
 
   /**
@@ -705,6 +719,7 @@ export class EXTRACT_UPDATE_SPEC {
  * Specification of what versions should be included in an Extract. By default, only latest versions are included in the Extract, in which case this part of the Extract specification is not needed at all. The attributes \`_include_all_versions_\` and \`_commit_time_interval_\` are used to modify this; the former forces all versions to be included; the latter limits the versions to be those latest versions committed in the time interval, or if \`_include_all_versions_\` is \`True\`, all versions committed in the time interval.
  */
 export class EXTRACT_VERSION_SPEC {
+  static readonly _typeName: string = "EXTRACT_VERSION_SPEC";
   constructor(init?: RmInit) { applyRmInit(this, init); }
 
   /**

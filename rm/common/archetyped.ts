@@ -16,6 +16,7 @@ import { applyRmInit, type RmInit } from "../../base/apply_rm_init.ts";
  * The \`PATHABLE\` class defines the pathing capabilities used by nearly all classes in the openEHR reference model, mostly via inheritance of \`LOCATABLE\`. The defining characteristics of \`PATHABLE\` objects are that they can locate child objects using paths, and they know their parent object in a compositional hierarchy. The parent feature is defined as abstract in the model, and may be implemented in any way convenient.
  */
 export abstract class PATHABLE extends openehr_base.Any {
+  static override readonly _typeName: string = "PATHABLE";
   /**
    * Internal storage for parent reference.
    * @protected
@@ -271,7 +272,7 @@ export abstract class PATHABLE extends openehr_base.Any {
 
   /**
    * Default value equality comparison for PATHABLE subclasses.
-   * Compares constructor names as a basic implementation.
+   * Compares constructors as a basic implementation.
    * Subclasses should override this for more specific comparisons.
    * @param other - The other object to compare with
    * @returns Boolean wrapper indicating equality
@@ -280,9 +281,9 @@ export abstract class PATHABLE extends openehr_base.Any {
     if (!(other instanceof PATHABLE)) {
       return openehr_base.Boolean.from(false);
     }
-    // Basic implementation: compare constructor names
+    // Basic implementation: compare constructors (minification-safe)
     // Subclasses should override for property-level comparison
-    return openehr_base.Boolean.from(this.constructor.name === other.constructor.name);
+    return openehr_base.Boolean.from(this.constructor === other.constructor);
   }
 }
 
@@ -294,6 +295,7 @@ export abstract class PATHABLE extends openehr_base.Any {
  * Links should be between archetyped structures only, i.e. between objects representing complete domain concepts because relationships between sub-elements of whole concepts are not necessarily meaningful, and may be downright confusing. Sensible links only exist between whole \`ENTRYs\`, \`SECTIONs\`, \`COMPOSITIONs\` and so on.
  */
 export class LINK {
+  static readonly _typeName: string = "LINK";
   constructor(init?: RmInit) { applyRmInit(this, init); }
 
   /**
@@ -314,6 +316,7 @@ export class LINK {
  * Root class of all information model classes that can be archetyped. Most classes in the openEHR reference model inherit from the \`LOCATABLE\` class, which defines the idea of  locatability in an archetyped structure. \`LOCATABLE\` defines a runtime name and an \`_archetype_node_id_\`.
  */
 export abstract class LOCATABLE extends PATHABLE {
+  static override readonly _typeName: string = "LOCATABLE";
   /**
    * Runtime name of this fragment, used to build runtime paths. This is the term provided via a clinical application or batch process to name this EHR construct: its retention in the EHR faithfully preserves the original label by which this entry was known to end users.
    */
@@ -399,6 +402,7 @@ export abstract class LOCATABLE extends PATHABLE {
  * An instance of the class \`ARCHETYPED\` contains the relevant archetype identification information, allowing generating archetypes to be matched up with data instances.
  */
 export class ARCHETYPED {
+  static readonly _typeName: string = "ARCHETYPED";
   constructor(init?: RmInit) { applyRmInit(this, init); }
 
   /**
@@ -448,6 +452,7 @@ export class ARCHETYPED {
  * The \`FEEDER_AUDIT\` class defines the semantics of an audit trail which is constructed to describe the origin of data that have been transformed into openEHR form and committed to the system.
  */
 export class FEEDER_AUDIT {
+  static readonly _typeName: string = "FEEDER_AUDIT";
   constructor(init?: RmInit) { applyRmInit(this, init); }
 
   /**
@@ -476,6 +481,7 @@ export class FEEDER_AUDIT {
  * Audit details for any system in a feeder system chain. Audit details here means the general notion of who/where/when the information item to which the audit is attached was created. None of the attributes is defined as mandatory, however, in different scenarios, various combinations of attributes will usually be mandatory. This can be controlled by specifying feeder audit details in legacy archetypes.
  */
 export class FEEDER_AUDIT_DETAILS {
+  static readonly _typeName: string = "FEEDER_AUDIT_DETAILS";
   constructor(init?: RmInit) { applyRmInit(this, init); }
 
   /**

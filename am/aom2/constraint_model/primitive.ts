@@ -12,6 +12,7 @@ import * as openehr_base from "../../../base/mod.ts";
  * Constraint on instances of Boolean. Both attributes cannot be set to False, since this would mean that the Boolean value being constrained cannot be True or False.
  */
 export class C_BOOLEAN extends C_PRIMITIVE {
+  static override readonly _typeName: string = "C_BOOLEAN";
   /**
    * Internal storage for true_valid
    * @protected
@@ -90,6 +91,7 @@ export class C_BOOLEAN extends C_PRIMITIVE {
  * Constraint on instances of STRING.
  */
 export class C_STRING extends C_PRIMITIVE {
+  static override readonly _typeName: string = "C_STRING";
   /**
    * Internal storage for pattern
    * @protected
@@ -182,6 +184,7 @@ export class C_STRING extends C_PRIMITIVE {
  * Constraint on instances of Integer.
  */
 export class C_INTEGER extends C_PRIMITIVE {
+  static override readonly _typeName: string = "C_INTEGER";
   /**
    * Set of Integers specifying constraint.
    */
@@ -200,6 +203,7 @@ export class C_INTEGER extends C_PRIMITIVE {
  * Constraint on instances of Real.
  */
 export class C_REAL extends C_PRIMITIVE {
+  static override readonly _typeName: string = "C_REAL";
   /**
    * Set of Reals specifying constraint.
    */
@@ -223,6 +227,7 @@ export class C_REAL extends C_PRIMITIVE {
  */
 export abstract class C_ORDERED<T extends openehr_base.Ordered>
   extends C_PRIMITIVE_OBJECT {
+  static override readonly _typeName: string = "C_ORDERED";
   /**
    * Constraint in the form of a List of Intervals of the parameter type T. Concrete types generated in descendants via template binding.
    */
@@ -279,6 +284,7 @@ export abstract class C_ORDERED<T extends openehr_base.Ordered>
  * The \`_constraint_status_\` attribute and \`_constraint_required_()\` function together define whether the \`_constraint_\` is considered formal ('required') or not. In the non-required cases, a data-item matched to this constraint may be any coded term.
  */
 export class C_TERMINOLOGY_CODE extends C_PRIMITIVE_OBJECT {
+  static override readonly _typeName: string = "C_TERMINOLOGY_CODE";
   /**
    * Internal storage for constraint
    * @protected
@@ -443,6 +449,7 @@ export class C_TERMINOLOGY_CODE extends C_PRIMITIVE_OBJECT {
  */
 export abstract class C_TEMPORAL<T extends openehr_base.Temporal>
   extends C_ORDERED<T> {
+  static override readonly _typeName: string = "C_TEMPORAL";
   /**
    * Internal storage for pattern_constraint
    * @protected
@@ -534,6 +541,7 @@ export abstract class C_TEMPORAL<T extends openehr_base.Temporal>
  * ISO 8601-compatible constraint on instances of Time. There is no validity flag for ‘hour’, since it must always be by definition mandatory in order to have a sensible time at all. Syntax expressions of instances of this class include “HH:??:xx” (time with optional minutes and seconds not allowed).
  */
 export class C_TIME extends C_PRIMITIVE {
+  static override readonly _typeName: string = "C_TIME";
   /**
    * Validity of minute in constrained time.
    */
@@ -573,6 +581,7 @@ export class C_TIME extends C_PRIMITIVE {
  * ISO 8601-compatible constraint on instances of Date in the form either of a set of validity values, or an actual date range. There is no validity flag for ‘year’, since it must always be by definition mandatory in order to have a sensible date at all. Syntax expressions of instances of this class include “YYYY-??-??” (date with optional month and day).
  */
 export class C_DATE extends C_PRIMITIVE {
+  static override readonly _typeName: string = "C_DATE";
   /**
    * Validity of day in constrained date.
    */
@@ -599,6 +608,7 @@ export class C_DATE extends C_PRIMITIVE {
  * ISO 8601-compatible constraint on instances of Date_Time. There is no validity flag for ‘year’, since it must always be by definition mandatory in order to have a sensible date/time at all. Syntax expressions of instances of this class include “YYYY-MM-DDT??:??:??” (date/time with optional time) and “YYYY-MMDDTHH:MM:xx” (date/time, seconds not allowed).
  */
 export class C_DATE_TIME extends C_PRIMITIVE {
+  static override readonly _typeName: string = "C_DATE_TIME";
   /**
    * Validity of month in constrained date.
    */
@@ -657,6 +667,7 @@ export class C_DATE_TIME extends C_PRIMITIVE {
  * * the values used in an interval constraint may be negated, i.e. a leading minus (\`'-'\`) sign may be used.
  */
 export class C_DURATION extends C_PRIMITIVE {
+  static override readonly _typeName: string = "C_DURATION";
   /**
    * Internal storage for years_allowed
    * @protected
@@ -936,6 +947,7 @@ export class C_DURATION extends C_PRIMITIVE {
  * Definitions related to \`C_TEMPORAL\` constraints.
  */
 export class C_TEMPORAL_DEFINITIONS {
+  static readonly _typeName: string = "C_TEMPORAL_DEFINITIONS";
   /**
    * List of allowed date constraints. Contains the values:
    *
@@ -1130,4 +1142,5 @@ export class C_TEMPORAL_DEFINITIONS {
  * Status of \`_constraint_\`, with values allowing for 'soft' constraints, which are effectively different kinds of suggestions.
  */
 export class CONSTRAINT_STATUS extends openehr_base.Integer {
+  static override readonly _typeName: string = "CONSTRAINT_STATUS";
 }

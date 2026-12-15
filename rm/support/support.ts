@@ -9,4 +9,5 @@ import { TERMINOLOGY_SERVICE } from "./terminology.ts";
  * A mixin class providing access to services in the external environment.
  */
 export abstract class EXTERNAL_ENVIRONMENT_ACCESS extends TERMINOLOGY_SERVICE {
+  static override readonly _typeName: string = "EXTERNAL_ENVIRONMENT_ACCESS";
 }

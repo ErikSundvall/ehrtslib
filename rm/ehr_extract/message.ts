@@ -11,12 +11,14 @@ import { applyRmInit, type RmInit } from "../../base/apply_rm_init.ts";
  * Abstract parent of message payload types.
  */
 export abstract class MESSAGE_CONTENT {
+  static readonly _typeName: string = "MESSAGE_CONTENT";
 }
 
 /**
  * A “message” is an authored, possibly signed, piece of content intended for one or more recipients. Since the recipient may or may not be known directly, recipients are specified in the \`ADDRESSED_MESSAGE\` class.
  */
 export class MESSAGE {
+  static readonly _typeName: string = "MESSAGE";
   constructor(init?: RmInit) { applyRmInit(this, init); }
 
   /**
@@ -70,6 +72,7 @@ export class MESSAGE {
  * The concept of a message addressed to nominated recipients.
  */
 export class ADDRESSED_MESSAGE {
+  static readonly _typeName: string = "ADDRESSED_MESSAGE";
   constructor(init?: RmInit) { applyRmInit(this, init); }
 
   /**

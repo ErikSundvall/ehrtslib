@@ -13,6 +13,7 @@ import * as openehr_base from "../../../base/mod.ts";
  * An archetype is a modelled as a particular kind of AUTHORED_RESOURCE, and as such, includes descriptive meta-data, language information and revision history. The ARCHETYPE class adds identifying information, a definition - expressed in terms of constraints on instances of an object model, and an ontology.
  */
 export abstract class P_ARCHETYPE {
+  static readonly _typeName: string = "P_ARCHETYPE";
   /**
    * Internal storage for parent_archetype_id
    * @protected
@@ -103,6 +104,7 @@ export abstract class P_ARCHETYPE {
  * Abstract idea of an online resource created by a human author.
  */
 export abstract class P_AUTHORED_RESOURCE {
+  static readonly _typeName: string = "P_AUTHORED_RESOURCE";
   /**
    * Internal storage for original_language
    * @protected
@@ -223,6 +225,7 @@ export abstract class P_AUTHORED_RESOURCE {
  * Root object of a standalone, authored archetype, including all meta-data, description, other identifiers and lifecycle.
  */
 export class P_AUTHORED_ARCHETYPE extends P_ARCHETYPE {
+  static override readonly _typeName: string = "P_AUTHORED_ARCHETYPE";
   /**
    * Internal storage for adl_version
    * @protected
@@ -336,6 +339,7 @@ export class P_AUTHORED_ARCHETYPE extends P_ARCHETYPE {
  * Class representing source template, i.e. a kind of archetype that may include template overlays, and may be restricted by tools to only defining mandations, prohibitions, and restrictions on elements already defined in the flat parent.
  */
 export class P_TEMPLATE extends P_AUTHORED_ARCHETYPE {
+  static override readonly _typeName: string = "P_TEMPLATE";
 }
 
 /**
@@ -344,6 +348,7 @@ export class P_TEMPLATE extends P_AUTHORED_ARCHETYPE {
  * An operational template is used for generating and validating canonical openEHR data, and also as a source artefact for generating other downstream technical artefacts, including XML schemas, APIs and UI form definitions.
  */
 export class P_OPERATIONAL_TEMPLATE extends P_AUTHORED_ARCHETYPE {
+  static override readonly _typeName: string = "P_OPERATIONAL_TEMPLATE";
   /**
    * Compendium of flattened terminologies of archetypes externally referenced from this archetype, keyed by archetype identifier. This will almost always be present in a template.
    */
@@ -358,6 +363,7 @@ export class P_OPERATIONAL_TEMPLATE extends P_AUTHORED_ARCHETYPE {
  * Human_readable identifier (HRID) for an archetype or template.
  */
 export class P_ARCHETYPE_HRID {
+  static readonly _typeName: string = "P_ARCHETYPE_HRID";
   /**
    * Internal storage for namespace
    * @protected

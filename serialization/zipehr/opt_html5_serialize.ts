@@ -5,6 +5,7 @@
 
 import * as openehr_am from "../../am/openehr_am.ts";
 import * as openehr_base from "../../base/openehr_base.ts";
+import { openEhrTypeName } from "../../base/type_name.ts";
 import {
   SYMBOL_TABLE_EMOJI_SYMBOLS,
   SYMBOL_TABLE_LETTER_SYMBOLS,
@@ -219,8 +220,7 @@ function amTypeOf(obj: unknown): string {
   if (obj instanceof openehr_am.OPERATIONAL_TEMPLATE) {
     return "OPERATIONAL_TEMPLATE";
   }
-  return (obj as { constructor?: { name?: string } })?.constructor?.name ??
-    "C_OBJECT";
+  return openEhrTypeName(obj) ?? "C_OBJECT";
 }
 
 function openTag(

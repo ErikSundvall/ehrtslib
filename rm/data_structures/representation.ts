@@ -13,12 +13,14 @@ import { applyRmInit, type RmInit } from "../../base/apply_rm_init.ts";
  * The abstract parent of \`CLUSTER\` and \`ELEMENT\` representation classes.
  */
 export abstract class ITEM extends LOCATABLE {
+  static override readonly _typeName: string = "ITEM";
 }
 
 /**
  * The grouping variant of \`ITEM\`, which may contain further instances of \`ITEM\`, in an ordered list.
  */
 export class CLUSTER extends ITEM {
+  static override readonly _typeName: string = "CLUSTER";
   constructor(init?: RmInit) { super(); applyRmInit(this, init); }
 
   /**
@@ -31,6 +33,7 @@ export class CLUSTER extends ITEM {
  * The leaf variant of \`ITEM\`, to which a \`DATA_VALUE\` instance is attached.
  */
 export class ELEMENT extends ITEM {
+  static override readonly _typeName: string = "ELEMENT";
   constructor(init?: RmInit) { super(); applyRmInit(this, init); }
 
   /**

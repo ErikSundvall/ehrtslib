@@ -12,6 +12,7 @@
  */
 
 import { TypeRegistry } from '../common/type_registry.ts';
+import { openEhrTypeName } from '../../base/type_name.ts';
 import { TypeInferenceEngine } from '../common/type_inference.ts';
 import { SerializationError } from '../common/errors.ts';
 import {
@@ -113,7 +114,8 @@ export class JsonConfigurableSerializer {
 
     // Add type property if needed
     if (this.shouldIncludeType(source, typeName, ctx.parentType, ctx.propertyName)) {
-      result[this.config.typePropertyName] = typeName || source.constructor.name.toUpperCase();
+      result[this.config.typePropertyName] = typeName ||
+        (openEhrTypeName(source) ?? source.constructor.name).toUpperCase();
     }
 
     // Serialize properties in order

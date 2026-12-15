@@ -411,7 +411,7 @@ function objectsStructurallyEqual(
     return true;
   }
 
-  return a.constructor.name === b.constructor.name;
+  return a.constructor === b.constructor;
 }
 
 /**

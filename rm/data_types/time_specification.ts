@@ -13,6 +13,7 @@ import { applyRmInit, type RmInit } from "../../base/apply_rm_init.ts";
  * This is an abstract class of which all timing specifications are specialisations. Specifies points in time, possibly linked to the calendar, or a real world repeating event, such as  breakfast.
  */
 export abstract class DV_TIME_SPECIFICATION extends DATA_VALUE {
+  static override readonly _typeName: string = "DV_TIME_SPECIFICATION";
   /**
    * The specification, in the HL7v3 syntax for \`PIVL\` or \`EIVL\` types.
    */
@@ -42,6 +43,7 @@ export abstract class DV_TIME_SPECIFICATION extends DATA_VALUE {
  * Used in therapeutic prescriptions, expressed as \`INSTRUCTIONs\` in the openEHR model.
  */
 export class DV_PERIODIC_TIME_SPECIFICATION extends DV_TIME_SPECIFICATION {
+  static override readonly _typeName: string = "DV_PERIODIC_TIME_SPECIFICATION";
   constructor(init?: RmInit) { super(); applyRmInit(this, init); }
 
   /**
@@ -190,6 +192,7 @@ export class DV_PERIODIC_TIME_SPECIFICATION extends DV_TIME_SPECIFICATION {
  * Specifies points in time in a general syntax. Based on the HL7v3 GTS data type.
  */
 export class DV_GENERAL_TIME_SPECIFICATION extends DV_TIME_SPECIFICATION {
+  static override readonly _typeName: string = "DV_GENERAL_TIME_SPECIFICATION";
   constructor(init?: RmInit) { super(); applyRmInit(this, init); }
 
   /**

@@ -12,6 +12,7 @@ import * as openehr_lang from "../../lang/mod.ts";
  * Official AM 2.4 (which includes LANG) extends `openehr_lang.EXPR_LEAF`.
  */
 export class EXPR_CONSTRAINT extends openehr_lang.EXPR_LEAF {
+  static readonly _typeName: string = "EXPR_CONSTRAINT";
   /**
    * The constraint.
    */
@@ -22,6 +23,7 @@ export class EXPR_CONSTRAINT extends openehr_lang.EXPR_LEAF {
  * Expression tree leaf item representing a constraint on an archetype identifier.
  */
 export class EXPR_ARCHETYPE_ID_CONSTRAINT extends EXPR_CONSTRAINT {
+  static override readonly _typeName: string = "EXPR_ARCHETYPE_ID_CONSTRAINT";
   /**
    * A C_STRING representing a regular expression for matching Archetype identifiers.
    */
@@ -35,6 +37,7 @@ export class EXPR_ARCHETYPE_ID_CONSTRAINT extends EXPR_CONSTRAINT {
  * * Paths with no leading ‘/’ are in the outer part of the archetype, e.g. “archetype_id/value” refers to the String value of the archetype_id attribute of the enclosing archetype.
  */
 export class EXPR_ARCHETYPE_REF extends openehr_lang.EXPR_VALUE_REF {
+  static readonly _typeName: string = "EXPR_ARCHETYPE_REF";
   /**
    * Internal storage for path
    * @protected

@@ -11,6 +11,7 @@ import type { Terminology_code } from "../foundation_types/terminology.ts";
  * Abstract idea of an online resource created by a human author.
  */
 export abstract class AUTHORED_RESOURCE {
+  static readonly _typeName: string = "AUTHORED_RESOURCE";
   /**
    * Unique identifier of the family of archetypes having the same interface identifier (same major version).
    */
@@ -97,6 +98,7 @@ export abstract class AUTHORED_RESOURCE {
  * Defines the descriptive meta-data of a resource.
  */
 export class RESOURCE_DESCRIPTION {
+  static readonly _typeName: string = "RESOURCE_DESCRIPTION";
   /**
    * Original author of this resource, with all relevant details, including organisation.
    */
@@ -422,6 +424,7 @@ export class RESOURCE_DESCRIPTION {
  * Class providing details of a natural language translation.
  */
 export class TRANSLATION_DETAILS {
+  static readonly _typeName: string = "TRANSLATION_DETAILS";
   /**
    * Language of the translation, coded using ISO 639-1 (2 character) language codes.
    */
@@ -512,6 +515,7 @@ export class TRANSLATION_DETAILS {
  * Language-specific detail of resource description. When a resource is translated for use in another language environment, each \`RESOURCE_DESCRIPTION_ITEM\` needs to be copied and translated into the new language.
  */
 export class RESOURCE_DESCRIPTION_ITEM {
+  static readonly _typeName: string = "RESOURCE_DESCRIPTION_ITEM";
   /**
    * The localised language in which the items in this description item are written. Coded using ISO 639-1 (2 character) language codes.
    */
@@ -653,6 +657,7 @@ export class RESOURCE_DESCRIPTION_ITEM {
  * Other sub-structures might have different keys, e.g.  based on programming languages, UI toolkits etc.
  */
 export class RESOURCE_ANNOTATIONS {
+  static readonly _typeName: string = "RESOURCE_ANNOTATIONS";
   /**
    * Documentary annotations in a multi-level keyed structure.
    */

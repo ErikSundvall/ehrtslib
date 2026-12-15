@@ -15,6 +15,7 @@ import { applyRmInit, type RmInit } from "../../base/apply_rm_init.ts";
  * Data value types which are to be used as limits in the \`DV_INTERVAL<T>\` class must inherit from this class, and implement the function \`_is_strictly_comparable_to()_\` to ensure that instances compare meaningfully. For example, instances of \`DV_QUANTITY\` can only be compared if they measure the same kind of physical quantity.
  */
 export abstract class DV_ORDERED extends DATA_VALUE {
+  static override readonly _typeName: string = "DV_ORDERED";
   /**
    * Optional normal status indicator of value with respect to normal range for this value. Often included by lab, even if the normal range itself is not included. Coded by ordinals in series HHH, HH, H, (nothing), L, LL, LLL; see openEHR terminology group  \`normal_status\`.
    */
@@ -81,6 +82,7 @@ export abstract class DV_ORDERED extends DATA_VALUE {
  * The basic semantics are derived from the class \`Interval<T>\`, described in the support RM.
  */
 export class DV_INTERVAL<T extends DV_ORDERED> extends DATA_VALUE {
+  static override readonly _typeName: string = "DV_INTERVAL";
   constructor(init?: RmInit) { super(); applyRmInit(this, init); }
 
 }
@@ -89,6 +91,7 @@ export class DV_INTERVAL<T extends DV_ORDERED> extends DATA_VALUE {
  * Defines a named range to be associated with any \`DV_ORDERED\` datum. Each such range is particular to the patient and context, e.g. sex, age, and any other factor which affects ranges. May be used to represent normal, therapeutic, dangerous, critical etc ranges.
  */
 export class REFERENCE_RANGE<T extends DV_ORDERED> {
+  static readonly _typeName: string = "REFERENCE_RANGE";
   constructor(init?: RmInit) { applyRmInit(this, init); }
 
   /**
@@ -120,6 +123,7 @@ export class REFERENCE_RANGE<T extends DV_ORDERED> {
  * Abstract class defining the concept of true quantified values, i.e. values which are not only ordered, but which have a precise magnitude.
  */
 export abstract class DV_QUANTIFIED extends DV_ORDERED {
+  static override readonly _typeName: string = "DV_QUANTIFIED";
   /**
    * Internal storage for magnitude_status
    * @protected
@@ -230,6 +234,7 @@ export abstract class DV_QUANTIFIED extends DV_ORDERED {
  * Class of enumeration constants defining types of proportion for the \`DV_PROPORTION\` class.
  */
 export class PROPORTION_KIND extends openehr_base.Integer {
+  static override readonly _typeName: string = "PROPORTION_KIND";
   constructor(init?: number | RmInit) {
     if (typeof init === "number" || init === undefined) {
       super(init);
@@ -245,6 +250,7 @@ export class PROPORTION_KIND extends openehr_base.Integer {
  * Abstract class defining the concept of relative quantified  'amounts'. For relative quantities, the  \`+\` and  \`-\` operators are defined (unlike descendants of \`DV_ABSOLUTE_QUANTITY\`, such as the date/time types).
  */
 export abstract class DV_AMOUNT extends DV_QUANTIFIED {
+  static override readonly _typeName: string = "DV_AMOUNT";
   /**
    * Internal storage for accuracy_is_percent
    * @protected
@@ -386,6 +392,7 @@ export abstract class DV_AMOUNT extends DV_QUANTIFIED {
  * Misuse: Should not be used to represent things like blood pressure which are often written using a  '/' character, giving the misleading impression that the item is a ratio, when in fact it is a structured value. Similarly, visual acuity, often written as (e.g.) "6/24" in clinical notes is not a ratio but an ordinal (which includes non-numeric symbols like CF = count fingers etc). Should not be used for formulations.
  */
 export class DV_PROPORTION extends DV_AMOUNT {
+  static override readonly _typeName: string = "DV_PROPORTION";
   constructor(init?: RmInit) { super(); applyRmInit(this, init); }
 
   /**
@@ -600,6 +607,7 @@ export class DV_PROPORTION extends DV_AMOUNT {
  * Can also be used for time durations, where it is more convenient to treat these as simply a number of seconds rather than days, months, years (in the latter case, \`DV_DURATION\` may be used).
  */
 export class DV_QUANTITY extends DV_AMOUNT {
+  static override readonly _typeName: string = "DV_QUANTITY";
   constructor(init?: RmInit) { super(); applyRmInit(this, init); }
 
   /**
@@ -910,6 +918,7 @@ export class DV_QUANTITY extends DV_AMOUNT {
  * Misuse: Not to be used for amounts of physical entities (which all have units).
  */
 export class DV_COUNT extends DV_AMOUNT {
+  static override readonly _typeName: string = "DV_COUNT";
   constructor(init?: RmInit) { super(); applyRmInit(this, init); }
 
   /**
@@ -1050,6 +1059,7 @@ export class DV_COUNT extends DV_AMOUNT {
  * Abstract class defining the concept of quantified entities whose values are absolute with respect to an origin. Dates and Times are the main example.
  */
 export abstract class DV_ABSOLUTE_QUANTITY extends DV_QUANTIFIED {
+  static override readonly _typeName: string = "DV_ABSOLUTE_QUANTITY";
   override accuracy?: openehr_base.Any = undefined;
   /**
    * Addition of a differential amount to this quantity.
@@ -1106,6 +1116,7 @@ export abstract class DV_ABSOLUTE_QUANTITY extends DV_QUANTIFIED {
  * For scores or scales that include Real numbers (or might in the future, i.e. not fixed for all time, such as Apgar), use \`DV_SCALE\`. \`DV_SCALE\` may also be used in future for representing purely Integer-based scales, however, the \`DV_ORDINAL\` type should continue to be supported in software implementations in order to accommodate existing data that are instances of this type.
  */
 export class DV_ORDINAL extends DV_ORDERED {
+  static override readonly _typeName: string = "DV_ORDINAL";
   constructor(init?: RmInit) { super(); applyRmInit(this, init); }
 
   /**
@@ -1193,6 +1204,7 @@ export class DV_ORDINAL extends DV_ORDERED {
  * For scores that include only Integers, \`DV_SCALE\` may also be used, but \`DV_ORDINAL\` should be supported to accommodate existing data instances of that type.
  */
 export class DV_SCALE extends DV_ORDERED {
+  static override readonly _typeName: string = "DV_SCALE";
   constructor(init?: RmInit) { super(); applyRmInit(this, init); }
 
   /**

@@ -11,6 +11,7 @@ import * as openehr_base from "../../../base/mod.ts";
  * Constraint on instances of Boolean. Both attributes cannot be set to False, since this would mean that the Boolean value being constrained cannot be True or False.
  */
 export class P_C_BOOLEAN extends P_C_PRIMITIVE_OBJECT {
+  static override readonly _typeName: string = "P_C_BOOLEAN";
   override constraint?: undefined = undefined;
   override assumed_value?: openehr_base.Boolean = undefined;
   override default_value?: openehr_base.Boolean = undefined;
@@ -20,6 +21,7 @@ export class P_C_BOOLEAN extends P_C_PRIMITIVE_OBJECT {
  * Constraint on instances of STRING.
  */
 export class P_C_STRING extends P_C_PRIMITIVE_OBJECT {
+  static override readonly _typeName: string = "P_C_STRING";
   /**
    * String constraint - a list of literal strings and / or regular expression strings delimited by the ‘/’ character.
    */
@@ -32,12 +34,14 @@ export class P_C_STRING extends P_C_PRIMITIVE_OBJECT {
  * Constraint on instances of Integer.
  */
 export class P_C_INTEGER {
+  static readonly _typeName: string = "P_C_INTEGER";
 }
 
 /**
  * Constraint on instances of Real.
  */
 export class P_C_REAL {
+  static readonly _typeName: string = "P_C_REAL";
 }
 
 /**
@@ -49,6 +53,7 @@ export class P_C_REAL {
  */
 export abstract class P_C_ORDERED<T extends openehr_base.Ordered>
   extends P_C_PRIMITIVE_OBJECT {
+  static override readonly _typeName: string = "P_C_ORDERED";
   override constraint?: undefined = undefined;
 }
 
@@ -60,6 +65,7 @@ export abstract class P_C_ORDERED<T extends openehr_base.Ordered>
  * The last possibility above is enabled by the merge_tuple routine, which enables the constraint of another single-valued C_TERMINOLOGY_CODE to be merged with the current one.
  */
 export class P_C_TERMINOLOGY_CODE extends P_C_PRIMITIVE_OBJECT {
+  static override readonly _typeName: string = "P_C_TERMINOLOGY_CODE";
   override constraint?: openehr_base.String = undefined;
   override assumed_value?: openehr_base.Terminology_code = undefined;
   override default_value?: openehr_base.Terminology_code = undefined;
@@ -70,6 +76,7 @@ export class P_C_TERMINOLOGY_CODE extends P_C_PRIMITIVE_OBJECT {
  */
 export abstract class P_C_TEMPORAL<T extends openehr_base.Temporal>
   extends P_C_ORDERED<T> {
+  static override readonly _typeName: string = "P_C_TEMPORAL";
   /**
    * Internal storage for pattern_constraint
    * @protected
@@ -109,19 +116,23 @@ export abstract class P_C_TEMPORAL<T extends openehr_base.Temporal>
  * ISO 8601-compatible constraint on instances of Time in the form either of a set of validity values, or else date ranges based on the C_ORDERED list constraint. There is no validity flag for ‘hour’, since it must always be by definition mandatory in order to have a sensible time at all. Syntax expressions of instances of this class include “HH:??:xx” (time with optional minutes and seconds not allowed).
  */
 export class P_C_TIME {
+  static readonly _typeName: string = "P_C_TIME";
 }
 
 /**
  * ISO 8601-compatible constraint on instances of Date in the form either of a set of validity values, or else date ranges based on the C_ORDERED list constraint. There is no validity flag for ‘year’, since it must always be by definition mandatory in order to have a sensible date at all. Syntax expressions of instances of this class include “YYYY-??-??” (date with optional month and day).
  */
 export class P_C_DATE {
+  static readonly _typeName: string = "P_C_DATE";
 }
 
 /**
  * ISO 8601-compatible constraint on instances of Date_Time. There is no validity flag for ‘year’, since it must always be by definition mandatory in order to have a sensible date/time at all. Syntax expressions of instances of this class include “YYYY-MM-DDT??:??:??” (date/time with optional time) and “YYYY-MMDDTHH:MM:xx” (date/time, seconds not allowed).
  */
 export class P_C_DATE_TIME {
+  static readonly _typeName: string = "P_C_DATE_TIME";
 }
 
 export class P_C_DURATION {
+  static readonly _typeName: string = "P_C_DURATION";
 }

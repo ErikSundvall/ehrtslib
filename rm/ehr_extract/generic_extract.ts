@@ -13,6 +13,7 @@ import { applyRmInit, type RmInit } from "../../base/apply_rm_init.ts";
  * Single item in generic extract, designed for 13606 and CDA data.
  */
 export class GENERIC_CONTENT_ITEM extends EXTRACT_CONTENT_ITEM {
+  static override readonly _typeName: string = "GENERIC_CONTENT_ITEM";
   constructor(init?: RmInit) { super(); applyRmInit(this, init); }
 
   /**

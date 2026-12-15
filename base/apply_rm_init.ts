@@ -26,6 +26,7 @@ import {
   isTerseDvCodedTextString,
 } from "../serialization/terse_strings.ts";
 import { type RmInitHelpers, rmInitLate } from "./rm_init_late.ts";
+import { openEhrTypeName } from "./type_name.ts";
 
 /** Partial attribute bag accepted by RM constructors. */
 export type RmInit = object;
@@ -338,7 +339,7 @@ function applyRmInitObject(
   instance: object,
   init: Record<string, unknown>,
 ): void {
-  const typeName = instance.constructor?.name || "object";
+  const typeName = openEhrTypeName(instance) || "object";
   const byName = new Map(attributesFor(typeName).map((attr) => [attr.name, attr]));
 
   for (const key of Object.keys(init)) {
@@ -398,7 +399,7 @@ export function installAssignmentCoercion(instance: object): void {
   if (installing.has(instance)) return;
   installing.add(instance);
   try {
-    const typeName = instance.constructor?.name || "object";
+    const typeName = openEhrTypeName(instance) || "object";
     const record = instance as Record<string, unknown>;
     for (const attr of attributesFor(typeName)) {
       if (!shouldCoerceAttribute(attr)) continue;
@@ -450,11 +451,11 @@ export function applyRmInit(instance: object, init: unknown): void {
   installAssignmentCoercion(instance);
   if (init === undefined || init === null) return;
   if (typeof init !== "object" || Array.isArray(init)) {
-    const typeName = instance.constructor?.name || "object";
+    const typeName = openEhrTypeName(instance) || "object";
     throw new Error(`RM init for ${typeName} must be a plain object`);
   }
   if (initStack.has(init)) {
-    const typeName = instance.constructor?.name || "object";
+    const typeName = openEhrTypeName(instance) || "object";
     throw new Error(`Circular init object while applying RM type ${typeName}`);
   }
   initStack.add(init);

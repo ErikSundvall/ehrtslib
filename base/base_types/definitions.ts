@@ -14,6 +14,7 @@ import { applyRmInit, type RmInit } from "../apply_rm_init.ts";
  * helps types with no further field initialisers.
  */
 export class BASIC_DEFINITIONS {
+  static readonly _typeName: string = "BASIC_DEFINITIONS";
   constructor(init?: RmInit) {
     applyRmInit(this, init);
   }
@@ -23,6 +24,7 @@ export class BASIC_DEFINITIONS {
  * Inheritance class to provide access to constants defined in other packages.
  */
 export class OPENEHR_DEFINITIONS extends BASIC_DEFINITIONS {
+  static override readonly _typeName: string = "OPENEHR_DEFINITIONS";
 }
 
 /**
@@ -32,10 +34,12 @@ export class OPENEHR_DEFINITIONS extends BASIC_DEFINITIONS {
  * of Date/Time fields.
  */
 export class VALIDITY_KIND extends String {
+  static override readonly _typeName: string = "VALIDITY_KIND";
 }
 
 /**
  * Status of a versioned artefact, as one of a number of possible values: uncontrolled, prerelease, release, build.
  */
 export class VERSION_STATUS extends String {
+  static override readonly _typeName: string = "VERSION_STATUS";
 }

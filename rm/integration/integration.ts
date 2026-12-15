@@ -11,6 +11,7 @@ import { applyRmInit, type RmInit } from "../../base/apply_rm_init.ts";
  * This class is used to create intermediate representations of data from sources not otherwise conforming to openEHR classes, such as HL7 messages, relational databases and so on.
  */
 export class GENERIC_ENTRY extends CONTENT_ITEM {
+  static override readonly _typeName: string = "GENERIC_ENTRY";
   constructor(init?: RmInit) { super(); applyRmInit(this, init); }
 
   /**

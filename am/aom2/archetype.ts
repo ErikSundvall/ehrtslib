@@ -12,6 +12,7 @@ import * as openehr_base from "../../base/mod.ts";
  * Archetype equivalent to ARCHETYPED class in Common reference model. Defines semantics of identfication, lifecycle, versioning, composition and specialisation.
  */
 export class ARCHETYPE extends openehr_base.AUTHORED_RESOURCE {
+  static override readonly _typeName: string = "ARCHETYPE";
   /**
    * Root node of the definition of this archetype.
    */
@@ -227,6 +228,7 @@ export class ARCHETYPE extends openehr_base.AUTHORED_RESOURCE {
  * Root object of a standalone, authored archetype, including all meta-data, description, other identifiers and lifecycle.
  */
 export class AUTHORED_ARCHETYPE extends ARCHETYPE {
+  static override readonly _typeName: string = "AUTHORED_ARCHETYPE";
   /**
    * ADL version if archetype was read in from an ADL sharable archetype.
    */
@@ -334,6 +336,7 @@ export class AUTHORED_ARCHETYPE extends ARCHETYPE {
  * Class representing source template, i.e. a kind of archetype that may include template overlays, and may be restricted by tools to only defining mandations, prohibitions, and restrictions on elements already defined in the flat parent.
  */
 export class TEMPLATE extends AUTHORED_ARCHETYPE {
+  static override readonly _typeName: string = "TEMPLATE";
   /**
    * Overlay archetypes, i.e. partial archetypes that include full definition and terminology, but logically derive all their meta-data from the owning template.
    */
@@ -351,6 +354,7 @@ export class TEMPLATE extends AUTHORED_ARCHETYPE {
  * An operational template is used for generating and validating RM-canonical instance data, and also as a source artefact for generating other downstream technical artefacts, including XML schemas, APIs and UI form definitions.
  */
 export class OPERATIONAL_TEMPLATE extends AUTHORED_ARCHETYPE {
+  static override readonly _typeName: string = "OPERATIONAL_TEMPLATE";
   /**
    * Better / ADL 1.4 template identifier copied from the source template during
    * flatten (`ChemoForm-MBA.v8`). Web Template `templateId` and OPT XML
@@ -376,12 +380,14 @@ export class OPERATIONAL_TEMPLATE extends AUTHORED_ARCHETYPE {
  * A concrete form of the bare \`ARCHETYPE\` class, used to represent overlays in a source template. Overlays have no meta-data of their own, and are instead documented by their owning template.
  */
 export class TEMPLATE_OVERLAY extends ARCHETYPE {
+  static override readonly _typeName: string = "TEMPLATE_OVERLAY";
 }
 
 /**
  * Human-readable structured identifier (HRID) for an archetype or template.
  */
 export class ARCHETYPE_HRID {
+  static readonly _typeName: string = "ARCHETYPE_HRID";
   /**
    * Internal storage for namespace
    * @protected

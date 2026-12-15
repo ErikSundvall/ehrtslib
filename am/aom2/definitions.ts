@@ -9,6 +9,7 @@ import * as openehr_base from "../../base/mod.ts";
  * Definitions relating to the internal code system of archetypes.
  */
 export class ADL_CODE_DEFINITIONS {
+  static readonly _typeName: string = "ADL_CODE_DEFINITIONS";
   /**
    * True if \`_a_child_code_\` conforms to \`_a_parent_code_\` in the sense of specialisation, i.e. is \`_a_child_code_\` the same as or more specialised than \`_a_parent_code_\`?
    * @param a_child_code - Parameter

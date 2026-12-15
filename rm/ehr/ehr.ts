@@ -11,11 +11,13 @@ import type { ITEM_STRUCTURE } from "../data_structures/item_structure.ts";
 import type { DV_DATE_TIME } from "../data_types/quantity/date_time.ts";
 import * as openehr_base from "../../base/mod.ts";
 import { applyRmInit, type RmInit } from "../../base/apply_rm_init.ts";
+import { openEhrTypeName } from "../../base/type_name.ts";
 
 /**
  * The EHR object is the root object and access point of an EHR for a subject of care.
  */
 export class EHR {
+  static readonly _typeName: string = "EHR";
   constructor(init?: RmInit) { applyRmInit(this, init); }
 
   /**
@@ -66,6 +68,7 @@ export class EHR {
  * Version container for \`EHR_ACCESS\` instance.
  */
 export class VERSIONED_EHR_ACCESS extends VERSIONED_OBJECT<T> {
+  static override readonly _typeName: string = "VERSIONED_EHR_ACCESS";
   constructor(init?: RmInit) { super(); applyRmInit(this, init); }
 
 }
@@ -74,6 +77,7 @@ export class VERSIONED_EHR_ACCESS extends VERSIONED_OBJECT<T> {
  * Version container for \`EHR_STATUS\` instance.
  */
 export class VERSIONED_EHR_STATUS extends VERSIONED_OBJECT<T> {
+  static override readonly _typeName: string = "VERSIONED_EHR_STATUS";
   constructor(init?: RmInit) { super(); applyRmInit(this, init); }
 
 }
@@ -82,6 +86,7 @@ export class VERSIONED_EHR_STATUS extends VERSIONED_OBJECT<T> {
  * Version-controlled composition abstraction, defined by inheriting \`VERSIONED_OBJECT<COMPOSITION>\`.
  */
 export class VERSIONED_COMPOSITION extends VERSIONED_OBJECT<T> {
+  static override readonly _typeName: string = "VERSIONED_COMPOSITION";
   constructor(init?: RmInit) { super(); applyRmInit(this, init); }
 
   /**
@@ -102,6 +107,7 @@ export class VERSIONED_COMPOSITION extends VERSIONED_OBJECT<T> {
  * For example, the \`ORIGINAL_VERSION.uid\` \`87284370-2D4B-4e3d-A3F3-F303D2F4F34B::uk.nhs.ehr1::2\` would be copied to the \`_uid_\` field of the \`EHR_ACCESS\` object.
  */
 export class EHR_ACCESS extends LOCATABLE {
+  static override readonly _typeName: string = "EHR_ACCESS";
   constructor(init?: RmInit) { super(); applyRmInit(this, init); }
 
   /**
@@ -117,7 +123,7 @@ export class EHR_ACCESS extends LOCATABLE {
     if (!this.settings) {
       throw new Error("EHR_ACCESS settings is required to determine scheme");
     }
-    return openehr_base.String.from(this.settings.constructor.name);
+    return openehr_base.String.from(openEhrTypeName(this.settings) ?? this.settings.constructor.name);
   }
 }
 
@@ -128,6 +134,7 @@ export class EHR_ACCESS extends LOCATABLE {
  * For example, the \`ORIGINAL_VERSION.uid\` \`87284370-2D4B-4e3d-A3F3-F303D2F4F34B::uk.nhs.ehr1::2\`  would be copied to the \`_uid_\` field of the \`EHR_STATUS\` object.
  */
 export class EHR_STATUS extends LOCATABLE {
+  static override readonly _typeName: string = "EHR_STATUS";
   constructor(init?: RmInit) { super(); applyRmInit(this, init); }
 
   /**
@@ -212,4 +219,5 @@ export class EHR_STATUS extends LOCATABLE {
  * Access Control Settings for the EHR and components. Intended to support multiple access control schemes. Currently implementation dependent.
  */
 export abstract class ACCESS_CONTROL_SETTINGS {
+  static readonly _typeName: string = "ACCESS_CONTROL_SETTINGS";
 }

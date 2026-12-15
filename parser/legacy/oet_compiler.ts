@@ -4,6 +4,7 @@
 
 import * as openehr_am from "../../am/openehr_am.ts";
 import * as openehr_base from "../../base/openehr_base.ts";
+import { openEhrTypeName } from "../../base/type_name.ts";
 import { cloneComplexObject } from "../../am/util/aom_clone.ts";
 import {
   flattenToOperationalTemplate,
@@ -76,7 +77,9 @@ function applyRule(
       obj.rm_type_name = "STRING";
     } else {
       warnings.push(
-        `includedValues at ${fullPath} targets non-string constraint (${obj.constructor.name})`,
+        `includedValues at ${fullPath} targets non-string constraint (${
+          openEhrTypeName(obj) ?? "unknown"
+        })`,
       );
     }
   }

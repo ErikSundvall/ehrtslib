@@ -14,3 +14,4 @@ export * from "./base_types/mod.ts";
 export * from "./resource/mod.ts";
 export * from "./_unassigned.ts";
 export { getRegisteredTypes, isTypeRegistered, registerType } from "./_shared.ts";
+export { openEhrTypeName, openEhrTypeNameOfCtor, ownOpenEhrTypeName } from "./type_name.ts";

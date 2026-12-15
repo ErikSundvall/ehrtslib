@@ -10,6 +10,7 @@ import * as openehr_base from "../../base/mod.ts";
  * Representation of any coded entity (term or constraint) in the archetype ontology.
  */
 export class ARCHETYPE_TERM {
+  static readonly _typeName: string = "ARCHETYPE_TERM";
   /**
    * Internal storage for code
    * @protected
@@ -63,6 +64,7 @@ export class ARCHETYPE_TERM {
  * Class whose instances represent any kind of 1:N relationship between a source term and 1-N target terms.
  */
 export abstract class TERMINOLOGY_RELATION {
+  static readonly _typeName: string = "TERMINOLOGY_RELATION";
   /**
    * Internal storage for id
    * @protected
@@ -107,12 +109,14 @@ export abstract class TERMINOLOGY_RELATION {
  * Representation of a flat value set within the archetype terminology.
  */
 export class VALUE_SET extends TERMINOLOGY_RELATION {
+  static override readonly _typeName: string = "VALUE_SET";
 }
 
 /**
  * Local terminology of an archetype. This class defines the semantics of the terminology of an archetype.
  */
 export class ARCHETYPE_TERMINOLOGY {
+  static readonly _typeName: string = "ARCHETYPE_TERMINOLOGY";
   /**
    * Internal storage for is_differential
    * @protected

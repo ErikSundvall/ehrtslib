@@ -25,6 +25,7 @@ function applyObjectIdInit(
  * Object ids are used inside an object to identify that object. To identify another object in another service, use an \`OBJECT_REF\`, or else use a UID for local objects identified by UID. If none of the subtypes is suitable, direct instances of this class may be used.
  */
 export abstract class OBJECT_ID {
+  static readonly _typeName: string = "OBJECT_ID";
   /**
    * Internal storage for value
    * @protected
@@ -66,6 +67,7 @@ export abstract class OBJECT_ID {
  * Lexical form: \`rm_originator  '-' rm_name  '-' rm_entity  '.' concept_name {  '-' specialisation }*  '.v' number\`.
  */
 export class ARCHETYPE_ID extends OBJECT_ID {
+  static override readonly _typeName: string = "ARCHETYPE_ID";
   constructor(init?: string | RmInit) {
     super();
     applyObjectIdInit(this, init);
@@ -176,6 +178,7 @@ export class ARCHETYPE_ID extends OBJECT_ID {
  * Generic identifier type for identifiers whose format is otherwise unknown to openEHR. Includes an attribute for naming the identification scheme (which may well be local).
  */
 export class GENERIC_ID extends OBJECT_ID {
+  static override readonly _typeName: string = "GENERIC_ID";
   constructor(init?: string | RmInit) {
     super();
     applyObjectIdInit(this, init);
@@ -220,6 +223,7 @@ export class GENERIC_ID extends OBJECT_ID {
  * Abstract model of UID-based identifiers consisting of a root part and an optional extension; lexical form: \`root '::' extension\`.
  */
 export abstract class UID_BASED_ID extends OBJECT_ID {
+  static override readonly _typeName: string = "UID_BASED_ID";
   constructor(init?: string | RmInit) {
     super();
     applyObjectIdInit(this, init);
@@ -282,12 +286,14 @@ export abstract class UID_BASED_ID extends OBJECT_ID {
  * Concrete type corresponding to hierarchical identifiers of the form defined by \`UID_BASED_ID\`.
  */
 export class HIER_OBJECT_ID extends UID_BASED_ID {
+  static override readonly _typeName: string = "HIER_OBJECT_ID";
 }
 
 /**
  * Class describing a reference to another object, which may exist locally or be maintained outside the current namespace, e.g. in another service. Services are usually external, e.g. available in a LAN (including on the same host) or the internet via Corba, SOAP, or some other distributed protocol. However, in small systems they may be part of the same executable as the data containing the Id.
  */
 export class OBJECT_REF {
+  static readonly _typeName: string = "OBJECT_REF";
   /**
    * Internal storage for namespace
    * @protected
@@ -406,6 +412,7 @@ export class OBJECT_REF {
  * Reference to a \`LOCATABLE\` instance inside the top-level content structure inside a \`VERSION<T>\` identified by the \`_id_\` attribute. The \`_path_\` attribute is applied to the object that \`VERSION._data_\` points to.
  */
 export class LOCATABLE_REF extends OBJECT_REF {
+  static override readonly _typeName: string = "LOCATABLE_REF";
   /**
    * Internal storage for path
    * @protected
@@ -471,6 +478,7 @@ export class LOCATABLE_REF extends OBJECT_REF {
  * Globally unique identifier for one version of a versioned object; lexical form: \`object_id  '::' creating_system_id  '::' version_tree_id\`.
  */
 export class OBJECT_VERSION_ID extends UID_BASED_ID {
+  static override readonly _typeName: string = "OBJECT_VERSION_ID";
   /**
    * Unique identifier for logical object of which this identifier identifies one version; normally the \`_object_id_\` will be the unique identifier of the version container containing the version referred to by this \`OBJECT_VERSION_ID\` instance.
    * @returns Result value
@@ -531,6 +539,7 @@ export class OBJECT_VERSION_ID extends UID_BASED_ID {
  * Identifier for parties in a demographic or identity service. There are typically a number of subtypes of the \`PARTY\` class, including \`PERSON\`, \`ORGANISATION\`, etc. Abstract supertypes are allowed if the referenced object is of a type not known by the current implementation of this class (in other words, if the demographic model is changed by the addition of a new \`PARTY\` or \`ACTOR\` subtypes, valid \`PARTY_REFs\` can still be constructed to them).
  */
 export class PARTY_REF extends OBJECT_REF {
+  static override readonly _typeName: string = "PARTY_REF";
 }
 
 /**
@@ -539,6 +548,7 @@ export class PARTY_REF extends OBJECT_REF {
  * Lexical form: \`name [  '(' version  ')' ]\`.
  */
 export class TERMINOLOGY_ID extends OBJECT_ID {
+  static override readonly _typeName: string = "TERMINOLOGY_ID";
   constructor(init?: string | RmInit) {
     super();
     applyObjectIdInit(this, init);
@@ -582,6 +592,7 @@ export class TERMINOLOGY_ID extends OBJECT_ID {
  * \`trunk_version [  '.' branch_number  '.' branch_version ]\`
  */
 export class VERSION_TREE_ID {
+  static readonly _typeName: string = "VERSION_TREE_ID";
   /**
    * Internal storage for value
    * @protected
@@ -667,6 +678,7 @@ export class VERSION_TREE_ID {
  * Abstract parent of classes representing unique identifiers which identify information entities in a durable way. UIDs only ever identify one IE in time or space and are never re-used.
  */
 export abstract class UID {
+  static readonly _typeName: string = "UID";
   /**
    * Internal storage for value
    * @protected
@@ -706,24 +718,28 @@ export abstract class UID {
  * Model of the DCE Universal Unique Identifier or UUID which takes the form of hexadecimal integers separated by hyphens, following the pattern 8-4-4-4-12 as defined by the Open Group, CDE 1.1 Remote Procedure Call specification, Appendix A. Also known as a GUID.
  */
 export class UUID extends UID {
+  static override readonly _typeName: string = "UUID";
 }
 
 /**
  * Model of a reverse internet domain, as used to uniquely identify an internet domain. In the form of a dot-separated string in the reverse order of a domain name, specified by https://www.rfc-editor.org/info/rfc1034[IETF RFC 1034^].
  */
 export class INTERNET_ID extends UID {
+  static override readonly _typeName: string = "INTERNET_ID";
 }
 
 /**
  * Model of ISO's Object Identifier (oid) as defined by the standard ISO/IEC 8824. Oids are formed from integers separated by dots. Each non-leaf node in an Oid starting from the left corresponds to an assigning authority, and identifies that authority's namespace, inside which the remaining part of the identifier is locally unique.
  */
 export class ISO_OID extends UID {
+  static override readonly _typeName: string = "ISO_OID";
 }
 
 /**
  * Identifier for templates. Lexical form to be determined.
  */
 export class TEMPLATE_ID extends OBJECT_ID {
+  static override readonly _typeName: string = "TEMPLATE_ID";
   constructor(init?: string | RmInit) {
     super();
     applyObjectIdInit(this, init);
@@ -734,4 +750,5 @@ export class TEMPLATE_ID extends OBJECT_ID {
  * Reference to access group in an access control service.
  */
 export class ACCESS_GROUP_REF extends OBJECT_REF {
+  static override readonly _typeName: string = "ACCESS_GROUP_REF";
 }

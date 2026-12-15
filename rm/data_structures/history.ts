@@ -16,6 +16,7 @@ import { applyRmInit, type RmInit } from "../../base/apply_rm_init.ts";
  * Defines the abstract notion of a single event in a series. This class is generic, allowing types to be generated which are locked to particular spatial types, such as \`EVENT<ITEM_LIST>\`. Subtypes express point or intveral data.
  */
 export abstract class EVENT<T extends ITEM_STRUCTURE> extends LOCATABLE {
+  static override readonly _typeName: string = "EVENT";
   /**
    * Time of this event. If the width is non-zero, it is the time point of the trailing edge of the event.
    */
@@ -57,6 +58,7 @@ export abstract class EVENT<T extends ITEM_STRUCTURE> extends LOCATABLE {
  * Defines a single point event in a series.
  */
 export class POINT_EVENT<T extends ITEM_STRUCTURE> extends EVENT<T> {
+  static override readonly _typeName: string = "POINT_EVENT";
   constructor(init?: RmInit) { super(); applyRmInit(this, init); }
 
 }
@@ -65,6 +67,7 @@ export class POINT_EVENT<T extends ITEM_STRUCTURE> extends EVENT<T> {
  * Defines a single interval event in a series.
  */
 export class INTERVAL_EVENT<T extends ITEM_STRUCTURE> extends EVENT<T> {
+  static override readonly _typeName: string = "INTERVAL_EVENT";
   constructor(init?: RmInit) { super(); applyRmInit(this, init); }
 
   /**
@@ -130,6 +133,7 @@ export class INTERVAL_EVENT<T extends ITEM_STRUCTURE> extends EVENT<T> {
  * For a periodic series of events, period will be set, and the time of each Event in the History must correspond; i.e. the \`EVENT._offset_\` must be a multiple of period for each Event. Missing events in a period History are however allowed.
  */
 export class HISTORY<T extends ITEM_STRUCTURE> extends DATA_STRUCTURE {
+  static override readonly _typeName: string = "HISTORY";
   constructor(init?: RmInit) { super(); applyRmInit(this, init); }
 
   /**

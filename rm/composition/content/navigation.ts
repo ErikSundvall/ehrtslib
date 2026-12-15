@@ -10,6 +10,7 @@ import { applyRmInit, type RmInit } from "../../../base/apply_rm_init.ts";
  * Represents a heading in a heading structure, or  section tree.  Created according to archetyped structures for typical headings such as SOAP,  physical examination, but also pathology result heading structures.  Should not be used instead of \`ENTRY\` hierarchical structures.
  */
 export class SECTION extends CONTENT_ITEM {
+  static override readonly _typeName: string = "SECTION";
   constructor(init?: RmInit) { super(); applyRmInit(this, init); }
 
   /**

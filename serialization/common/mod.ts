@@ -44,3 +44,8 @@ export type {
   RmTreeNodeContext,
   RmTreeWalkOptions,
 } from './rm_tree_walker.ts';
+export {
+  openEhrTypeName,
+  openEhrTypeNameOfCtor,
+  ownOpenEhrTypeName,
+} from '../../base/type_name.ts';

@@ -15,6 +15,7 @@ import type { Uri } from "./primitive_types.ts";
  * Primitive type representing a standalone reference to a terminology concept, in the form of a terminology identifier, optional version, and a code or code string from the terminology.
  */
 export class Terminology_code extends Any {
+  static override readonly _typeName: string = "Terminology_code";
   // Lazy type registration - only runs when class is actually used
   static {
     TYPE_REGISTRY.set("TERMINOLOGY_CODE", Terminology_code);
@@ -161,6 +162,7 @@ export class Terminology_code extends Any {
  * Leaf type representing a standalone term from a terminology, which consists of the term text and the code, i.e. a concept reference.
  */
 export class Terminology_term extends Any {
+  static override readonly _typeName: string = "Terminology_term";
   // Lazy type registration - only runs when class is actually used
   static {
     TYPE_REGISTRY.set("TERMINOLOGY_TERM", Terminology_term);
@@ -238,6 +240,7 @@ export class Terminology_term extends Any {
  * path is unchanged so existing imports keep working.
  */
 export class CODE_PHRASE {
+  static readonly _typeName: string = "CODE_PHRASE";
   /**
    * Object init matches the RM `CODE_PHRASE` constructor. The TypeScript
    * serializer imports this BASE class. A terse `terminology::code` string
