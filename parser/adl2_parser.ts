@@ -129,6 +129,17 @@ export class ADL2Parser {
         warnings: this.warnings,
       };
     }
+    if (keyword === TokenType.TEMPLATE_OVERLAY) {
+      // A file holding a single overlay on its own. Returned as an archetype
+      // (TEMPLATE_OVERLAY specialises ARCHETYPE) so it can be added to an
+      // archetype repository like any other.
+      this.advance();
+      const archetype = this.parseAuthoredArchetype(
+        new openehr_am.TEMPLATE_OVERLAY(),
+      );
+      this.warnCodingVersion(archetype);
+      return { kind: "archetype", archetype, errors: this.errors, warnings: this.warnings };
+    }
     if (keyword === TokenType.ARCHETYPE) {
       const archetype = this.parseArchetype();
       this.warnCodingVersion(archetype);
@@ -136,7 +147,7 @@ export class ADL2Parser {
     }
 
     throw this.error(
-      `Expected 'archetype', 'template', or 'operational_template', got ${this.peek().value}`
+      `Expected 'archetype', 'template', 'template_overlay', or 'operational_template', got ${this.peek().value}`
     );
   }
 
