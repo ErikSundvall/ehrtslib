@@ -15,6 +15,7 @@ import { applyRmInit, type RmInit } from "../../base/apply_rm_init.ts";
  * Version control abstraction, defining semantics for versioning one complex object.
  */
 export class VERSIONED_OBJECT<T> {
+  static readonly _typeName: string = "VERSIONED_OBJECT";
   constructor(init?: RmInit) { applyRmInit(this, init); }
 
   /**
@@ -331,6 +332,7 @@ export class VERSIONED_OBJECT<T> {
  * Documents a Contribution (change set) of one or more versions added to a change-controlled repository.
  */
 export class CONTRIBUTION {
+  static readonly _typeName: string = "CONTRIBUTION";
   constructor(init?: RmInit) { applyRmInit(this, init); }
 
   /**
@@ -351,6 +353,7 @@ export class CONTRIBUTION {
  * Abstract model of one Version within a Version container, containing data, commit audit trail, and the identifier of its Contribution.
  */
 export abstract class VERSION<T> {
+  static readonly _typeName: string = "VERSION";
   /**
    * Contribution in which this version was added.
    */
@@ -477,6 +480,7 @@ export abstract class VERSION<T> {
  * Versions whose content is an \`ORIGINAL_VERSION\` copied from another location; this class inherits \`_commit_audit_\` and \`_contribution_\` from \`VERSION<T>\`, providing imported versions with their own audit trail and Contribution, distinct from those of the imported \`ORIGINAL_VERSION\`.
  */
 export class IMPORTED_VERSION<T> extends VERSION<T> {
+  static override readonly _typeName: string = "IMPORTED_VERSION";
   constructor(init?: RmInit) { super(); applyRmInit(this, init); }
 
   /**
@@ -489,6 +493,7 @@ export class IMPORTED_VERSION<T> extends VERSION<T> {
  * A Version containing locally created content and optional attestations.
  */
 export class ORIGINAL_VERSION<T> extends VERSION<T> {
+  static override readonly _typeName: string = "ORIGINAL_VERSION";
   constructor(init?: RmInit) { super(); applyRmInit(this, init); }
 
   /**

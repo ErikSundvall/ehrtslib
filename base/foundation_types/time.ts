@@ -16,12 +16,14 @@ const TemporalAPI = builtinTemporal();
  * Abstract ancestor of time-related classes.
  */
 export abstract class Temporal extends Ordered {
+  static override readonly _typeName: string = "Temporal";
 }
 
 /**
  * Definitions for date/time classes. Note that the timezone limits are set by where the international dateline is. Thus, time in New Zealand is quoted using \`+12:00\`, not \`-12:00\`.
  */
 export class Time_Definitions {
+  static readonly _typeName: string = "Time_Definitions";
   /**
    * True if \`y >= 0\`.
    *
@@ -240,6 +242,7 @@ export class Time_Definitions {
  * Abstract ancestor type of ISO 8601 types, defining interface for 'extended' and 'partial' concepts from ISO 8601.
  */
 export abstract class Iso8601_type extends Temporal {
+  static override readonly _typeName: string = "Iso8601_type";
   /**
    * Internal storage for value
    * @protected
@@ -302,6 +305,7 @@ export abstract class Iso8601_type extends Temporal {
  * * the time \`24:00:00\` is not allowed, since it would mean the date was really on the next day.
  */
 export class Iso8601_date_time extends Iso8601_type {
+  static override readonly _typeName: string = "Iso8601_date_time";
   // Lazy type registration - only runs when class is actually used
   static {
     TYPE_REGISTRY.set("ISO8601_DATE_TIME", Iso8601_date_time);
@@ -725,6 +729,7 @@ export class Iso8601_date_time extends Iso8601_type {
  * NOTE: two deviations from ISO 8601 are supported, the first, to allow a negative sign, and the second allowing the 'W' designator to be mixed with other designators.
  */
 export class Iso8601_duration extends Iso8601_type {
+  static override readonly _typeName: string = "Iso8601_duration";
   // Lazy type registration - only runs when class is actually used
   static {
     TYPE_REGISTRY.set("ISO8601_DURATION", Iso8601_duration);
@@ -1159,6 +1164,7 @@ export class Iso8601_duration extends Iso8601_type {
  * NOTE: A small deviation to the ISO 8601:2004 standard in this class is that the time \`24:00:00\` is not allowed, for consistency with \`Iso8601_date_time\`.
  */
 export class Iso8601_time extends Iso8601_type {
+  static override readonly _typeName: string = "Iso8601_time";
   // Lazy type registration - only runs when class is actually used
   static {
     TYPE_REGISTRY.set("ISO8601_TIME", Iso8601_time);
@@ -1435,6 +1441,7 @@ export class Iso8601_time extends Iso8601_type {
  * See \`Time_definitions._valid_iso8601_date()_\` for validity.
  */
 export class Iso8601_date extends Iso8601_type {
+  static override readonly _typeName: string = "Iso8601_date";
   // Lazy type registration - only runs when class is actually used
   static {
     TYPE_REGISTRY.set("ISO8601_DATE", Iso8601_date);
@@ -1731,6 +1738,7 @@ export class Iso8601_date extends Iso8601_type {
  * * \`Z\` is a literal meaning UTC (modern replacement for GMT), i.e. timezone \`+0000\`
  */
 export class Iso8601_timezone extends Iso8601_type {
+  static override readonly _typeName: string = "Iso8601_timezone";
   // Lazy type registration - only runs when class is actually used
   static {
     TYPE_REGISTRY.set("ISO8601_TIMEZONE", Iso8601_timezone);

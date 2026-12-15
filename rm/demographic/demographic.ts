@@ -18,6 +18,7 @@ import { applyRmInit, type RmInit } from "../../base/apply_rm_init.ts";
  * For example, the \`ORIGINAL_VERSION.uid\` \`87284370-2D4B-4e3d-A3F3-F303D2F4F34B::uk.nhs.ehr1::2\`  would be copied to the \`_uid_\` field of the \`PARTY\` object.
  */
 export abstract class PARTY extends LOCATABLE {
+  static override readonly _typeName: string = "PARTY";
   /**
    * Identities used by the party to identify itself, such as legal name, stage names, aliases, nicknames and so on.
    */
@@ -55,6 +56,7 @@ export abstract class PARTY extends LOCATABLE {
  * Description of a means of contact of a Party. Actual structure is archetyped.
  */
 export class CONTACT extends LOCATABLE {
+  static override readonly _typeName: string = "CONTACT";
   constructor(init?: RmInit) { super(); applyRmInit(this, init); }
 
   /**
@@ -82,6 +84,7 @@ export class CONTACT extends LOCATABLE {
  * Address of contact, which may be electronic or geographic.
  */
 export class ADDRESS extends LOCATABLE {
+  static override readonly _typeName: string = "ADDRESS";
   constructor(init?: RmInit) { super(); applyRmInit(this, init); }
 
   /**
@@ -105,6 +108,7 @@ export class ADDRESS extends LOCATABLE {
  * An identity  owned  by a Party, such as a person name or company name, and which is used by the Party to identify itself. Actual structure is archetyped.
  */
 export class PARTY_IDENTITY extends LOCATABLE {
+  static override readonly _typeName: string = "PARTY_IDENTITY";
   constructor(init?: RmInit) { super(); applyRmInit(this, init); }
 
   /**
@@ -128,6 +132,7 @@ export class PARTY_IDENTITY extends LOCATABLE {
  * Generic description of a role performed by an Actor. The role corresponds to a competency of the Party. Roles are used to define the responsibilities undertaken by a Party for a purpose. Roles should have credentials qualifying the performer to perform the role.
  */
 export class ROLE extends PARTY {
+  static override readonly _typeName: string = "ROLE";
   constructor(init?: RmInit) { super(); applyRmInit(this, init); }
 
   /**
@@ -148,6 +153,7 @@ export class ROLE extends PARTY {
  * Ancestor of all real-world types, including people and organisations. An actor is any real-world entity capable of taking on a role.
  */
 export abstract class ACTOR extends PARTY {
+  static override readonly _typeName: string = "ACTOR";
   /**
    * Languages which can be used to communicate with this actor, in preferred order of use (if known, else order irrelevant).
    */
@@ -162,6 +168,7 @@ export abstract class ACTOR extends PARTY {
  * Capability of a role, such as  ehr modifier,  health care provider. Capability should be backed up by credentials.
  */
 export class CAPABILITY extends LOCATABLE {
+  static override readonly _typeName: string = "CAPABILITY";
   constructor(init?: RmInit) { super(); applyRmInit(this, init); }
 
   /**
@@ -178,6 +185,7 @@ export class CAPABILITY extends LOCATABLE {
  * Generic concept of any kind of agent, including devices, software systems, but not humans or organisations.
  */
 export class AGENT extends ACTOR {
+  static override readonly _typeName: string = "AGENT";
   constructor(init?: RmInit) { super(); applyRmInit(this, init); }
 
 }
@@ -186,6 +194,7 @@ export class AGENT extends ACTOR {
  * Generic description of organisations. An organisation is a legally constituted body whose existence (in general) outlives the existence of parties considered to be part of it.
  */
 export class ORGANISATION extends ACTOR {
+  static override readonly _typeName: string = "ORGANISATION";
   constructor(init?: RmInit) { super(); applyRmInit(this, init); }
 
 }
@@ -194,6 +203,7 @@ export class ORGANISATION extends ACTOR {
  * A group is a real world group of parties which is created by another party, usually an organisation, for some specific purpose. A typical clinical example is that of the specialist care team, e.g.  cardiology team . The members of the group usually work together.
  */
 export class GROUP extends ACTOR {
+  static override readonly _typeName: string = "GROUP";
   constructor(init?: RmInit) { super(); applyRmInit(this, init); }
 
 }
@@ -202,6 +212,7 @@ export class GROUP extends ACTOR {
  * Generic description of persons. Provides a dedicated type to which Person archetypes can be targeted.
  */
 export class PERSON extends ACTOR {
+  static override readonly _typeName: string = "PERSON";
   constructor(init?: RmInit) { super(); applyRmInit(this, init); }
 
 }
@@ -210,6 +221,7 @@ export class PERSON extends ACTOR {
  * Generic description of a relationship between parties.
  */
 export class PARTY_RELATIONSHIP extends LOCATABLE {
+  static override readonly _typeName: string = "PARTY_RELATIONSHIP";
   constructor(init?: RmInit) { super(); applyRmInit(this, init); }
 
   /**
@@ -245,6 +257,7 @@ export class PARTY_RELATIONSHIP extends LOCATABLE {
  * Static type formed by binding generic parameter of \`VERSIONED_OBJECT<T>\` to \`PARTY\`.
  */
 export class VERSIONED_PARTY extends VERSIONED_OBJECT<T> {
+  static override readonly _typeName: string = "VERSIONED_PARTY";
   constructor(init?: RmInit) { super(); applyRmInit(this, init); }
 
 }

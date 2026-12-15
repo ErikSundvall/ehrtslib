@@ -38,6 +38,7 @@ function toNumbers(
  * The clock reads Deno's built-in `Temporal` global (stable since Deno 2.7).
  */
 export class Env {
+  static readonly _typeName: string = "Env";
   current_date(): Iso8601_date {
     const d = new Iso8601_date();
     d.value = builtinTemporal().Now.plainDateISO().toString();
@@ -72,6 +73,7 @@ export class Env {
  * of numbers.
  */
 export class Statistical_evaluator {
+  static readonly _typeName: string = "Statistical_evaluator";
   sum(vals: Iterable<number | { value?: number }> | undefined): number {
     return toNumbers(vals).reduce((a, b) => a + b, 0);
   }
@@ -141,6 +143,7 @@ export class Statistical_evaluator {
  * Class representing current Locale.
  */
 export class Locale {
+  static readonly _typeName: string = "Locale";
   primary_language(): Terminology_code {
     const code = new Terminology_code();
     const lang = (typeof navigator !== "undefined" && navigator.language) ||
@@ -154,6 +157,7 @@ export class Locale {
  * Mathematical computation.
  */
 export class Math {
+  static readonly _typeName: string = "Math";
   ln(v: Numeric | number): number {
     return GMath.log(numericValue(v));
   }
@@ -172,6 +176,7 @@ export class Math {
  * by the TERM UCUM service; this class is the BASE BMM entry point.
  */
 export class Quantity_converter {
+  static readonly _typeName: string = "Quantity_converter";
   convert_value(
     value: number,
     from_units: { value?: string } | string,

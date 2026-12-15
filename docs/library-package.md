@@ -101,10 +101,12 @@ left out; those have their own `demo-v*` and `taaat-v*` releases.
 
 ## Runtime bundles
 
-These ESM files are minified for transfer size (whitespace and syntax).
-Identifiers stay readable. Each file is one entry. The jsDelivr column is the
-TypeScript module on the git tag (Deno). jsDelivr does not host the `.min.js`
-attachments; those are on GitHub Pages and the Release download.
+These ESM files are fully minified (`minify: true`, including identifiers)
+for transfer size. Downstream bundlers (`deno bundle --minify`, `esbuild`,
+Vite, Rollup) do not need `--keep-names` for `ehrtslib`. Each file is one
+entry. The jsDelivr column is the TypeScript module on the git tag (Deno).
+jsDelivr does not host the `.min.js` attachments; those are on GitHub Pages and
+the Release download.
 
 | File                                      | Entry                         | jsDelivr (git tag)                                                              |
 | ----------------------------------------- | ----------------------------- | ------------------------------------------------------------------------------- |

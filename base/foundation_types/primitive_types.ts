@@ -11,6 +11,7 @@ import { List } from "./structure.ts";
  * Abstract parent class of ordered types i.e. types on which the '<' operator is defined.
  */
 export abstract class Ordered extends Any {
+  static override readonly _typeName: string = "Ordered";
   /**
    * Arithmetic value comparison. Returns True if current object is less than \`_other_\`. This operator is effected and/or redefined in descendants to provide the appropriate ordering semantics for concrete types.
    *
@@ -56,6 +57,7 @@ export abstract class Ordered extends Any {
  * Type representing minimal interface of built-in String type, as used to represent textual data in any natural or formal language.
  */
 export class String extends Ordered {
+  static override readonly _typeName: string = "String";
   // Lazy type registration - only runs when class is actually used
   static {
     TYPE_REGISTRY.set("STRING", String);
@@ -229,12 +231,14 @@ export class String extends Ordered {
  * A kind of String constrained to obey the syntax of RFC 3986.
  */
 export class Uri extends String {
+  static override readonly _typeName: string = "Uri";
 }
 
 /**
  * Abstract parent class of numeric types, which are types which have various arithmetic and comparison operators defined.
  */
 export abstract class Numeric extends Any {
+  static override readonly _typeName: string = "Numeric";
   /**
    * Sum with \`_other_\` (commutative). Actual type of result depends on arithmetic balancing rules.
    * @param other - Parameter
@@ -281,12 +285,14 @@ export abstract class Numeric extends Any {
  * Abstract notional parent class of ordered, numeric types, which are types with both the \`_less_than_()\` and arithmetic functions defined.
  */
 export abstract class Ordered_Numeric extends Ordered {
+  static override readonly _typeName: string = "Ordered_Numeric";
 }
 
 /**
  * Type representing minimal interface of built-in Integer type.
  */
 export class Integer extends Ordered_Numeric {
+  static override readonly _typeName: string = "Integer";
   // Lazy type registration - only runs when class is actually used
   static {
     TYPE_REGISTRY.set("INTEGER", Integer);
@@ -440,6 +446,7 @@ export class Integer extends Ordered_Numeric {
  * Type used to represent double-precision decimal numbers. Corresponds to a double-precision floating point value in most languages.
  */
 export class Double extends Ordered_Numeric {
+  static override readonly _typeName: string = "Double";
   // Lazy type registration - only runs when class is actually used
   static {
     TYPE_REGISTRY.set("DOUBLE", Double);
@@ -572,6 +579,7 @@ export class Double extends Ordered_Numeric {
  * Type representing minimal interface of built-in Octet type.
  */
 export class Octet extends Ordered {
+  static override readonly _typeName: string = "Octet";
   // Lazy type registration - only runs when class is actually used
   static {
     TYPE_REGISTRY.set("OCTET", Octet);
@@ -637,6 +645,7 @@ export class Octet extends Ordered {
  * Type representing minimal interface of built-in Character type.
  */
 export class Character extends Ordered {
+  static override readonly _typeName: string = "Character";
   // Lazy type registration - only runs when class is actually used
   static {
     TYPE_REGISTRY.set("CHARACTER", Character);
@@ -701,6 +710,7 @@ export class Character extends Ordered {
  * Type representing minimal interface of built-in Boolean type.
  */
 export class Boolean extends Any {
+  static override readonly _typeName: string = "Boolean";
   // Lazy type registration - only runs when class is actually used
   static {
     TYPE_REGISTRY.set("BOOLEAN", Boolean);
@@ -820,6 +830,7 @@ export class Boolean extends Any {
  * Type used to represent decimal numbers. Corresponds to a single-precision floating point value in most languages.
  */
 export class Real extends Ordered_Numeric {
+  static override readonly _typeName: string = "Real";
   // Lazy type registration - only runs when class is actually used
   static {
     TYPE_REGISTRY.set("REAL", Real);
@@ -952,6 +963,7 @@ export class Real extends Ordered_Numeric {
  * Type representing minimal interface of built-in Integer64 type.
  */
 export class Integer64 extends Ordered_Numeric {
+  static override readonly _typeName: string = "Integer64";
   // Lazy type registration - only runs when class is actually used
   static {
     TYPE_REGISTRY.set("INTEGER64", Integer64);
@@ -1100,4 +1112,5 @@ export class Integer64 extends Ordered_Numeric {
 }
 
 export abstract class Comparable {
+  static readonly _typeName: string = "Comparable";
 }

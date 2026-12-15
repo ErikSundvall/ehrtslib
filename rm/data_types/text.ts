@@ -25,6 +25,7 @@ import {
  * \`DV_PARAGRAPH\` is the standard way for constructing longer text items in summaries, reports and so on.
  */
 export class DV_PARAGRAPH extends DATA_VALUE {
+  static override readonly _typeName: string = "DV_PARAGRAPH";
   constructor(init?: RmInit) { super(); applyRmInit(this, init); }
 
   /**
@@ -34,6 +35,7 @@ export class DV_PARAGRAPH extends DATA_VALUE {
 }
 
 export class DV_TEXT extends DATA_VALUE {
+  static override readonly _typeName: string = "DV_TEXT";
   /**
    * Constructor supports initialization from string or object.
    * 
@@ -170,6 +172,7 @@ export class DV_TEXT extends DATA_VALUE {
 }
 
 export class DV_CODED_TEXT extends DV_TEXT {
+  static override readonly _typeName: string = "DV_CODED_TEXT";
   /**
    * Constructor supports initialization from terse format or object.
    * 
@@ -243,6 +246,7 @@ export class DV_CODED_TEXT extends DV_TEXT {
  * Used for adding classification terms (e.g. adding ICD classifiers to SNOMED descriptive terms), or mapping into equivalents in other terminologies (e.g. across nursing vocabularies).
  */
 export class TERM_MAPPING {
+  static readonly _typeName: string = "TERM_MAPPING";
   constructor(init?: RmInit) { applyRmInit(this, init); }
 
   /**
@@ -313,6 +317,7 @@ export class TERM_MAPPING {
 }
 
 export class CODE_PHRASE {
+  static readonly _typeName: string = "CODE_PHRASE";
   /**
    * Constructor supports initialization from terse format or object.
    * 

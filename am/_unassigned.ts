@@ -13,6 +13,7 @@ import * as openehr_base from "../base/mod.ts";
  * Parent of types representing constraints on primitive types.
  */
 export abstract class C_PRIMITIVE {
+  static readonly _typeName: string = "C_PRIMITIVE";
   /**
    * Value to be assumed if none sent in data.
    */
@@ -41,6 +42,7 @@ export abstract class C_PRIMITIVE {
  * Abstract parent of all expression tree items.
  */
 export abstract class EXPR_ITEM {
+  static readonly _typeName: string = "EXPR_ITEM";
   /**
    * Internal storage for type
    * @protected
@@ -85,6 +87,7 @@ export abstract class EXPR_ITEM {
  * * a variable reference.
  */
 export class EXPR_LEAF extends EXPR_ITEM {
+  static override readonly _typeName: string = "EXPR_LEAF";
   /**
    * Internal storage for reference_type
    * @protected
@@ -129,6 +132,7 @@ export class EXPR_LEAF extends EXPR_ITEM {
  * Abstract parent type of domain-specific constrainer types, to be defined in external packages.
  */
 export abstract class C_DOMAIN_TYPE extends C_DEFINED_OBJECT {
+  static override readonly _typeName: string = "C_DOMAIN_TYPE";
   /**
    * Standard (i.e. C_OBJECT) form of constraint.
    * @returns Result value
@@ -142,6 +146,7 @@ export abstract class C_DOMAIN_TYPE extends C_DEFINED_OBJECT {
  * Constrainer class for Ordinal data.
  */
 export class C_ORDINAL extends C_DOMAIN_TYPE {
+  static override readonly _typeName: string = "C_ORDINAL";
   /**
    * Value set of allowed Ordinals in the constraint.
    */
@@ -152,6 +157,7 @@ export class C_ORDINAL extends C_DOMAIN_TYPE {
  * Constrainer class for Scale data (DV_SCALE).
  */
 export class C_SCALE extends C_DOMAIN_TYPE {
+  static override readonly _typeName: string = "C_SCALE";
   /**
    * Value set of allowed scale values in the constraint.
    */
@@ -162,6 +168,7 @@ export class C_SCALE extends C_DOMAIN_TYPE {
  * Constrainer class for Coded text data.
  */
 export class C_CODED_TEXT extends C_DOMAIN_TYPE {
+  static override readonly _typeName: string = "C_CODED_TEXT";
   /**
    * Internal storage for terminology
    * @protected
@@ -236,6 +243,7 @@ export class C_CODED_TEXT extends C_DOMAIN_TYPE {
  * Constrainer class for Quantity data.
  */
 export class C_QUANTITY extends C_DOMAIN_TYPE {
+  static override readonly _typeName: string = "C_QUANTITY";
   /**
    * Internal storage for property
    * @protected
@@ -280,6 +288,7 @@ export class C_QUANTITY extends C_DOMAIN_TYPE {
  * Constrainer class for a single Quantity.
  */
 export class C_QUANTITY_ITEM {
+  static readonly _typeName: string = "C_QUANTITY_ITEM";
   /**
    * Quantity magnitude constraint.
    */
@@ -323,6 +332,7 @@ export class C_QUANTITY_ITEM {
  * Constrainer object representing a single Ordinal value.
  */
 export class ORDINAL {
+  static readonly _typeName: string = "ORDINAL";
   /**
    * Terminology code providing the Ordinal's symbol.
    */
@@ -366,6 +376,7 @@ export class ORDINAL {
  * Structural model of a typed first order predicate logic assertion, in the form of an expression tree, including optional variable definitions.
  */
 export class ASSERTION {
+  static readonly _typeName: string = "ASSERTION";
   /**
    * Internal storage for tag
    * @protected
@@ -448,6 +459,7 @@ export class ASSERTION {
  * Definition of a named variable used in an assertion expression.
  */
 export class ASSERTION_VARIABLE {
+  static readonly _typeName: string = "ASSERTION_VARIABLE";
   /**
    * Internal storage for name
    * @protected
@@ -521,6 +533,7 @@ export class ASSERTION_VARIABLE {
  * Abstract parent of operator types.
  */
 export abstract class EXPR_OPERATOR extends EXPR_ITEM {
+  static override readonly _typeName: string = "EXPR_OPERATOR";
   /**
    * Internal storage for precedence_overridden
    * @protected
@@ -565,6 +578,7 @@ export abstract class EXPR_OPERATOR extends EXPR_ITEM {
  * Unary operator expression node.
  */
 export class EXPR_UNARY_OPERATOR extends EXPR_OPERATOR {
+  static override readonly _typeName: string = "EXPR_UNARY_OPERATOR";
   /**
    * Operand node.
    */
@@ -575,6 +589,7 @@ export class EXPR_UNARY_OPERATOR extends EXPR_OPERATOR {
  * Binary operator expression node.
  */
 export class EXPR_BINARY_OPERATOR extends EXPR_OPERATOR {
+  static override readonly _typeName: string = "EXPR_BINARY_OPERATOR";
   /**
    * Left operand node.
    */
@@ -589,12 +604,14 @@ export class EXPR_BINARY_OPERATOR extends EXPR_OPERATOR {
  * Enumeration type for operator types in assertion expressions.
  */
 export class OPERATOR_KIND extends openehr_base.String {
+  static override readonly _typeName: string = "OPERATOR_KIND";
 }
 
 /**
  * Express constraints on the cardinality of container objects which are the values of multiply-valued attributes, including uniqueness and ordering, providing the means to state that a container acts like a logical list, set or bag. The cardinality cannot contradict the cardinality of the corresponding attribute within the relevant reference model.
  */
 export class CARDINALITY {
+  static readonly _typeName: string = "CARDINALITY";
   /**
    * The interval of this cardinality.
    */
@@ -705,6 +722,7 @@ export class CARDINALITY {
  * Note that since this object refers to another node, there are two objects with available occurrences values. The local occurrences value on an ARCHETYPE_INTERNAL_REF should always be used; when setting this from a serialised form, if no occurrences is mentioned, the target occurrences should be used (not the standard default of {1..1}); otherwise the locally specified occurrences should be used as normal. When serialising out, if the occurrences is the same as that of the target, it can be left out.
  */
 export class ARCHETYPE_INTERNAL_REF extends C_REFERENCE_OBJECT {
+  static override readonly _typeName: string = "ARCHETYPE_INTERNAL_REF";
   /**
    * Internal storage for target_path
    * @protected
@@ -744,6 +762,7 @@ export class ARCHETYPE_INTERNAL_REF extends C_REFERENCE_OBJECT {
  * Concrete model of constraint on a single-valued attribute node. The meaning of the inherited children attribute is that they are alternatives.
  */
 export class C_SINGLE_ATTRIBUTE extends C_ATTRIBUTE {
+  static override readonly _typeName: string = "C_SINGLE_ATTRIBUTE";
   /**
    * List of alternative constraints for the single child of this attribute within the data.
    * @returns Result value
@@ -759,6 +778,7 @@ export class C_SINGLE_ATTRIBUTE extends C_ATTRIBUTE {
  * Reference to a constraint described in the same archetype, but outside the main constraint structure. This is used to refer to constraints expressed in terms of external resources, such as constraints on terminology value sets.
  */
 export class CONSTRAINT_REF extends C_REFERENCE_OBJECT {
+  static override readonly _typeName: string = "CONSTRAINT_REF";
   /**
    * Internal storage for reference
    * @protected
@@ -798,6 +818,7 @@ export class CONSTRAINT_REF extends C_REFERENCE_OBJECT {
  * Concrete model of constraint on multiply-valued (ie. container) attribute node.
  */
 export class C_MULTIPLE_ATTRIBUTE extends C_ATTRIBUTE {
+  static override readonly _typeName: string = "C_MULTIPLE_ATTRIBUTE";
   /**
    * Cardinality of this attribute constraint, if it constraints a container attribute.
    */
@@ -817,6 +838,7 @@ export class C_MULTIPLE_ATTRIBUTE extends C_ATTRIBUTE {
  * Local ontology of an archetype.
  */
 export class ARCHETYPE_ONTOLOGY {
+  static readonly _typeName: string = "ARCHETYPE_ONTOLOGY";
   /**
    * Directory of term definitions as a two-level table. The outer hash keys
    * are language codes, e.g. `"en"`, while the inner hash keys are term codes,

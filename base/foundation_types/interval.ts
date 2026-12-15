@@ -13,6 +13,7 @@ import type { Integer, Ordered } from "./primitive_types.ts";
  * Interval abstraction, featuring upper and lower limits that may be open or closed, included or not included.
  */
 export abstract class Interval<T extends Ordered> extends Any {
+  static override readonly _typeName: string = "Interval";
   /**
    * Lower bound.
    */
@@ -230,6 +231,7 @@ export abstract class Interval<T extends Ordered> extends Any {
  * Type representing a 'proper' Interval, i.e. any two-sided or one-sided interval.
  */
 export class Proper_interval<T extends Ordered> extends Interval<T> {
+  static override readonly _typeName: string = "Proper_interval";
   /**
    * True if the value \`e\` is properly contained in this Interval.
    * @param e - Parameter
@@ -349,6 +351,7 @@ export class Proper_interval<T extends Ordered> extends Interval<T> {
  * An Interval of Integer, used to represent multiplicity, cardinality and optionality in models.
  */
 export class Multiplicity_interval extends Proper_interval<Integer> {
+  static override readonly _typeName: string = "Multiplicity_interval";
   // Lazy type registration - only runs when class is actually used
   static {
     TYPE_REGISTRY.set("MULTIPLICITY_INTERVAL", Multiplicity_interval);
@@ -410,6 +413,7 @@ export class Multiplicity_interval extends Proper_interval<Integer> {
  * Express constraints on the cardinality of container objects which are the values of multiply-valued attributes, including uniqueness and ordering, providing the means to state that a container acts like a logical list, set or bag.
  */
 export class Cardinality {
+  static readonly _typeName: string = "Cardinality";
   /**
    * The interval of this cardinality.
    */
@@ -520,6 +524,7 @@ export class Cardinality {
  * Type representing an Interval that happens to be a point value. Provides an efficient representation that is substitutable for \`Interval<T>\` where needed.
  */
 export class Point_interval<T extends Ordered> extends Interval<T> {
+  static override readonly _typeName: string = "Point_interval";
   /**
    * Lower boundary open (i.e. = -infinity).
    */

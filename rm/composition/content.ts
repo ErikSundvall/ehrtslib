@@ -9,4 +9,5 @@ import { LOCATABLE } from "../common/archetyped.ts";
  * Abstract ancestor of all concrete content types.
  */
 export abstract class CONTENT_ITEM extends LOCATABLE {
+  static override readonly _typeName: string = "CONTENT_ITEM";
 }

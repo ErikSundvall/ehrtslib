@@ -72,9 +72,7 @@ for (const bundle of loc.assets.bundles.filter((b) =>
     write: false,
     format: "esm",
     platform: "browser",
-    minifyWhitespace: true,
-    minifySyntax: true,
-    minifyIdentifiers: false,
+    minify: true,
     logLevel: "silent",
   });
   const bytes = out.outputFiles[0].bytes.byteLength;

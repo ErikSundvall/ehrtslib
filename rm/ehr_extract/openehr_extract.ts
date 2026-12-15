@@ -14,6 +14,7 @@ import { applyRmInit, type RmInit } from "../../base/apply_rm_init.ts";
  * Form of \`EHR EXTRACT_ITEM\` containing openEHR serialised \`VERSIONED_OBJECTs\`.
  */
 export class OPENEHR_CONTENT_ITEM extends EXTRACT_CONTENT_ITEM {
+  static override readonly _typeName: string = "OPENEHR_CONTENT_ITEM";
   constructor(init?: RmInit) { super(); applyRmInit(this, init); }
 
   /**
@@ -26,6 +27,7 @@ export class OPENEHR_CONTENT_ITEM extends EXTRACT_CONTENT_ITEM {
  * Variety of Extract content that consists is a sharable data-oriented version of \`VERSIONED_OBJECT<T>\`.
  */
 export class X_VERSIONED_OBJECT<T> {
+  static readonly _typeName: string = "X_VERSIONED_OBJECT";
   constructor(init?: RmInit) { applyRmInit(this, init); }
 
   /**
@@ -122,6 +124,7 @@ export class X_VERSIONED_OBJECT<T> {
  * Form of \`X_VERSIONED_OBJECT\` for \`EHR_ACCESS\` EHR object.
  */
 export class X_VERSIONED_EHR_ACCESS extends X_VERSIONED_OBJECT<T> {
+  static override readonly _typeName: string = "X_VERSIONED_EHR_ACCESS";
   constructor(init?: RmInit) { super(); applyRmInit(this, init); }
 
 }
@@ -130,6 +133,7 @@ export class X_VERSIONED_EHR_ACCESS extends X_VERSIONED_OBJECT<T> {
  * Form of \`X_VERSIONED_OBJECT\` for \`EHR_STATUS\` EHR object.
  */
 export class X_VERSIONED_EHR_STATUS extends X_VERSIONED_OBJECT<T> {
+  static override readonly _typeName: string = "X_VERSIONED_EHR_STATUS";
   constructor(init?: RmInit) { super(); applyRmInit(this, init); }
 
 }
@@ -138,6 +142,7 @@ export class X_VERSIONED_EHR_STATUS extends X_VERSIONED_OBJECT<T> {
  * Form of \`X_VERSIONED_OBJECT\` for \`COMPOSITION\` EHR object.
  */
 export class X_VERSIONED_COMPOSITION extends X_VERSIONED_OBJECT<T> {
+  static override readonly _typeName: string = "X_VERSIONED_COMPOSITION";
   constructor(init?: RmInit) { super(); applyRmInit(this, init); }
 
 }
@@ -146,6 +151,7 @@ export class X_VERSIONED_COMPOSITION extends X_VERSIONED_OBJECT<T> {
  * Form of \`X_VERSIONED_OBJECT\` for \`FOLDER\` EHR object.
  */
 export class X_VERSIONED_FOLDER extends X_VERSIONED_OBJECT<T> {
+  static override readonly _typeName: string = "X_VERSIONED_FOLDER";
   constructor(init?: RmInit) { super(); applyRmInit(this, init); }
 
 }
@@ -154,6 +160,7 @@ export class X_VERSIONED_FOLDER extends X_VERSIONED_OBJECT<T> {
  * Form of \`X_VERSIONED_OBJECT\` for \`PARTY\` demographic object.
  */
 export class X_VERSIONED_PARTY extends X_VERSIONED_OBJECT<T> {
+  static override readonly _typeName: string = "X_VERSIONED_PARTY";
   constructor(init?: RmInit) { super(); applyRmInit(this, init); }
 
 }

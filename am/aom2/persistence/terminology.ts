@@ -9,6 +9,7 @@ import * as openehr_base from "../../../base/mod.ts";
  * Local ontology of an archetype.
  */
 export class P_ARCHETYPE_TERMINOLOGY {
+  static readonly _typeName: string = "P_ARCHETYPE_TERMINOLOGY";
   /**
    * Internal storage for is_differential
    * @protected

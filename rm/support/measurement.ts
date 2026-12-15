@@ -20,6 +20,7 @@ import { applyRmInit, type RmInit } from "../../base/apply_rm_init.ts";
  * - ucum-lhc: https://github.com/lhncbc/ucum-lhc
  */
 export class MEASUREMENT_SERVICE {
+  static readonly _typeName: string = "MEASUREMENT_SERVICE";
   constructor(init?: RmInit) { applyRmInit(this, init); }
 
   /**

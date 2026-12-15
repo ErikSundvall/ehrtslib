@@ -13,6 +13,7 @@ import { applyRmInit, type RmInit } from "../../base/apply_rm_init.ts";
  * An entry in a revision history, corresponding to a version from a versioned container. Consists of \`AUDIT_DETAILS\` instances with revision identifier of the revision to which the \`AUDIT_DETAILS\` instance belongs.
  */
 export class REVISION_HISTORY_ITEM {
+  static readonly _typeName: string = "REVISION_HISTORY_ITEM";
   constructor(init?: RmInit) { applyRmInit(this, init); }
 
   /**
@@ -29,6 +30,7 @@ export class REVISION_HISTORY_ITEM {
  * The set of attributes required to document the committal of an information item to a repository.
  */
 export class AUDIT_DETAILS {
+  static readonly _typeName: string = "AUDIT_DETAILS";
   constructor(init?: RmInit) { applyRmInit(this, init); }
 
   /**
@@ -91,6 +93,7 @@ export class AUDIT_DETAILS {
  * * indicating acknowledgement of content by intended recipient, e.g. GP who ordered a test result.
  */
 export class ATTESTATION extends AUDIT_DETAILS {
+  static override readonly _typeName: string = "ATTESTATION";
   constructor(init?: RmInit) { super(); applyRmInit(this, init); }
 
   /**
@@ -180,6 +183,7 @@ export class ATTESTATION extends AUDIT_DETAILS {
  * Should not be used in place of more permanent relationships between demographic entities.
  */
 export class PARTICIPATION {
+  static readonly _typeName: string = "PARTICIPATION";
   constructor(init?: RmInit) { applyRmInit(this, init); }
 
   /**
@@ -204,6 +208,7 @@ export class PARTICIPATION {
  * Abstract concept of a proxy description of a party, including an optional link to data for this party in a demographic or other identity management system. Sub- typed into \`PARTY_IDENTIFIED\` and \`PARTY_SELF\`.
  */
 export abstract class PARTY_PROXY {
+  static readonly _typeName: string = "PARTY_PROXY";
   /**
    * Optional reference to more detailed demographic or identification information for this party, in an external system.
    */
@@ -218,6 +223,7 @@ export abstract class PARTY_PROXY {
  * Should not be used to include patient identifying information.
  */
 export class PARTY_IDENTIFIED extends PARTY_PROXY {
+  static override readonly _typeName: string = "PARTY_IDENTIFIED";
   constructor(init?: RmInit) { super(); applyRmInit(this, init); }
 
   /**
@@ -264,6 +270,7 @@ export class PARTY_IDENTIFIED extends PARTY_PROXY {
  * Party proxy representing the subject of the record. Used to indicate that the party is the owner of the record. May or may not have \`_external_ref_\` set.
  */
 export class PARTY_SELF extends PARTY_PROXY {
+  static override readonly _typeName: string = "PARTY_SELF";
   constructor(init?: RmInit) { super(); applyRmInit(this, init); }
 
 }
@@ -272,6 +279,7 @@ export class PARTY_SELF extends PARTY_PROXY {
  * Proxy type for identifying a party and its relationship to the subject of the record. Use where the relationship between the party and the subject of the record must be known.
  */
 export class PARTY_RELATED extends PARTY_IDENTIFIED {
+  static override readonly _typeName: string = "PARTY_RELATED";
   constructor(init?: RmInit) { super(); applyRmInit(this, init); }
 
   /**
@@ -284,6 +292,7 @@ export class PARTY_RELATED extends PARTY_IDENTIFIED {
  * Purpose Defines the notion of a revision history of audit items, each associated with the version for which that audit was committed. The list is in most-recent-first order.
  */
 export class REVISION_HISTORY {
+  static readonly _typeName: string = "REVISION_HISTORY";
   constructor(init?: RmInit) { applyRmInit(this, init); }
 
   /**

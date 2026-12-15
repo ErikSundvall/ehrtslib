@@ -13,6 +13,7 @@
  */
 
 import * as openehr_am from "../am/openehr_am.ts";
+import { instanceRmType } from "./rm_type.ts";
 import { nodeIdsMatch } from "../generation/id_to_at_code.ts";
 import {
   buildJsonSourceIndex,
@@ -182,12 +183,7 @@ function readStringProp(obj: unknown, key: string): string | undefined {
 }
 
 function readRmType(obj: unknown): string | undefined {
-  if (obj == null || typeof obj !== "object") return undefined;
-  const rec = obj as Record<string, unknown>;
-  if (typeof rec._type === "string" && rec._type) return rec._type;
-  const ctor = (obj as { constructor?: { name?: string } }).constructor?.name;
-  if (ctor && ctor !== "Object" && ctor !== "Array") return ctor;
-  return undefined;
+  return instanceRmType(obj);
 }
 
 function walkRmPath(rmInstance: unknown, rmPath: string): RmWalkResult {

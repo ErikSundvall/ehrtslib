@@ -1,3 +1,5 @@
+import { ownOpenEhrTypeName } from "../../base/type_name.ts";
+
 export interface RegisterModuleOptions {
   /**
    * When set, only exports whose names match this pattern are registered.
@@ -77,12 +79,19 @@ export class TypeRegistry {
       return typeName;
     }
 
+    // Minification-safe own static tag on openEHR model classes (do not cache
+    // so explicit TypeRegistry.register / clear remain authoritative).
+    const tagged = ownOpenEhrTypeName(obj.constructor);
+    if (tagged) {
+      return tagged.toUpperCase();
+    }
+
     // FIX: Check for _type property on the object itself (common in plain JSON data)
     if (obj._type && typeof obj._type === 'string') {
       return obj._type;
     }
 
-    // Try to get from constructor.name (as fallback, uppercase)
+    // Try to get from constructor.name (as fallback for untagged classes, uppercase)
     if (obj.constructor && obj.constructor.name) {
       const name = obj.constructor.name.toUpperCase();
       // Only return if it's not generic 'OBJECT' or 'ARRAY'

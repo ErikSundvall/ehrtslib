@@ -9,6 +9,7 @@ import * as openehr_base from "../../base/mod.ts";
  * Definition of visibility of an RM attribute within a larger archetype structure.
  */
 export class RM_ATTRIBUTE_VISIBILITY {
+  static readonly _typeName: string = "RM_ATTRIBUTE_VISIBILITY";
   /**
    * Visibility setting of a non-archetyped RM attribute (RM attributes that are constrained or within the archetyped structure are visible by default).
    */
@@ -23,6 +24,7 @@ export class RM_ATTRIBUTE_VISIBILITY {
  * Container object for archetype statements relating to RM attributes, which may be directly on objects constrained within the archetype, or at deeper non-constrained RM paths from an object or the root.
  */
 export class RM_OVERLAY {
+  static readonly _typeName: string = "RM_OVERLAY";
   /**
    * Optional structure in which visibility and aliasing of reference model elements can be specified. Key is path to an RM attribute, which is typically formed from a path to an archetyped node concatenated with a further pure RM attribute path; may also refer to a non-archetyped attribute.
    */
@@ -33,4 +35,5 @@ export class RM_OVERLAY {
  * Enumeration of visibility settings for model elements.
  */
 export class VISIBILITY_TYPE extends openehr_base.String {
+  static override readonly _typeName: string = "VISIBILITY_TYPE";
 }

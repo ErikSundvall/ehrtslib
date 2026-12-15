@@ -10,6 +10,7 @@ import { applyRmInit, type RmInit } from "../../base/apply_rm_init.ts";
  * A tag with optional value that is associated with a target information entity identified by a UID.
  */
 export class ITEM_TAG {
+  static readonly _typeName: string = "ITEM_TAG";
   constructor(init?: RmInit) { applyRmInit(this, init); }
 
   /**

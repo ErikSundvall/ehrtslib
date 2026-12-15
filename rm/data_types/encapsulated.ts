@@ -13,6 +13,7 @@ import { applyRmInit, type RmInit } from "../../base/apply_rm_init.ts";
  * Abstract class defining the common meta-data of all types of encapsulated data.
  */
 export abstract class DV_ENCAPSULATED extends DATA_VALUE {
+  static override readonly _typeName: string = "DV_ENCAPSULATED";
   /**
    * Name of character encoding scheme in which this value is encoded. Coded from openEHR Code Set  character sets . Unicode is the default assumption in openEHR, with UTF-8 being the assumed encoding. This attribute allows for variations from these assumptions.
    */
@@ -27,6 +28,7 @@ export abstract class DV_ENCAPSULATED extends DATA_VALUE {
  * A specialisation of \`DV_ENCAPSULATED\` for audiovisual and bio-signal types. Includes further metadata relating to multimedia types which are not applicable to other subtypes of \`DV_ENCAPSULATED\`.
  */
 export class DV_MULTIMEDIA extends DV_ENCAPSULATED {
+  static override readonly _typeName: string = "DV_MULTIMEDIA";
   constructor(init?: RmInit) { super(); applyRmInit(this, init); }
 
   /**
@@ -166,6 +168,7 @@ export class DV_MULTIMEDIA extends DV_ENCAPSULATED {
  * Encapsulated data expressed as a parsable String. The internal model of the data item is not described in the openEHR model in common with other encapsulated types, but in this case, the form of the data is assumed to be plaintext, rather than compressed or other types of large binary data.
  */
 export class DV_PARSABLE extends DV_ENCAPSULATED {
+  static override readonly _typeName: string = "DV_PARSABLE";
   constructor(init?: RmInit) { super(); applyRmInit(this, init); }
 
   /**

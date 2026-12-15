@@ -12,6 +12,7 @@ import { applyRmInit, type RmInit } from "../../base/apply_rm_init.ts";
  * Abstract idea of an online resource created by a human author.
  */
 export abstract class AUTHORED_RESOURCE {
+  static readonly _typeName: string = "AUTHORED_RESOURCE";
   /**
    * Language in which this resource was initially authored. Although there is no language primacy of resources overall, the language of original authoring is required to ensure natural language translations can preserve quality. Language is relevant in both the description and ontology sections.
    */
@@ -103,6 +104,7 @@ export abstract class AUTHORED_RESOURCE {
  * Defines the descriptive meta-data of a resource.
  */
 export class RESOURCE_DESCRIPTION {
+  static readonly _typeName: string = "RESOURCE_DESCRIPTION";
   constructor(init?: RmInit) { applyRmInit(this, init); }
 
   /**
@@ -199,6 +201,7 @@ export class RESOURCE_DESCRIPTION {
  * Class providing details of a natural language translation.
  */
 export class TRANSLATION_DETAILS {
+  static readonly _typeName: string = "TRANSLATION_DETAILS";
   constructor(init?: RmInit) { applyRmInit(this, init); }
 
   /**
@@ -253,6 +256,7 @@ export class TRANSLATION_DETAILS {
  * Language-specific detail of resource description. When a resource is translated for use in another language environment, each \`RESOURCE_DESCRIPTION_ITEM\` needs to be copied and translated into the new language.
  */
 export class RESOURCE_DESCRIPTION_ITEM {
+  static readonly _typeName: string = "RESOURCE_DESCRIPTION_ITEM";
   constructor(init?: RmInit) { applyRmInit(this, init); }
 
   /**

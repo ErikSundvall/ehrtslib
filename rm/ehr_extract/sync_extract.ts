@@ -13,6 +13,7 @@ import { applyRmInit, type RmInit } from "../../base/apply_rm_init.ts";
  * Type of request designed for synchronisation of Contributions between openEHR servers.
  */
 export class SYNC_EXTRACT_REQUEST extends MESSAGE_CONTENT {
+  static override readonly _typeName: string = "SYNC_EXTRACT_REQUEST";
   constructor(init?: RmInit) { super(); applyRmInit(this, init); }
 
   /**
@@ -22,6 +23,7 @@ export class SYNC_EXTRACT_REQUEST extends MESSAGE_CONTENT {
 }
 
 export class SYNC_EXTRACT extends MESSAGE_CONTENT {
+  static override readonly _typeName: string = "SYNC_EXTRACT";
   constructor(init?: RmInit) { super(); applyRmInit(this, init); }
 
   /**
@@ -38,6 +40,7 @@ export class SYNC_EXTRACT extends MESSAGE_CONTENT {
  * Serialised form of Contribution for an Extract.
  */
 export class X_CONTRIBUTION {
+  static readonly _typeName: string = "X_CONTRIBUTION";
   constructor(init?: RmInit) { applyRmInit(this, init); }
 
   /**
@@ -58,6 +61,7 @@ export class X_CONTRIBUTION {
  * Details of specification of Extract, used in a request to specify an Extract, or in a response, to describe what is actually in the Extract.
  */
 export class SYNC_EXTRACT_SPEC {
+  static readonly _typeName: string = "SYNC_EXTRACT_SPEC";
   constructor(init?: RmInit) { applyRmInit(this, init); }
 
   /**

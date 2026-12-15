@@ -15,6 +15,7 @@ import * as openehr_base from "../../base/mod.ts";
 import { applyRmInit, type RmInit } from "../../base/apply_rm_init.ts";
 
 export class COMPOSITION extends LOCATABLE {
+  static override readonly _typeName: string = "COMPOSITION";
   /**
    * Constructor supports partial initialization via spread syntax.
    * Accepts primitives, objects, and terse strings where appropriate.
@@ -159,6 +160,7 @@ export class COMPOSITION extends LOCATABLE {
  * Documents the context information of a healthcare event involving the subject of care and the health system. The context information recorded here are independent of the attributes recorded in the version audit, which document the  system interaction  context, i.e. the context of a user interacting with the health record system. Healthcare events include patient contacts, and any other business activity, such as pathology investigations which take place on behalf of the patient.
  */
 export class EVENT_CONTEXT extends PATHABLE {
+  static override readonly _typeName: string = "EVENT_CONTEXT";
   constructor(init?: RmInit) { super(); applyRmInit(this, init); }
 
   /**

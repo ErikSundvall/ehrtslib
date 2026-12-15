@@ -12,6 +12,7 @@ import { applyRmInit, type RmInit } from "../../base/apply_rm_init.ts";
  * List of identifiers for groups in the openEHR terminology.
  */
 export class OPENEHR_TERMINOLOGY_GROUP_IDENTIFIERS {
+  static readonly _typeName: string = "OPENEHR_TERMINOLOGY_GROUP_IDENTIFIERS";
   constructor(init?: RmInit) { applyRmInit(this, init); }
 
   /**
@@ -33,6 +34,7 @@ export class OPENEHR_TERMINOLOGY_GROUP_IDENTIFIERS {
  * List of identifiers for code sets in the openEHR terminology.
  */
 export class OPENEHR_CODE_SET_IDENTIFIERS {
+  static readonly _typeName: string = "OPENEHR_CODE_SET_IDENTIFIERS";
   constructor(init?: RmInit) { applyRmInit(this, init); }
 
   /**
@@ -52,6 +54,7 @@ export class OPENEHR_CODE_SET_IDENTIFIERS {
  * Defines an object providing proxy access to a terminology service.
  */
 export class TERMINOLOGY_SERVICE extends OPENEHR_TERMINOLOGY_GROUP_IDENTIFIERS {
+  static override readonly _typeName: string = "TERMINOLOGY_SERVICE";
   constructor(init?: RmInit) { super(); applyRmInit(this, init); }
 
   /**
@@ -175,6 +178,7 @@ export class TERMINOLOGY_SERVICE extends OPENEHR_TERMINOLOGY_GROUP_IDENTIFIERS {
  * Defines an object providing proxy access to a code_set.
  */
 export class CODE_SET_ACCESS {
+  static readonly _typeName: string = "CODE_SET_ACCESS";
   private codeSetId: string;
   private language: string;
   
@@ -246,6 +250,7 @@ export class CODE_SET_ACCESS {
  * Defines an object providing proxy access to a terminology.
  */
 export class TERMINOLOGY_ACCESS {
+  static readonly _typeName: string = "TERMINOLOGY_ACCESS";
   private terminologyId: string;
   private language: string;
   

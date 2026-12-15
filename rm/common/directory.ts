@@ -13,6 +13,7 @@ import { applyRmInit, type RmInit } from "../../base/apply_rm_init.ts";
  * A version-controlled hierarchy of \`FOLDERs\` giving the effect of a directory.
  */
 export class VERSIONED_FOLDER extends VERSIONED_OBJECT<T> {
+  static override readonly _typeName: string = "VERSIONED_FOLDER";
   constructor(init?: RmInit) { super(); applyRmInit(this, init); }
 
 }
@@ -24,6 +25,7 @@ export class VERSIONED_FOLDER extends VERSIONED_OBJECT<T> {
  * For example, the \`ORIGINAL_VERSION.uid\` \`87284370-2D4B-4e3d-A3F3-F303D2F4F34B::uk.nhs.ehr1::2\`  would be copied to the \`_uid_\` field of the top \`FOLDER\` object.
  */
 export class FOLDER extends LOCATABLE {
+  static override readonly _typeName: string = "FOLDER";
   constructor(init?: RmInit) { super(); applyRmInit(this, init); }
 
   /**

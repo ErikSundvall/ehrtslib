@@ -11,6 +11,7 @@ import * as openehr_base from "../../base/mod.ts";
  * Archetype equivalent to LOCATABLE class in openEHR Common reference model. Defines common constraints for any inheritor of LOCATABLE in any reference model.
  */
 export abstract class ARCHETYPE_CONSTRAINT {
+  static readonly _typeName: string = "ARCHETYPE_CONSTRAINT";
   /**
    * True if constraints represented by this node, ignoring any sub-parts, are narrower or the same as other.
    * Typically used during validation of special-ised archetype nodes.
@@ -51,6 +52,7 @@ export abstract class ARCHETYPE_CONSTRAINT {
  * Abstract model of constraint on any kind of object node.
  */
 export abstract class C_OBJECT extends ARCHETYPE_CONSTRAINT {
+  static override readonly _typeName: string = "C_OBJECT";
   /**
    * Internal storage for rm_type_name
    * @protected
@@ -133,6 +135,7 @@ export abstract class C_OBJECT extends ARCHETYPE_CONSTRAINT {
  * Abstract model of constraint on any kind of attribute node.
  */
 export abstract class C_ATTRIBUTE extends ARCHETYPE_CONSTRAINT {
+  static override readonly _typeName: string = "C_ATTRIBUTE";
   /**
    * Internal storage for rm_attribute_name
    * @protected
@@ -190,6 +193,7 @@ export abstract class C_ATTRIBUTE extends ARCHETYPE_CONSTRAINT {
  * Abstract parent type of C_OBJECT subtypes that are defined by value, i.e. whose definitions are actually in the archetype rather than being by reference.
  */
 export abstract class C_DEFINED_OBJECT extends C_OBJECT {
+  static override readonly _typeName: string = "C_DEFINED_OBJECT";
   /**
    * Value to be assumed if none sent in data.
    */
@@ -249,6 +253,7 @@ export abstract class C_DEFINED_OBJECT extends C_OBJECT {
  * A constraint defined by proxy, using a reference to an object constraint defined elsewhere in the same archetype. Note that since this object refers to another node, there are two objects with available occurrences values. The local occurrences value on a \`COMPLEX_OBJECT_PROXY\` should always be used; when setting this from a serialised form, if no occurrences is mentioned, the target occurrences should be used (not the standard default of \`{1..1}\`); otherwise the locally specified occurrences should be used as normal. When serialising out, if the occurrences is the same as that of the target, it can be left out.
  */
 export class C_COMPLEX_OBJECT_PROXY extends C_OBJECT {
+  static override readonly _typeName: string = "C_COMPLEX_OBJECT_PROXY";
   /**
    * Internal storage for target_path
    * @protected
@@ -312,12 +317,14 @@ export class C_COMPLEX_OBJECT_PROXY extends C_OBJECT {
  * Abstract parent type of C_OBJECT subtypes that are defined by reference.
  */
 export abstract class C_REFERENCE_OBJECT extends C_OBJECT {
+  static override readonly _typeName: string = "C_REFERENCE_OBJECT";
 }
 
 /**
  * Constraint describing a  slot' where another archetype can occur.
  */
 export class ARCHETYPE_SLOT extends C_REFERENCE_OBJECT {
+  static override readonly _typeName: string = "ARCHETYPE_SLOT";
   /**
    * List of constraints defining other archetypes that could be included at this point.
    */
@@ -332,6 +339,7 @@ export class ARCHETYPE_SLOT extends C_REFERENCE_OBJECT {
  * Constraint on a primitive type.
  */
 export class C_PRIMITIVE_OBJECT extends C_DEFINED_OBJECT {
+  static override readonly _typeName: string = "C_PRIMITIVE_OBJECT";
   /**
    * Object actually defining the constraint.
    */
@@ -353,6 +361,7 @@ export class C_PRIMITIVE_OBJECT extends C_DEFINED_OBJECT {
  * Misuse: This type cannot be used on a \`C_OBJECT\` other than one within a container attribute in a specialised archetype.
  */
 export class SIBLING_ORDER {
+  static readonly _typeName: string = "SIBLING_ORDER";
   /**
    * Internal storage for is_before
    * @protected
@@ -434,6 +443,7 @@ export class SIBLING_ORDER {
  * Abstract parent of classes defining second order constraints.
  */
 export abstract class C_SECOND_ORDER {
+  static readonly _typeName: string = "C_SECOND_ORDER";
   /**
    * Members of this second order constrainer. Normally redefined in descendants.
    */
@@ -461,6 +471,7 @@ export abstract class C_SECOND_ORDER {
  * Object representing a constraint on an attribute tuple, i.e. a group of attributes that are constrained together. Typically used for representing co-varying constraints like \`{units, range}\` constraints.
  */
 export class C_ATTRIBUTE_TUPLE extends C_SECOND_ORDER {
+  static override readonly _typeName: string = "C_ATTRIBUTE_TUPLE";
   /**
    * Tuple definitions.
    */
@@ -500,6 +511,7 @@ export class C_ATTRIBUTE_TUPLE extends C_SECOND_ORDER {
  * Class representing a single object tuple instance in a tuple constraint. Each such instance is a vector of object constraints, where each member (each \`C_PRIMITIVE_OBJECT\`) corresponds to one of the \`C_ATTRIBUTEs\` referred to by the owning \`C_ATTRIBUTE_TUPLE\`.
  */
 export class C_PRIMITIVE_TUPLE extends C_SECOND_ORDER {
+  static override readonly _typeName: string = "C_PRIMITIVE_TUPLE";
   /**
    * Object constraint members of this tuple group.
    */
@@ -535,6 +547,7 @@ export class C_PRIMITIVE_TUPLE extends C_SECOND_ORDER {
  * Constraint on complex objects, i.e. any object that consists of other object constraints.
  */
 export class C_COMPLEX_OBJECT extends C_DEFINED_OBJECT {
+  static override readonly _typeName: string = "C_COMPLEX_OBJECT";
   /**
    * List of constraints on attributes of the reference model type represented by this object.
    */
@@ -568,6 +581,7 @@ export class C_COMPLEX_OBJECT extends C_DEFINED_OBJECT {
  * In an operational template, the \`_node_id_\` is converted to the \`_archetype_ref_\`, and the structure contains the result of flattening any template overlay structure and the underlying flat archetype.
  */
 export class C_ARCHETYPE_ROOT extends C_COMPLEX_OBJECT {
+  static override readonly _typeName: string = "C_ARCHETYPE_ROOT";
   /**
    * Internal storage for archetype_ref
    * @protected
@@ -607,6 +621,7 @@ export class C_ARCHETYPE_ROOT extends C_COMPLEX_OBJECT {
  * Constraint expression representing a regex constraint on an archetype identifier.
  */
 export class ARCHETYPE_ID_CONSTRAINT {
+  static readonly _typeName: string = "ARCHETYPE_ID_CONSTRAINT";
   /**
    * Right hand side of the constraint expression, in the form of a \`C_STRING\`, i.e. string value constrainer.
    */

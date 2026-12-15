@@ -12,6 +12,7 @@ import { Boolean, Ordered } from "./foundation_types/primitive_types.ts";
  * working copies no longer list this class (Octet remains).
  */
 export class Byte extends Ordered {
+  static override readonly _typeName: string = "Byte";
   // Lazy type registration - only runs when class is actually used
   static {
     TYPE_REGISTRY.set("BYTE", Byte);

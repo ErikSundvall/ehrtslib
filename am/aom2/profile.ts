@@ -9,6 +9,7 @@ import * as openehr_base from "../../base/mod.ts";
  * Profile of common settings relating to use of reference model(s) and terminology for a given archetype developing organisation.
  */
 export class AOM_PROFILE {
+  static readonly _typeName: string = "AOM_PROFILE";
   /**
    * Internal storage for profile_name
    * @protected
@@ -178,6 +179,7 @@ export class AOM_PROFILE {
  * Data object expressing a mapping between two types.
  */
 export class AOM_TYPE_MAPPING {
+  static readonly _typeName: string = "AOM_TYPE_MAPPING";
   /**
    * Internal storage for source_class_name
    * @protected
@@ -256,6 +258,7 @@ export class AOM_TYPE_MAPPING {
  * Data object expressing a mapping between two class properties.
  */
 export class AOM_PROPERTY_MAPPING {
+  static readonly _typeName: string = "AOM_PROPERTY_MAPPING";
   /**
    * Internal storage for source_property_name
    * @protected

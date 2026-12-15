@@ -22,6 +22,7 @@ import {
   TypeInferenceEngine,
 } from '../common/type_inference.ts';
 import { TypeRegistry } from '../common/type_registry.ts';
+import { openEhrTypeNameOfCtor } from '../../base/type_name.ts';
 import { SerializationError } from '../common/errors.ts';
 import { isTerseDvCodedText } from '../terse_format.ts';
 
@@ -144,7 +145,7 @@ function isKnownRmInstance(value: object): boolean {
   if (!ctor || ctor === Object || ctor === Array) return false;
   const registered = TypeRegistry.getTypeName(ctor);
   if (registered) return isRmObjectType(registered);
-  const name = ctor.name;
+  const name = openEhrTypeNameOfCtor(ctor);
   if (!name || PRIMITIVE_LIKE.has(name)) return false;
   return isRmObjectType(name);
 }

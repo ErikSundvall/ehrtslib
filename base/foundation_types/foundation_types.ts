@@ -5,12 +5,14 @@
 
 import { TYPE_REGISTRY } from "../_shared.ts";
 import { rmInitLate } from "../rm_init_late.ts";
+import { openEhrTypeName } from "../type_name.ts";
 import { Boolean, String } from "./primitive_types.ts";
 
 /**
  * Abstract ancestor class for all other classes. Usually maps to a type like \`Any\` or \`Object\` in an object-oriented technology. Defined here to provide value and reference equality semantics.
  */
 export abstract class Any {
+  static readonly _typeName: string = "Any";
   /**
    * Optional init is applied only when an argument is passed.
    * `undefined` is a no-op so primitive wrappers can keep calling `super()`.
@@ -71,8 +73,7 @@ export abstract class Any {
    * @returns Result value
    */
   type_of(an_object: Any): String {
-    // Get constructor name
-    const typeName = an_object.constructor.name;
+    const typeName = openEhrTypeName(an_object) ?? an_object.constructor.name;
     return String.from(typeName);
   }
 

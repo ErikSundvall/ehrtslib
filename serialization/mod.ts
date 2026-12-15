@@ -87,6 +87,9 @@ export {
   lookupJsonSourceLocation,
   rmPathToJsonPointer,
   type JsonSourceIndex,
+  openEhrTypeName,
+  openEhrTypeNameOfCtor,
+  ownOpenEhrTypeName,
 } from './common/mod.ts';
 
 // Simplified formats (Web Template, FLAT, STRUCTURED)

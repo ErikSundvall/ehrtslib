@@ -12,6 +12,7 @@ import type { Ordered } from "./primitive_types.ts";
  * Abstract ancestor of container types whose items are addressable in some way.
  */
 export abstract class Container<T extends Any> extends Any {
+  static override readonly _typeName: string = "Container";
   /**
    * Test for membership of a value.
    * @param v - Parameter
@@ -67,6 +68,7 @@ export abstract class Container<T extends Any> extends Any {
  * Type representing a keyed table of values. V is the value type, and K the type of the keys.
  */
 export class Hash<K extends Ordered, V> extends Container<K> {
+  static override readonly _typeName: string = "Hash";
   private _map: Map<string, { key: K; value: V }> = new Map();
 
   /**
@@ -242,6 +244,7 @@ export class Hash<K extends Ordered, V> extends Container<K> {
  * Ordered container that may contain duplicates.
  */
 export class List<T extends Any> extends Container<T> {
+  static override readonly _typeName: string = "List";
   private _items: T[] = [];
 
   /**
@@ -439,6 +442,7 @@ export class List<T extends Any> extends Container<T> {
  * Unordered container that may not contain duplicates.
  */
 export class Set<T extends Any> extends Container<T> {
+  static override readonly _typeName: string = "Set";
   private _items: T[] = [];
 
   /**
@@ -569,6 +573,7 @@ export class Set<T extends Any> extends Container<T> {
  * Container whose storage is assumed to be contiguous.
  */
 export class Array<T extends Any> extends Container<T> {
+  static override readonly _typeName: string = "Array";
   private _items: T[] = [];
 
   /**

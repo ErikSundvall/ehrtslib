@@ -20,6 +20,7 @@ import { applyRmInit, type RmInit } from "../../../base/apply_rm_init.ts";
  * An \`ENTRY\` is also the minimal unit of information any query should return, since a whole \`ENTRY\` (including subparts) records spatial structure, timing information, and contextual information, as well as the subject and generator of the information.
  */
 export abstract class ENTRY extends CONTENT_ITEM {
+  static override readonly _typeName: string = "ENTRY";
   /**
    * Mandatory indicator of the localised language in which this Entry is written. Coded from openEHR Code Set  languages .
    */
@@ -74,6 +75,7 @@ export abstract class ENTRY extends CONTENT_ITEM {
  * Not to be used for any clinically significant information.
  */
 export class ADMIN_ENTRY extends ENTRY {
+  static override readonly _typeName: string = "ADMIN_ENTRY";
   constructor(init?: RmInit) { super(); applyRmInit(this, init); }
 
   /**
@@ -86,6 +88,7 @@ export class ADMIN_ENTRY extends ENTRY {
  * The abstract parent of all clinical \`ENTRY\` subtypes. A \`CARE_ENTRY\` defines protocol and guideline attributes for all clinical Entry subtypes.
  */
 export abstract class CARE_ENTRY extends ENTRY {
+  static override readonly _typeName: string = "CARE_ENTRY";
   /**
    * Description of the method (i.e. how) the information in this entry was arrived at. For \`OBSERVATIONs\`, this is a description of the method or instrument used. For \`EVALUATIONs\`, how the evaluation was arrived at. For \`INSTRUCTIONs\`, how to execute the Instruction. This may take the form of references to guidelines, including manually followed and executable; knowledge references such as a paper in Medline; clinical reasons within a larger care process.
    */
@@ -102,6 +105,7 @@ export abstract class CARE_ENTRY extends ENTRY {
  * Not to be used for recording opinion or future statements of any kind, including instructions, intentions, plans etc.
  */
 export class OBSERVATION extends CARE_ENTRY {
+  static override readonly _typeName: string = "OBSERVATION";
   constructor(init?: RmInit) { super(); applyRmInit(this, init); }
 
   /**
@@ -120,6 +124,7 @@ export class OBSERVATION extends CARE_ENTRY {
  * Should not be used for actionable statements such as medication orders - these are represented using the \`INSTRUCTION\` type.
  */
 export class EVALUATION extends CARE_ENTRY {
+  static override readonly _typeName: string = "EVALUATION";
   constructor(init?: RmInit) { super(); applyRmInit(this, init); }
 
   /**
@@ -132,6 +137,7 @@ export class EVALUATION extends CARE_ENTRY {
  * Used to record a clinical action that has been performed, which may have been ad hoc, or due to the execution of an Activity in an Instruction workflow. Every Action corresponds to a careflow step of some kind or another.
  */
 export class ACTION extends CARE_ENTRY {
+  static override readonly _typeName: string = "ACTION";
   constructor(init?: RmInit) { super(); applyRmInit(this, init); }
 
   /**
@@ -156,6 +162,7 @@ export class ACTION extends CARE_ENTRY {
  * Defines a single activity within an Instruction, such as a medication administration.
  */
 export class ACTIVITY extends LOCATABLE {
+  static override readonly _typeName: string = "ACTIVITY";
   constructor(init?: RmInit) { super(); applyRmInit(this, init); }
 
   /**
@@ -213,6 +220,7 @@ export class ACTIVITY extends LOCATABLE {
  * Model of a transition in the Instruction State Machine, caused by a careflow step. The attributes document the careflow step as well as the ISM transition.
  */
 export class ISM_TRANSITION extends PATHABLE {
+  static override readonly _typeName: string = "ISM_TRANSITION";
   constructor(init?: RmInit) { super(); applyRmInit(this, init); }
 
   /**
@@ -237,6 +245,7 @@ export class ISM_TRANSITION extends PATHABLE {
  * Used to record details of the Instruction causing an Action.
  */
 export class INSTRUCTION_DETAILS extends PATHABLE {
+  static override readonly _typeName: string = "INSTRUCTION_DETAILS";
   constructor(init?: RmInit) { super(); applyRmInit(this, init); }
 
   /**
@@ -295,6 +304,7 @@ export class INSTRUCTION_DETAILS extends PATHABLE {
  * Not to be used for plan items which are only specified in general terms.
  */
 export class INSTRUCTION extends CARE_ENTRY {
+  static override readonly _typeName: string = "INSTRUCTION";
   constructor(init?: RmInit) { super(); applyRmInit(this, init); }
 
   /**

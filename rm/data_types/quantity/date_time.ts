@@ -18,6 +18,7 @@ import { applyRmInit, type RmInit } from "../../../base/apply_rm_init.ts";
  * Misuse: Durations cannot be used to represent points in time, or intervals of time.
  */
 export class DV_DURATION extends DV_AMOUNT {
+  static override readonly _typeName: string = "DV_DURATION";
   constructor(init?: RmInit) { super(); applyRmInit(this, init); }
 
   /**
@@ -201,6 +202,7 @@ export class DV_DURATION extends DV_AMOUNT {
  * Specialised temporal variant of \`DV_ABSOLUTE_QUANTITY\` whose diff type is \`DV_DURATION\`.
  */
 export abstract class DV_TEMPORAL extends DV_ABSOLUTE_QUANTITY {
+  static override readonly _typeName: string = "DV_TEMPORAL";
   /**
    * Addition of a Duration to this temporal entity.
    * @param a_diff - Parameter
@@ -227,6 +229,7 @@ export abstract class DV_TEMPORAL extends DV_ABSOLUTE_QUANTITY {
  * Represents an absolute point in time, as measured on the Gregorian calendar, and specified only to the day. Semantics defined by ISO 8601. Used for recording dates in real world time. The partial form is used for approximate birth dates, dates of death, etc.
  */
 export class DV_DATE extends DV_TEMPORAL {
+  static override readonly _typeName: string = "DV_DATE";
   constructor(init?: RmInit) { super(); applyRmInit(this, init); }
 
   /**
@@ -417,6 +420,7 @@ export class DV_DATE extends DV_TEMPORAL {
  * Used for recording real world times, rather than scientifically measured fine amounts of time. The partial form is used for approximate times of events and substance administrations.
  */
 export class DV_TIME extends DV_TEMPORAL {
+  static override readonly _typeName: string = "DV_TIME";
   constructor(init?: RmInit) { super(); applyRmInit(this, init); }
 
   /**
@@ -592,6 +596,7 @@ export class DV_TIME extends DV_TEMPORAL {
  * Used for recording a precise point in real world time, and for approximate time stamps, e.g. the origin of a \`HISTORY\` in an \`OBSERVATION\` which is only partially known.
  */
 export class DV_DATE_TIME extends DV_TEMPORAL {
+  static override readonly _typeName: string = "DV_DATE_TIME";
   constructor(init?: RmInit) { super(); applyRmInit(this, init); }
 
   /**

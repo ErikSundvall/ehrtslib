@@ -13,6 +13,7 @@
 import { XMLBuilder } from "fast-xml-parser";
 import * as openehr_am from "../am/openehr_am.ts";
 import * as openehr_base from "../base/openehr_base.ts";
+import { openEhrTypeName } from "../base/type_name.ts";
 import { readTemplateId, type TermBag } from "../am/util/ontology_merge.ts";
 import {
   COMPONENT_TERM_DEFINITIONS_KEY,
@@ -291,7 +292,7 @@ function serializeCObject(
   ctx: SerializeCtx,
 ): Record<string, unknown> {
   const base: Record<string, unknown> = {
-    "@_xsi:type": obj.constructor.name.replace(/^C_/, "C_"),
+    "@_xsi:type": (openEhrTypeName(obj) ?? "C_OBJECT").replace(/^C_/, "C_"),
     rm_type_name: obj.rm_type_name,
     node_id: atNodeId(obj.node_id),
   };

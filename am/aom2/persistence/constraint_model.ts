@@ -9,12 +9,14 @@ import * as openehr_base from "../../../base/mod.ts";
  * Archetype equivalent to LOCATABLE class in openEHR Common reference model. Defines common constraints for any inheritor of LOCATABLE in any reference model.
  */
 export abstract class P_ARCHETYPE_CONSTRAINT {
+  static readonly _typeName: string = "P_ARCHETYPE_CONSTRAINT";
 }
 
 /**
  * Abstract model of constraint on any kind of object node.
  */
 export abstract class P_C_OBJECT extends P_ARCHETYPE_CONSTRAINT {
+  static override readonly _typeName: string = "P_C_OBJECT";
   /**
    * Internal storage for rm_type_name
    * @protected
@@ -159,6 +161,7 @@ export abstract class P_C_OBJECT extends P_ARCHETYPE_CONSTRAINT {
  * Abstract model of constraint on any kind of attribute node.
  */
 export class P_C_ATTRIBUTE extends P_ARCHETYPE_CONSTRAINT {
+  static override readonly _typeName: string = "P_C_ATTRIBUTE";
   /**
    * Internal storage for rm_attribute_name
    * @protected
@@ -338,6 +341,7 @@ export class P_C_ATTRIBUTE extends P_ARCHETYPE_CONSTRAINT {
  * Abstract parent type of C_OBJECT subtypes that are defined by value, i.e. whose definitions are actually in the archetype rather than being by reference.
  */
 export abstract class P_C_DEFINED_OBJECT extends P_C_OBJECT {
+  static override readonly _typeName: string = "P_C_DEFINED_OBJECT";
   /**
    * Internal storage for is_frozen
    * @protected
@@ -376,6 +380,7 @@ export abstract class P_C_DEFINED_OBJECT extends P_C_OBJECT {
  * A constraint defined by proxy, using a reference to an object constraint defined elsewhere in the same archetype. Note that since this object refers to another node, there are two objects with available occurrences values. The local occurrences value on a COJMPLEX_OBJECT_PROXY should always be used; when setting this from a seri- alised form, if no occurrences is mentioned, the target occurrences should be used (not the standard default of {1..1}); otherwise the locally specified occurrences should be used as normal. When serialising out, if the occurrences is the same as that of the target, it can be left out.
  */
 export class P_C_COMPLEX_OBJECT_PROXY extends P_C_OBJECT {
+  static override readonly _typeName: string = "P_C_COMPLEX_OBJECT_PROXY";
   /**
    * Internal storage for target_path
    * @protected
@@ -415,6 +420,7 @@ export class P_C_COMPLEX_OBJECT_PROXY extends P_C_OBJECT {
  * Constraint describing a  slot' where another archetype can occur.
  */
 export class P_ARCHETYPE_SLOT extends P_C_OBJECT {
+  static override readonly _typeName: string = "P_ARCHETYPE_SLOT";
   /**
    * List of constraints defining other archetypes that could be included at this point.
    */
@@ -459,6 +465,7 @@ export class P_ARCHETYPE_SLOT extends P_C_OBJECT {
  * Parent of types representing constraints on primitive types.
  */
 export abstract class P_C_PRIMITIVE_OBJECT extends P_C_DEFINED_OBJECT {
+  static override readonly _typeName: string = "P_C_PRIMITIVE_OBJECT";
   /**
    * Value to be assumed if none sent in data.
    */
@@ -509,6 +516,7 @@ export abstract class P_C_PRIMITIVE_OBJECT extends P_C_DEFINED_OBJECT {
  * Constraint on complex objects, i.e. any object that consists of other object constraints.
  */
 export class P_C_COMPLEX_OBJECT extends P_C_DEFINED_OBJECT {
+  static override readonly _typeName: string = "P_C_COMPLEX_OBJECT";
   /**
    * List of constraints on attributes of the reference model type represented by this object.
    */
@@ -523,6 +531,7 @@ export class P_C_COMPLEX_OBJECT extends P_C_DEFINED_OBJECT {
  * Object representing a constraint on an atttribute tuple, i.e. a group of attributes that are constrained together. Typically used for representing co-varying constraints like {units, range} constraints.
  */
 export class P_C_ATTRIBUTE_TUPLE {
+  static readonly _typeName: string = "P_C_ATTRIBUTE_TUPLE";
   /**
    * Member attribute constraint objects.
    */
@@ -530,6 +539,7 @@ export class P_C_ATTRIBUTE_TUPLE {
 }
 
 export class P_C_ARCHETYPE_ROOT extends P_C_COMPLEX_OBJECT {
+  static override readonly _typeName: string = "P_C_ARCHETYPE_ROOT";
   /**
    * Internal storage for archetype_ref
    * @protected
