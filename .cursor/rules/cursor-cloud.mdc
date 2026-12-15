@@ -1,0 +1,14 @@
+---
+name: cursor-cloud
+description: Cursor IDE and Cursor Cloud agent environment notes (skills, rules, MCP, Deno VM setup).
+alwaysApply: true
+---
+
+# Cursor & Cursor Cloud agent notes
+
+Cursor Cloud agents use **this repo**, not your machine's `~/.cursor/` folder.
+
+- **Skills:** Loaded from `.cursor/skills/` (openEHR, Context7, and synced personal workflows). Before openEHR modeling tasks, use the `openehr-assistant` MCP (`guide_search`, CKM, terminology) and skills under `.cursor/skills/`.
+- **Rules:** `.cursor/rules/` (e.g. `openehr-context.mdc` for `*.adl` / `*.oet` / `*.opt`).
+- **MCP:** [`.cursor/mcp.json`](../../.cursor/mcp.json) documents servers for the local IDE; **cloud agents ignore it and need the same servers enabled at [cursor.com/agents](https://cursor.com/agents)** (see [`docs/maintainers/cursor-cloud-setup.md`](../../docs/maintainers/cursor-cloud-setup.md)).
+- **Runtime (Deno):** Deno 2.x is installed via [`.cursor/environment.json`](../../.cursor/environment.json) (`$HOME/.deno/bin`). Cloud VMs should already have `deno` on `PATH` after the environment install step.
