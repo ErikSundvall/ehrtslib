@@ -32,6 +32,8 @@ const PROPERTY_ALIASES: Record<string, string> = {
   falseValid: "false_valid",
   isOrdered: "is_ordered",
   isUnique: "is_unique",
+  patternedConstraint: "pattern_constraint",
+  patternConstraint: "pattern_constraint",
 };
 
 /** Deep-normalise Better export JSON before AOM parsing. */

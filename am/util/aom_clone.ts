@@ -46,9 +46,12 @@ export function cloneCObject(obj: openehr_am.C_OBJECT): openehr_am.C_OBJECT {
     }
     return slot;
   }
-  if (obj instanceof openehr_am.C_PRIMITIVE_OBJECT) {
-    // Keep the subclass (C_TERMINOLOGY_CODE, C_STRING, …) and its constraint
-    // fields (`constraint`, `code_list`, `item`, `assumed_value`, …).
+  if (
+    obj instanceof openehr_am.C_PRIMITIVE_OBJECT ||
+    obj instanceof openehr_am.C_PRIMITIVE
+  ) {
+    // Keep the subclass (C_TERMINOLOGY_CODE, C_STRING, C_DURATION, …) and its
+    // constraint fields (`constraint`, `code_list`, `item`, `assumed_value`, …).
     return clonePrimitive(obj);
   }
   return obj;

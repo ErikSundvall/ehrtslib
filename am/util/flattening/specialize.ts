@@ -285,6 +285,10 @@ function typeRefinedIndex(
     .filter(({ c }) => !c.node_id && !taken.has(c) && c.rm_type_name);
   const same = free.find(({ c }) => c.rm_type_name === type);
   if (same) return same.i;
+  const sameCi = free.find(({ c }) =>
+    c.rm_type_name!.toUpperCase() === type.toUpperCase()
+  );
+  if (sameCi) return sameCi.i;
   const ancestors = free.filter(({ c }) => isSubtypeOf(type, c.rm_type_name!));
   return ancestors.length === 1 ? ancestors[0].i : -1;
 }

@@ -8,6 +8,10 @@ Add an entry under **Unreleased** in every PR that changes user-visible behaviou
 
 ## [Unreleased]
 
+- **ADL 1.4 `use_node` without `[node_id]`.** `CadlParser.parseUseNode` now consumes the RM type name on `use_node RM_TYPE /path` (and `use_node RM_TYPE occurrences matches {…} /path`) even when no `[node_id]` precedes the `/target/path` ([#380](https://github.com/ErikSundvall/ehrtslib/issues/380)).
+- **ADL 1.4 `DV_ORDINAL` shorthand.** `convertAdl14ToAdl2` now converts bare ADL 1.4 ordinal value blocks (`0|[local::at0005], 1|[local::at0006]`, with optional assumed values and comments) into ADL2 `DV_ORDINAL` `[value, symbol]` tuple constraints in both `at-coded` and `id-coded` modes, and `CadlParser.reifyOrdinal` preserves `assumed_value` ([#381](https://github.com/ErikSundvall/ehrtslib/issues/381)).
+- **`DV_DURATION` parsing, `.t.json`, and OPT2/ADL2 round-trip.** `CadlParser` now parses duration pattern and pattern/range literals (`PYM`, `PYM/|>=P0M|`, `PWD/|P0W..P60W|`) into `C_DURATION`, `ADL2Tokenizer` no longer drops the leading `P` after exclusive `<`/`>` interval bounds, Better `.t.json` `C_DURATION` nodes keep `patternedConstraint` and string ISO-8601 `constraint` bounds without becoming `NaN` or duplicate children on flattening, and `ADL2Serializer` / `OPT2Serializer` emit valid `C_DURATION` syntax without `/…/` wrapping ([#382](https://github.com/ErikSundvall/ehrtslib/issues/382)).
+
 ## [0.23.0] - 2026-12-15
 
 - **Minified browser bundles & type dispatch.** Model classes in `base/`, `rm/`, and `am/` now carry minification-safe `static readonly _typeName` tags and runtime class dispatch uses `openEhrTypeName` / `ownOpenEhrTypeName` / constructor identity rather than `.constructor.name`. Downstream consumers can bundle with `deno bundle --minify` (or `esbuild` / Vite / Rollup) without `--keep-names`, and `pack_library.ts` now ships full `minify: true` runtime bundles (~21% smaller raw, ~12% smaller gzipped) ([#369](https://github.com/ErikSundvall/ehrtslib/issues/369)).

@@ -81,10 +81,10 @@ export function convertAdl14ToAdl2(
   text = convertTerminologyAcCodes(text, warnings, codeScopes, options);
   text = mergeConstraintDefinitionsIntoTermDefinitions(text, warnings, codeScopes);
   text = migrateValueSetsSection(text, warnings, codeScopes, options);
-  text = convertAdl14DomainTypeBlocks(text, warnings);
   if (coding === "id-coded") {
     text = convertDefinitionNodeIds(text);
   }
+  text = convertAdl14DomainTypeBlocks(text, warnings, codeScopes, options);
   text = stripDeprecatedMatchesAny(text);
   text = normalizeArchetypeHridVersion(text, warnings);
 
@@ -202,8 +202,41 @@ function collectAdl14NodeAndValueCodesFromArchetype(text: string): {
     const part = collectAdl14NodeAndValueCodes(sec.body);
     part.nodeIds.forEach((c) => nodeIds.add(c));
     part.valueCodes.forEach((c) => valueCodes.add(c));
+    if (header === "definition") {
+      const stripped = stripCommentsAndStringsForScan(sec.body);
+      for (const m of stripped.matchAll(
+        /[+-]?\d+\s*\|\s*\[local::(at\d+(?:\.\d+)*)\]/gi,
+      )) {
+        if (!nodeIds.has(m[1])) valueCodes.add(m[1]);
+      }
+    }
   }
   return { nodeIds, valueCodes };
+}
+
+function stripCommentsAndStringsForScan(body: string): string {
+  let out = "";
+  let pos = 0;
+  const len = body.length;
+  while (pos < len) {
+    const ch = body[pos];
+    if (ch === "-" && body[pos + 1] === "-") {
+      const nl = body.indexOf("\n", pos);
+      const end = nl === -1 ? len : nl + 1;
+      out += "\n";
+      pos = end;
+      continue;
+    }
+    if (ch === '"') {
+      const end = skipQuotedString(body, pos);
+      out += " ";
+      pos = end;
+      continue;
+    }
+    out += ch;
+    pos++;
+  }
+  return out;
 }
 
 function convertTerminologyAcCodes(
@@ -484,24 +517,36 @@ interface ParsedCDvQuantity {
 }
 
 /**
- * Convert ADL 1.4 domain-type ODIN blocks (`C_DV_QUANTITY < ... >`) inside the
- * `definition` section to ADL2 `DV_QUANTITY` constraints with attribute tuples.
+ * Convert ADL 1.4 domain-type blocks (`C_DV_QUANTITY < ... >` and
+ * `DV_ORDINAL` shorthand `0|[local::at0005], …`) inside the `definition`
+ * section to ADL2 attribute-tuple form.
  */
 function convertAdl14DomainTypeBlocks(
   text: string,
   warnings: string[],
+  codeScopes: { nodeIds: Set<string>; valueCodes: Set<string> },
+  options?: Adl2CodingOptions,
 ): string {
   const sections = splitTopLevelSections(text);
-  let convertedCount = 0;
+  let quantityCount = 0;
+  let ordinalCount = 0;
   const updated = sections.map((sec) => {
     if (!/^definition\b/i.test(sec.header.trim())) return sec.raw;
-    const { body, count } = convertCDvQuantityBlocksInBody(sec.body);
-    convertedCount += count;
-    return count > 0 ? sec.header + "\n" + body : sec.raw;
+    const qty = convertCDvQuantityBlocksInBody(sec.body);
+    quantityCount += qty.count;
+    const ord = convertOrdinalShorthandInBody(qty.body, codeScopes, options);
+    ordinalCount += ord.count;
+    const changed = qty.count > 0 || ord.count > 0;
+    return changed ? sec.header + "\n" + ord.body : sec.raw;
   });
-  if (convertedCount > 0) {
+  if (quantityCount > 0) {
     warnings.push(
-      `Converted ${convertedCount} ADL 1.4 C_DV_QUANTITY block(s) to ADL2 DV_QUANTITY tuple form.`,
+      `Converted ${quantityCount} ADL 1.4 C_DV_QUANTITY block(s) to ADL2 DV_QUANTITY tuple form.`,
+    );
+  }
+  if (ordinalCount > 0) {
+    warnings.push(
+      `Converted ${ordinalCount} ADL 1.4 DV_ORDINAL shorthand block(s) to ADL2 DV_ORDINAL tuple form.`,
     );
   }
   return updated.join("\n");
@@ -555,6 +600,171 @@ function convertCDvQuantityBlocksInBody(
           count++;
           continue;
         }
+      }
+    }
+
+    out += ch;
+    pos++;
+  }
+
+  return { body: out, count };
+}
+
+function skipWsAndLineComments(text: string, idx: number): number {
+  let i = idx;
+  while (i < text.length) {
+    if (/\s/.test(text[i])) {
+      i++;
+    } else if (text[i] === "-" && text[i + 1] === "-") {
+      const nl = text.indexOf("\n", i);
+      i = nl === -1 ? text.length : nl + 1;
+    } else {
+      break;
+    }
+  }
+  return i;
+}
+
+function convertOrdinalShorthandInBody(
+  body: string,
+  codeScopes: { nodeIds: Set<string>; valueCodes: Set<string> },
+  options?: Adl2CodingOptions,
+): { body: string; count: number } {
+  let out = "";
+  let pos = 0;
+  let count = 0;
+  const len = body.length;
+  const itemRe = /([+-]?\d+)\s*\|\s*\[([^:\]]+)::([^\]]+)\]/y;
+  const assumedRe = /([+-]?\d+)/y;
+
+  while (pos < len) {
+    const ch = body[pos];
+    // Skip line comments (`-- ...`)
+    if (ch === "-" && body[pos + 1] === "-") {
+      const nl = body.indexOf("\n", pos);
+      const end = nl === -1 ? len : nl + 1;
+      out += body.slice(pos, end);
+      pos = end;
+      continue;
+    }
+    // Skip quoted strings
+    if (ch === '"') {
+      const end = skipQuotedString(body, pos);
+      out += body.slice(pos, end);
+      pos = end;
+      continue;
+    }
+    // Skip `{/.../}` regex constraints
+    if (ch === "{" && body[pos + 1] === "/") {
+      let end = pos + 2;
+      while (end < len) {
+        if (body[end] === "\\") {
+          end += 2;
+          continue;
+        }
+        if (body[end] === "/") {
+          end++;
+          break;
+        }
+        end++;
+      }
+      out += body.slice(pos, end);
+      pos = end;
+      continue;
+    }
+
+    const validBoundary = pos === 0 || /[\s{,]/.test(body[pos - 1]);
+    if (
+      validBoundary &&
+      (ch === "+" || ch === "-" || (ch >= "0" && ch <= "9"))
+    ) {
+      itemRe.lastIndex = pos;
+      const first = itemRe.exec(body);
+      if (first) {
+        const items: Array<{ value: string; terminology: string; code: string }> =
+          [{
+            value: first[1].replace(/^\+/, ""),
+            terminology: first[2].trim(),
+            code: first[3].trim(),
+          }];
+        let lastEnd = itemRe.lastIndex;
+
+        while (true) {
+          let scan = skipWsAndLineComments(body, lastEnd);
+          if (body[scan] !== ",") break;
+          scan = skipWsAndLineComments(body, scan + 1);
+          itemRe.lastIndex = scan;
+          const next = itemRe.exec(body);
+          if (!next) break;
+          items.push({
+            value: next[1].replace(/^\+/, ""),
+            terminology: next[2].trim(),
+            code: next[3].trim(),
+          });
+          lastEnd = itemRe.lastIndex;
+        }
+
+        let assumedValue: string | undefined;
+        let assumedScan = skipWsAndLineComments(body, lastEnd);
+        if (body[assumedScan] === ";") {
+          assumedScan = skipWsAndLineComments(body, assumedScan + 1);
+          assumedRe.lastIndex = assumedScan;
+          const am = assumedRe.exec(body);
+          if (am) {
+            const after = assumedRe.lastIndex;
+            const tailChar = body[after];
+            const isDecimalOrWord = tailChar !== undefined &&
+              /[A-Za-z0-9_.]/.test(tailChar);
+            const afterWs = skipWsAndLineComments(body, after);
+            const isNextOrdinal = body[afterWs] === "|";
+            if (!isDecimalOrWord && !isNextOrdinal) {
+              assumedValue = am[1].replace(/^\+/, "");
+              lastEnd = after;
+            }
+          }
+        }
+
+        const lineStart = body.lastIndexOf("\n", pos - 1) + 1;
+        const linePrefix = body.slice(lineStart, pos);
+        const baseIndent = /^[ \t]*$/.test(linePrefix)
+          ? linePrefix
+          : (/^[ \t]*/.exec(linePrefix)?.[0] ?? "");
+        const step = baseIndent.includes("\t") ? "\t" : "    ";
+        const innerIndent = baseIndent + step;
+        const rowIndent = innerIndent + step;
+
+        let assumedUsed = false;
+        const formattedRows = items.map((item) => {
+          let symbolCode: string;
+          if (item.terminology.toLowerCase() === "local") {
+            const mapped = opt14TerminologyKeyToAdl2(
+              item.code,
+              codeScopes.nodeIds,
+              codeScopes.valueCodes,
+              options,
+            );
+            symbolCode = `[${mapped}]`;
+          } else {
+            symbolCode = `[${item.terminology}::${item.code}]`;
+          }
+          let valueCell = `{${item.value}}`;
+          if (
+            assumedValue !== undefined &&
+            !assumedUsed &&
+            Number(item.value) === Number(assumedValue)
+          ) {
+            valueCell = `{${item.value}; ${item.value}}`;
+            assumedUsed = true;
+          }
+          return `${rowIndent}[${valueCell}, {${symbolCode}}]`;
+        });
+
+        out += `DV_ORDINAL matches {\n${innerIndent}[value, symbol] matches {\n${
+          formattedRows.join(",\n")
+        }\n${innerIndent}}\n${baseIndent}}`;
+        pos = lastEnd;
+        count++;
+        continue;
       }
     }
 

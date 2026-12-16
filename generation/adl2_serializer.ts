@@ -26,6 +26,10 @@ import {
 } from "../parser/aom_odin_sections.ts";
 import { serializeRulesSection } from "../parser/rules_serializer.ts";
 import { CONSTRAINT_STATUS_NAMES } from "../parser/cadl_parser.ts";
+import {
+  isDurationPattern,
+  parseDurationPatternConstraint,
+} from "../parser/adl_primitive_literals.ts";
 
 /**
  * Serializer configuration
@@ -64,10 +68,10 @@ function asTerminologyId(value: unknown): string | undefined {
 
 function scalarText(value: unknown): string | undefined {
   if (value === undefined || value === null || value === "") return undefined;
-  if (
-    typeof value === "number" || typeof value === "string" ||
-    typeof value === "boolean"
-  ) {
+  if (typeof value === "number") {
+    return Number.isFinite(value) ? String(value) : undefined;
+  }
+  if (typeof value === "string" || typeof value === "boolean") {
     return String(value);
   }
   if (typeof value === "object" && "value" in value) {
@@ -924,11 +928,20 @@ export class ADL2Serializer {
       const pattern = prim.pattern;
       if (!pattern) return undefined;
       const rm = (rmType ?? "").toUpperCase();
+      if (rm === "DURATION") {
+        if (pattern.includes("/") || isDurationPattern(pattern)) {
+          return pattern;
+        }
+        return `|${pattern}|`;
+      }
       if (
         rm === "INTEGER" || rm === "REAL" || rm === "DATE" || rm === "TIME" ||
-        rm === "DATE_TIME" || rm === "DURATION"
+        rm === "DATE_TIME"
       ) {
         return `|${pattern}|`;
+      }
+      if (pattern.includes("/") && parseDurationPatternConstraint(pattern)) {
+        return pattern;
       }
       // A quoted string is a value list (`list`); `pattern` is a regex.
       return `/${pattern}/`;
@@ -952,11 +965,20 @@ export class ADL2Serializer {
       if (allowFalse !== false) return "False";
       return undefined;
     }
+    if (prim instanceof openehr_am.C_DURATION) {
+      const pattern = temporalPattern(prim);
+      const range = formatInterval((prim as { range?: IntervalLike }).range);
+      if (pattern && range) {
+        return pattern.includes("/") ? pattern : `${pattern}/|${range}|`;
+      }
+      if (pattern) return pattern;
+      if (range) return `|${range}|`;
+      return undefined;
+    }
     if (
       prim instanceof openehr_am.C_DATE ||
       prim instanceof openehr_am.C_TIME ||
-      prim instanceof openehr_am.C_DATE_TIME ||
-      prim instanceof openehr_am.C_DURATION
+      prim instanceof openehr_am.C_DATE_TIME
     ) {
       const parts: string[] = [];
       const pattern = temporalPattern(prim);
