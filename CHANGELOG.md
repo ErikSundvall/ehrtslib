@@ -8,9 +8,14 @@ Add an entry under **Unreleased** in every PR that changes user-visible behaviou
 
 ## [Unreleased]
 
+## [0.24.0] - 2026-12-16
+
 - **ADL 1.4 `use_node` without `[node_id]`.** `CadlParser.parseUseNode` now consumes the RM type name on `use_node RM_TYPE /path` (and `use_node RM_TYPE occurrences matches {…} /path`) even when no `[node_id]` precedes the `/target/path` ([#380](https://github.com/ErikSundvall/ehrtslib/issues/380)).
 - **ADL 1.4 `DV_ORDINAL` shorthand.** `convertAdl14ToAdl2` now converts bare ADL 1.4 ordinal value blocks (`0|[local::at0005], 1|[local::at0006]`, with optional assumed values and comments) into ADL2 `DV_ORDINAL` `[value, symbol]` tuple constraints in both `at-coded` and `id-coded` modes, and `CadlParser.reifyOrdinal` preserves `assumed_value` ([#381](https://github.com/ErikSundvall/ehrtslib/issues/381)).
 - **`DV_DURATION` parsing, `.t.json`, and OPT2/ADL2 round-trip.** `CadlParser` now parses duration pattern and pattern/range literals (`PYM`, `PYM/|>=P0M|`, `PWD/|P0W..P60W|`) into `C_DURATION`, `ADL2Tokenizer` no longer drops the leading `P` after exclusive `<`/`>` interval bounds, Better `.t.json` `C_DURATION` nodes keep `patternedConstraint` and string ISO-8601 `constraint` bounds without becoming `NaN` or duplicate children on flattening, and `ADL2Serializer` / `OPT2Serializer` emit valid `C_DURATION` syntax without `/…/` wrapping ([#382](https://github.com/ErikSundvall/ehrtslib/issues/382)).
+- **demo** `demo-v0.3.1` (0.3.1): frozen build bundling ehrtslib 0.24.0 (since `demo-v0.3`, picks up minified-safe type dispatch, FLAT/STRUCTURED sibling AQL path routing, ADL2 template overlays / `.adlt` / constraint status / keyword archetype ids / `DV_QUANTITY` constraints, and ADL 1.4 `use_node` / `DV_ORDINAL` / `DV_DURATION` fixes).
+- **TAAAT** `taaat-v0.3.1` (0.3.1): frozen build bundling ehrtslib 0.24.0 (since `taaat-v0.3`, picks up the library's 0.23.0–0.24.0 ADL2, ADL 1.4, and Better `.t.json` parser/flattening/serialization fixes).
+- **Recommended versions.** Updated `RECOMMENDED_VERSIONS.json` to pin `v0.24`, `demo-v0.3.1`, and `taaat-v0.3.1`.
 
 ## [0.23.0] - 2026-12-15
 
