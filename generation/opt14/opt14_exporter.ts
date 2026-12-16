@@ -18,6 +18,7 @@
 import {
   isDurationConstraint,
   parseDurationConstraint,
+  parseDurationPatternConstraint,
 } from "../../parser/adl_primitive_literals.ts";
 import { buildAdl14CodeMap, externalCodeOf, idToAtCode } from "../id_to_at_code.ts";
 import { bindingKeyKind, parseTermBinding } from "../term_binding.ts";
@@ -1283,10 +1284,12 @@ function writePrimitive(
     return;
   }
   if (prim.type === "duration") {
-    const range = parseDurationConstraint(prim.expr);
+    const parsed = parseDurationPatternConstraint(prim.expr);
+    const range = parseDurationConstraint(parsed?.rangeExpr ?? prim.expr);
     x.open("item", ' xsi:type="C_DURATION"');
+    if (parsed?.pattern) x.leaf("pattern", parsed.pattern);
     if (range) writeDurationRange(x, range);
-    else if (prim.expr) x.leaf("pattern", prim.expr);
+    else if (!parsed?.pattern && prim.expr) x.leaf("pattern", prim.expr);
     x.close("item");
     return;
   }

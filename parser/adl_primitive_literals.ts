@@ -8,7 +8,14 @@
  */
 
 const DURATION_ATOM =
-  /^P(?:\d+(?:\.\d+)?Y)?(?:\d+(?:\.\d+)?M)?(?:\d+(?:\.\d+)?W)?(?:\d+(?:\.\d+)?D)?(?:T(?:\d+(?:\.\d+)?H)?(?:\d+(?:\.\d+)?M)?(?:\d+(?:\.\d+)?S)?)?$/i;
+  /^-?P(?:\d+(?:\.\d+)?Y)?(?:\d+(?:\.\d+)?M)?(?:\d+(?:\.\d+)?W)?(?:\d+(?:\.\d+)?D)?(?:T(?:\d+(?:\.\d+)?H)?(?:\d+(?:\.\d+)?M)?(?:\d+(?:\.\d+)?S)?)?$/i;
+
+const DURATION_PATTERN =
+  /^P(?:[YyMmWwDd]+(?:[Tt][HhMmSs]+)?|[Tt][HhMmSs]+)$/;
+
+export function isDurationPattern(text: string): boolean {
+  return DURATION_PATTERN.test(text.trim());
+}
 
 export function isDurationAtom(text: string): boolean {
   if (!DURATION_ATOM.test(text) || !/\d/.test(text)) return false;
@@ -25,6 +32,43 @@ export function isDurationConstraint(expr: string): boolean {
   const parts = compact.split("..");
   if (parts.length > 2) return false;
   return parts.every((part) => isDurationAtom(part.replace(/^(>=|<=|>|<)/, "")));
+}
+
+export interface DurationPatternConstraint {
+  pattern?: string;
+  rangeExpr?: string;
+}
+
+/**
+ * Parse ADL duration pattern/range constraints such as `PYM`, `PT0S`,
+ * `Pw/PT0S`, `PYM/|>=P0M|`, or `PWD/|P0W..P60W|`.
+ */
+export function parseDurationPatternConstraint(
+  expr: string,
+): DurationPatternConstraint | undefined {
+  const trimmed = expr.trim();
+  if (!trimmed) return undefined;
+  if (trimmed.includes("/")) {
+    const parts = trimmed.split("/");
+    if (parts.length !== 2) return undefined;
+    const left = parts[0].trim();
+    const right = parts[1].trim();
+    if (!isDurationPattern(left)) return undefined;
+    if (right.startsWith("|") && right.endsWith("|")) {
+      const inner = right.slice(1, -1).trim();
+      if (isDurationConstraint(inner)) {
+        return { pattern: left, rangeExpr: inner };
+      }
+      return undefined;
+    }
+    if (isDurationAtom(right)) {
+      return { pattern: left, rangeExpr: right };
+    }
+    return undefined;
+  }
+  if (isDurationPattern(trimmed)) return { pattern: trimmed };
+  if (isDurationAtom(trimmed)) return { rangeExpr: trimmed };
+  return undefined;
 }
 
 export interface DurationConstraintRange {

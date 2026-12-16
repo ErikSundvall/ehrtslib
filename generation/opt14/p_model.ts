@@ -5,7 +5,10 @@
  */
 
 import * as openehr_am from "../../am/openehr_am.ts";
-import { isDurationConstraint } from "../../parser/adl_primitive_literals.ts";
+import {
+  isDurationConstraint,
+  parseDurationPatternConstraint,
+} from "../../parser/adl_primitive_literals.ts";
 import {
   attributeTuplesFromAom,
   type PAttributeTuple,
@@ -74,6 +77,50 @@ function interval(m: unknown): PInterval | undefined {
   };
 }
 
+function formatDurationRangeExpr(range: unknown): string | undefined {
+  if (!range || typeof range !== "object") return undefined;
+  const r = range as {
+    lower?: unknown;
+    upper?: unknown;
+    lower_included?: boolean;
+    upper_included?: boolean;
+    lower_unbounded?: boolean;
+    upper_unbounded?: boolean;
+  };
+  const lower = r.lower_unbounded ? undefined : str(r.lower);
+  const upper = r.upper_unbounded ? undefined : str(r.upper);
+  if (!lower && !upper) return undefined;
+  const li = r.lower_included !== false;
+  const ui = r.upper_included !== false;
+  if (lower && upper) {
+    if (li && ui) return `${lower}..${upper}`;
+    if (li && !ui) return `${lower}..<${upper}`;
+    if (!li && ui) return `>${lower}..${upper}`;
+    return `>${lower}..<${upper}`;
+  }
+  if (lower) return li ? `>=${lower}` : `>${lower}`;
+  return ui ? `<=${upper}` : `<${upper}`;
+}
+
+function durationPrimitiveFromCDuration(
+  dur: openehr_am.C_DURATION,
+): PPrimitive | undefined {
+  const rec = dur as {
+    pattern?: string;
+    pattern_constraint?: string;
+    range?: unknown;
+  };
+  const pattern = (rec.pattern ?? rec.pattern_constraint)?.trim() || undefined;
+  const rangeExpr = formatDurationRangeExpr(rec.range);
+  if (pattern && rangeExpr) {
+    const expr = pattern.includes("/") ? pattern : `${pattern}/|${rangeExpr}|`;
+    return { type: "duration", expr };
+  }
+  if (pattern) return { type: "duration", expr: pattern };
+  if (rangeExpr) return { type: "duration", expr: rangeExpr };
+  return undefined;
+}
+
 function primitiveFromAom(
   obj: openehr_am.C_PRIMITIVE_OBJECT,
 ): PPrimitive | undefined {
@@ -86,13 +133,17 @@ function primitiveFromAom(
       falseValid: !!item.false_valid,
     };
   }
+  if (item instanceof openehr_am.C_DURATION) {
+    return durationPrimitiveFromCDuration(item);
+  }
   if (item instanceof openehr_am.C_STRING) {
     const list = (item as { list?: string[] }).list;
     if (list?.length) return { type: "string", list };
     const pattern = str((item as { pattern?: unknown }).pattern) ?? "";
+    const rmUpper = rm.toUpperCase();
     if (
-      rm === "Duration" || rm === "Iso8601_duration" ||
-      isDurationConstraint(pattern)
+      rmUpper === "DURATION" || rmUpper === "ISO8601_DURATION" ||
+      isDurationConstraint(pattern) || parseDurationPatternConstraint(pattern)
     ) {
       return { type: "duration", expr: pattern };
     }
@@ -132,6 +183,14 @@ export function pFromAom(obj: openehr_am.C_OBJECT): PObject {
   }
   if (obj instanceof openehr_am.C_PRIMITIVE_OBJECT) {
     return { ...base, nodeId: undefined, kind: "prim", prim: primitiveFromAom(obj) };
+  }
+  if (obj instanceof openehr_am.C_DURATION) {
+    return {
+      ...base,
+      nodeId: undefined,
+      kind: "prim",
+      prim: durationPrimitiveFromCDuration(obj),
+    };
   }
   const attrs = ((obj as { attributes?: openehr_am.C_ATTRIBUTE[] }).attributes ??
     []).map(pAttrFromAom);

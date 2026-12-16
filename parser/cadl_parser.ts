@@ -5,7 +5,11 @@
  * Based on cadl.g4 grammar from openEHR/archie.
  */
 
-import { isDurationConstraint } from "./adl_primitive_literals.ts";
+import {
+  isDurationConstraint,
+  parseDurationConstraint,
+  parseDurationPatternConstraint,
+} from "./adl_primitive_literals.ts";
 import { Token, TokenType } from "./adl2_tokenizer.ts";
 import * as openehr_am from "../am/openehr_am.ts";
 import * as openehr_base from "../base/openehr_base.ts";
@@ -1151,6 +1155,24 @@ export class CadlParser {
     if (ordTuple) {
       const list = ordinalListFromTuple(ordTuple);
       if (list.length) (o as { list?: openehr_am.ORDINAL[] }).list = list;
+      const cols = tupleColumnNames(ordTuple);
+      const valIdx = cols.indexOf("value");
+      if (valIdx >= 0) {
+        for (const row of ordTuple.tuples ?? []) {
+          const cell = row.members?.[valIdx];
+          const assumed = cell instanceof openehr_am.C_PRIMITIVE_OBJECT
+            ? (cell.item as { assumed_value?: unknown } | undefined)?.assumed_value
+            : undefined;
+          if (assumed !== undefined) {
+            const n = typeof assumed === "number" ? assumed : Number(assumed);
+            const match = list.find((item) => item.value === n);
+            if (match) {
+              o.assumed_value = match as unknown as openehr_base.Any;
+              break;
+            }
+          }
+        }
+      }
     }
     copyAttributeTuples(obj, o);
     return o;
@@ -1531,10 +1553,7 @@ export class CadlParser {
   private parseUseNode(): openehr_am.C_COMPLEX_OBJECT_PROXY {
     this.advance(); // use_node
     const proxy = new openehr_am.C_COMPLEX_OBJECT_PROXY();
-    if (
-      this.check(TokenType.IDENTIFIER) &&
-      !this.checkAhead(TokenType.SLASH, 1)
-    ) {
+    if (this.check(TokenType.IDENTIFIER)) {
       proxy.rm_type_name = this.advance().value;
       if (this.check(TokenType.LBRACKET)) {
         this.advance();
@@ -1644,12 +1663,13 @@ export class CadlParser {
         }
       }
       if (t.type === TokenType.PIPE) {
+        if (parts[parts.length - 1] !== "/") break;
         parts.push(this.advance().value);
         while (!this.check(TokenType.PIPE) && !this.isAtEnd()) {
           parts.push(this.advance().value);
         }
         if (this.check(TokenType.PIPE)) parts.push(this.advance().value);
-        continue;
+        break;
       }
       if (
         t.type === TokenType.IDENTIFIER ||
@@ -1677,10 +1697,36 @@ export class CadlParser {
       this.position = start;
       return null;
     }
+    const joined = parts.join("");
+    const dur = parseDurationPatternConstraint(joined);
+    if (dur) {
+      const prim = new openehr_am.C_PRIMITIVE_OBJECT();
+      prim.rm_type_name = "DURATION";
+      const cDur = new openehr_am.C_DURATION();
+      if (dur.pattern) {
+        (cDur as { pattern?: string }).pattern = dur.pattern;
+      }
+      if (dur.rangeExpr) {
+        const parsedRange = parseDurationConstraint(dur.rangeExpr);
+        if (parsedRange) {
+          const iv = new openehr_base.Multiplicity_interval();
+          const ivRec = iv as unknown as Record<string, unknown>;
+          if (parsedRange.lower !== undefined) ivRec.lower = parsedRange.lower;
+          if (parsedRange.upper !== undefined) ivRec.upper = parsedRange.upper;
+          iv.lower_included = parsedRange.lowerIncl;
+          iv.upper_included = parsedRange.upperIncl;
+          iv.lower_unbounded = parsedRange.lower === undefined;
+          iv.upper_unbounded = parsedRange.upper === undefined;
+          (cDur as { range?: openehr_base.Multiplicity_interval }).range = iv;
+        }
+      }
+      prim.item = cDur;
+      return prim;
+    }
     const prim = new openehr_am.C_PRIMITIVE_OBJECT();
     prim.rm_type_name = "STRING";
     const str = new openehr_am.C_STRING();
-    str.pattern = parts.join("");
+    str.pattern = joined;
     prim.item = str;
     return prim;
   }

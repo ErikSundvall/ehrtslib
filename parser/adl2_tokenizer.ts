@@ -172,6 +172,7 @@ export class ADL2Tokenizer {
           if (this.isDigit(this.peek())) {
             return this.makeToken(TokenType.IDENTIFIER, "<", startLine, startColumn);
           }
+          return this.makeToken(TokenType.LANGLE, "<", startLine, startColumn);
         }
         const uri = this.scanOdinUri(startLine, startColumn);
         if (uri) return uri;
@@ -189,6 +190,7 @@ export class ADL2Tokenizer {
           if (this.isDigit(this.peek())) {
             return this.makeToken(TokenType.IDENTIFIER, ">", startLine, startColumn);
           }
+          return this.makeToken(TokenType.RANGLE, ">", startLine, startColumn);
         }
         this.advance();
         return this.makeToken(TokenType.RANGLE, ">", startLine, startColumn);

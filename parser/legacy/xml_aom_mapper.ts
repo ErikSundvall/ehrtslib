@@ -10,6 +10,10 @@ import {
   type TermScopeMeta,
 } from "../../generation/term_scope.ts";
 import type { TermBag } from "../../am/util/ontology_merge.ts";
+import {
+  isDurationConstraint,
+  parseDurationConstraint,
+} from "../adl_primitive_literals.ts";
 
 export function parseLegacyTemplateXml(xml: string): Record<string, unknown> {
   const parser = new XMLParser({
@@ -541,7 +545,8 @@ function applyTemporalPattern(
   target: TemporalConstraint,
   n: Record<string, unknown>,
 ): void {
-  const pattern = n.pattern ?? n.pattern_constraint;
+  const pattern = n.pattern ?? n.pattern_constraint ??
+    n.patterned_constraint ?? n.patternedConstraint;
   if (pattern !== undefined && pattern !== null && String(pattern).length) {
     target.pattern = String(pattern);
   }
@@ -549,34 +554,65 @@ function applyTemporalPattern(
   if (range) target.range = range;
 }
 
+function readOrderedBound(val: unknown): unknown {
+  if (val === undefined || val === null || val === "") return undefined;
+  if (typeof val === "object") return textValue(val);
+  return val;
+}
+
 function parseOrderedRange(
   n: Record<string, unknown>,
 ): openehr_base.Multiplicity_interval | undefined {
-  const direct = n.range;
-  if (!direct || typeof direct !== "object") return constraintToRange(n);
-  const rec = direct as Record<string, unknown>;
+  let raw: Record<string, unknown> | undefined;
+  if (n.range && typeof n.range === "object") {
+    raw = n.range as Record<string, unknown>;
+  } else {
+    const constraints = asArray(n.constraint);
+    const first = constraints[0];
+    if (first && typeof first === "object") {
+      raw = first as Record<string, unknown>;
+    } else if (typeof first === "string" && isDurationConstraint(first)) {
+      const parsed = parseDurationConstraint(first);
+      if (!parsed) return undefined;
+      const m = new openehr_base.Multiplicity_interval();
+      const mRec = m as unknown as Record<string, unknown>;
+      if (parsed.lower !== undefined) mRec.lower = parsed.lower;
+      if (parsed.upper !== undefined) mRec.upper = parsed.upper;
+      m.lower_included = parsed.lowerIncl;
+      m.upper_included = parsed.upperIncl;
+      m.lower_unbounded = parsed.lower === undefined;
+      m.upper_unbounded = parsed.upper === undefined;
+      return m;
+    }
+  }
+  if (!raw) return undefined;
+  const rec = (raw.interval && typeof raw.interval === "object"
+    ? raw.interval
+    : raw) as Record<string, unknown>;
   const m = new openehr_base.Multiplicity_interval();
-  if (rec.lower !== undefined) {
-    (m as unknown as Record<string, unknown>).lower = rec.lower;
+  const lower = readOrderedBound(rec.lower);
+  const upper = readOrderedBound(rec.upper);
+  if (lower !== undefined) {
+    (m as unknown as Record<string, unknown>).lower = lower;
   }
-  if (rec.upper !== undefined) {
-    (m as unknown as Record<string, unknown>).upper = rec.upper;
+  if (upper !== undefined) {
+    (m as unknown as Record<string, unknown>).upper = upper;
   }
-  if (rec.lower_unbounded !== undefined) {
-    m.lower_unbounded = rec.lower_unbounded === true ||
-      rec.lower_unbounded === "true";
+  const lu = rec.lower_unbounded ?? rec.lowerUnbounded;
+  if (lu !== undefined) {
+    m.lower_unbounded = lu === true || lu === "true";
   }
-  if (rec.upper_unbounded !== undefined) {
-    m.upper_unbounded = rec.upper_unbounded === true ||
-      rec.upper_unbounded === "true";
+  const uu = rec.upper_unbounded ?? rec.upperUnbounded;
+  if (uu !== undefined) {
+    m.upper_unbounded = uu === true || uu === "true";
   }
-  if (rec.lower_included !== undefined) {
-    m.lower_included = rec.lower_included === true ||
-      rec.lower_included === "true";
+  const li = rec.lower_included ?? rec.lowerIncluded;
+  if (li !== undefined) {
+    m.lower_included = li === true || li === "true";
   }
-  if (rec.upper_included !== undefined) {
-    m.upper_included = rec.upper_included === true ||
-      rec.upper_included === "true";
+  const ui = rec.upper_included ?? rec.upperIncluded;
+  if (ui !== undefined) {
+    m.upper_included = ui === true || ui === "true";
   }
   return m;
 }
