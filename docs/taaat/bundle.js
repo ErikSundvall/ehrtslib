@@ -1,5 +1,5 @@
 // <define:__BUILD_INFO__>
-var define_BUILD_INFO_default = { timestamp: "2026-12-10T20:12:29.155Z", buildId: "7VHHQ4H6", version: "0.3.0" };
+var define_BUILD_INFO_default = { timestamp: "2026-12-16T20:49:03.213Z", buildId: "IOSAU03H", version: "0.3.1" };
 
 // examples/shared/recommended_version.ts
 var VERSIONS_MANIFEST_FILENAME = "versions.json";
@@ -236,8 +236,37 @@ var TYPE_REGISTRY = /* @__PURE__ */ new Map();
 // base/rm_init_late.ts
 var rmInitLate = { ctorModules: [] };
 
+// base/type_name.ts
+function ownOpenEhrTypeName(ctor) {
+  if (typeof ctor !== "function")
+    return void 0;
+  if (!Object.hasOwn(ctor, "_typeName"))
+    return void 0;
+  const tag = ctor._typeName;
+  return typeof tag === "string" && tag.length > 0 ? tag : void 0;
+}
+function openEhrTypeNameOfCtor(ctor) {
+  const own = ownOpenEhrTypeName(ctor);
+  if (own)
+    return own;
+  if (typeof ctor !== "function")
+    return void 0;
+  const name = ctor.name;
+  return typeof name === "string" && name.length > 0 ? name : void 0;
+}
+function openEhrTypeName(obj) {
+  if (obj === null || typeof obj !== "object")
+    return void 0;
+  const ctor = obj.constructor;
+  if (typeof ctor !== "function" || ctor === Object || ctor === Array) {
+    return void 0;
+  }
+  return openEhrTypeNameOfCtor(ctor);
+}
+
 // base/foundation_types/foundation_types.ts
 var Any = class {
+  static _typeName = "Any";
   /**
    * Optional init is applied only when an argument is passed.
    * `undefined` is a no-op so primitive wrappers can keep calling `super()`.
@@ -288,7 +317,7 @@ var Any = class {
    * @returns Result value
    */
   type_of(an_object) {
-    const typeName = an_object.constructor.name;
+    const typeName = openEhrTypeName(an_object) ?? an_object.constructor.name;
     return String2.from(typeName);
   }
   /**
@@ -303,8 +332,10 @@ var Any = class {
 
 // base/foundation_types/structure.ts
 var Container = class extends Any {
+  static _typeName = "Container";
 };
 var List = class _List extends Container {
+  static _typeName = "List";
   _items = [];
   /**
    * Test for membership of a value.
@@ -484,6 +515,7 @@ var List = class _List extends Container {
 
 // base/foundation_types/primitive_types.ts
 var Ordered = class extends Any {
+  static _typeName = "Ordered";
   /**
    * True if current object less than or equal to \`_other_\`.
    * @param other - Parameter
@@ -514,6 +546,7 @@ var Ordered = class extends Any {
   }
 };
 var String2 = class _String extends Ordered {
+  static _typeName = "String";
   static {
     TYPE_REGISTRY.set("STRING", _String);
   }
@@ -666,8 +699,10 @@ var String2 = class _String extends Ordered {
   }
 };
 var Ordered_Numeric = class extends Ordered {
+  static _typeName = "Ordered_Numeric";
 };
 var Integer = class _Integer extends Ordered_Numeric {
+  static _typeName = "Integer";
   static {
     TYPE_REGISTRY.set("INTEGER", _Integer);
   }
@@ -801,6 +836,7 @@ var Integer = class _Integer extends Ordered_Numeric {
   }
 };
 var Double = class _Double extends Ordered_Numeric {
+  static _typeName = "Double";
   static {
     TYPE_REGISTRY.set("DOUBLE", _Double);
   }
@@ -916,6 +952,7 @@ var Double = class _Double extends Ordered_Numeric {
   }
 };
 var Octet = class _Octet extends Ordered {
+  static _typeName = "Octet";
   static {
     TYPE_REGISTRY.set("OCTET", _Octet);
   }
@@ -970,6 +1007,7 @@ var Octet = class _Octet extends Ordered {
   }
 };
 var Character = class _Character extends Ordered {
+  static _typeName = "Character";
   static {
     TYPE_REGISTRY.set("CHARACTER", _Character);
   }
@@ -1024,6 +1062,7 @@ var Character = class _Character extends Ordered {
   }
 };
 var Boolean2 = class _Boolean extends Any {
+  static _typeName = "Boolean";
   static {
     TYPE_REGISTRY.set("BOOLEAN", _Boolean);
   }
@@ -1124,6 +1163,7 @@ var Boolean2 = class _Boolean extends Any {
   }
 };
 var Real = class _Real extends Ordered_Numeric {
+  static _typeName = "Real";
   static {
     TYPE_REGISTRY.set("REAL", _Real);
   }
@@ -1239,6 +1279,7 @@ var Real = class _Real extends Ordered_Numeric {
   }
 };
 var Integer64 = class _Integer64 extends Ordered_Numeric {
+  static _typeName = "Integer64";
   static {
     TYPE_REGISTRY.set("INTEGER64", _Integer64);
   }
@@ -1373,6 +1414,7 @@ var Integer64 = class _Integer64 extends Ordered_Numeric {
 
 // base/foundation_types/interval.ts
 var Interval = class _Interval extends Any {
+  static _typeName = "Interval";
   /**
    * Lower bound.
    */
@@ -1543,6 +1585,7 @@ var Interval = class _Interval extends Any {
   }
 };
 var Proper_interval = class extends Interval {
+  static _typeName = "Proper_interval";
   /**
    * True if the value \`e\` is properly contained in this Interval.
    * @param e - Parameter
@@ -1635,6 +1678,7 @@ var Proper_interval = class extends Interval {
   }
 };
 var Multiplicity_interval = class _Multiplicity_interval extends Proper_interval {
+  static _typeName = "Multiplicity_interval";
   static {
     TYPE_REGISTRY.set("MULTIPLICITY_INTERVAL", _Multiplicity_interval);
   }
@@ -6639,6 +6683,10 @@ var TypeRegistry = class {
       this.instanceToTypeName.set(obj, typeName);
       return typeName;
     }
+    const tagged = ownOpenEhrTypeName(obj.constructor);
+    if (tagged) {
+      return tagged.toUpperCase();
+    }
     if (obj._type && typeof obj._type === "string") {
       return obj._type;
     }
@@ -6975,7 +7023,7 @@ function coerceObject(value, base, attr, ownerType) {
   return inst;
 }
 function applyRmInitObject(instance, init) {
-  const typeName = instance.constructor?.name || "object";
+  const typeName = openEhrTypeName(instance) || "object";
   const byName = new Map(attributesFor(typeName).map((attr) => [attr.name, attr]));
   for (const key of Object.keys(init)) {
     const value = init[key];
@@ -7021,7 +7069,7 @@ function installAssignmentCoercion(instance) {
     return;
   installing.add(instance);
   try {
-    const typeName = instance.constructor?.name || "object";
+    const typeName = openEhrTypeName(instance) || "object";
     const record = instance;
     for (const attr of attributesFor(typeName)) {
       if (!shouldCoerceAttribute(attr))
@@ -7068,11 +7116,11 @@ function applyRmInit(instance, init) {
   if (init === void 0 || init === null)
     return;
   if (typeof init !== "object" || Array.isArray(init)) {
-    const typeName = instance.constructor?.name || "object";
+    const typeName = openEhrTypeName(instance) || "object";
     throw new Error(`RM init for ${typeName} must be a plain object`);
   }
   if (initStack.has(init)) {
-    const typeName = instance.constructor?.name || "object";
+    const typeName = openEhrTypeName(instance) || "object";
     throw new Error(`Circular init object while applying RM type ${typeName}`);
   }
   initStack.add(init);
@@ -7095,6 +7143,7 @@ function applyObjectIdInit(instance, init) {
   applyRmInit(instance, init);
 }
 var OBJECT_ID = class {
+  static _typeName = "OBJECT_ID";
   /**
    * Internal storage for value
    * @protected
@@ -7127,6 +7176,7 @@ var OBJECT_ID = class {
   }
 };
 var ARCHETYPE_ID = class extends OBJECT_ID {
+  static _typeName = "ARCHETYPE_ID";
   constructor(init) {
     super();
     applyObjectIdInit(this, init);
@@ -7219,6 +7269,7 @@ var ARCHETYPE_ID = class extends OBJECT_ID {
   }
 };
 var UID_BASED_ID = class extends OBJECT_ID {
+  static _typeName = "UID_BASED_ID";
   constructor(init) {
     super();
     applyObjectIdInit(this, init);
@@ -7266,8 +7317,10 @@ var UID_BASED_ID = class extends OBJECT_ID {
   }
 };
 var HIER_OBJECT_ID = class extends UID_BASED_ID {
+  static _typeName = "HIER_OBJECT_ID";
 };
 var TERMINOLOGY_ID = class extends OBJECT_ID {
+  static _typeName = "TERMINOLOGY_ID";
   constructor(init) {
     super();
     applyObjectIdInit(this, init);
@@ -7301,6 +7354,7 @@ var TERMINOLOGY_ID = class extends OBJECT_ID {
   }
 };
 var UID = class {
+  static _typeName = "UID";
   /**
    * Internal storage for value
    * @protected
@@ -7333,14 +7387,18 @@ var UID = class {
   }
 };
 var UUID = class extends UID {
+  static _typeName = "UUID";
 };
 var INTERNET_ID = class extends UID {
+  static _typeName = "INTERNET_ID";
 };
 var ISO_OID = class extends UID {
+  static _typeName = "ISO_OID";
 };
 
 // base/foundation_types/terminology.ts
 var Terminology_code = class _Terminology_code extends Any {
+  static _typeName = "Terminology_code";
   static {
     TYPE_REGISTRY.set("TERMINOLOGY_CODE", _Terminology_code);
   }
@@ -7454,6 +7512,7 @@ var Terminology_code = class _Terminology_code extends Any {
   }
 };
 var Terminology_term = class _Terminology_term extends Any {
+  static _typeName = "Terminology_term";
   static {
     TYPE_REGISTRY.set("TERMINOLOGY_TERM", _Terminology_term);
   }
@@ -7506,6 +7565,7 @@ var Terminology_term = class _Terminology_term extends Any {
   }
 };
 var CODE_PHRASE = class _CODE_PHRASE {
+  static _typeName = "CODE_PHRASE";
   /**
    * Object init matches the RM `CODE_PHRASE` constructor. The TypeScript
    * serializer imports this BASE class. A terse `terminology::code` string
@@ -7636,8 +7696,10 @@ function builtinTemporal() {
 // base/foundation_types/time.ts
 var TemporalAPI = builtinTemporal();
 var Temporal = class extends Ordered {
+  static _typeName = "Temporal";
 };
 var Iso8601_type = class extends Temporal {
+  static _typeName = "Iso8601_type";
   /**
    * Internal storage for value
    * @protected
@@ -7670,6 +7732,7 @@ var Iso8601_type = class extends Temporal {
   }
 };
 var Iso8601_date_time = class _Iso8601_date_time extends Iso8601_type {
+  static _typeName = "Iso8601_date_time";
   static {
     TYPE_REGISTRY.set("ISO8601_DATE_TIME", _Iso8601_date_time);
   }
@@ -8035,6 +8098,7 @@ var Iso8601_date_time = class _Iso8601_date_time extends Iso8601_type {
   }
 };
 var Iso8601_duration = class _Iso8601_duration extends Iso8601_type {
+  static _typeName = "Iso8601_duration";
   static {
     TYPE_REGISTRY.set("ISO8601_DURATION", _Iso8601_duration);
   }
@@ -8405,6 +8469,7 @@ var Iso8601_duration = class _Iso8601_duration extends Iso8601_type {
   }
 };
 var Iso8601_time = class _Iso8601_time extends Iso8601_type {
+  static _typeName = "Iso8601_time";
   static {
     TYPE_REGISTRY.set("ISO8601_TIME", _Iso8601_time);
   }
@@ -8641,6 +8706,7 @@ var Iso8601_time = class _Iso8601_time extends Iso8601_type {
   }
 };
 var Iso8601_date = class _Iso8601_date extends Iso8601_type {
+  static _typeName = "Iso8601_date";
   static {
     TYPE_REGISTRY.set("ISO8601_DATE", _Iso8601_date);
   }
@@ -8894,6 +8960,7 @@ var Iso8601_date = class _Iso8601_date extends Iso8601_type {
   }
 };
 var Iso8601_timezone = class _Iso8601_timezone extends Iso8601_type {
+  static _typeName = "Iso8601_timezone";
   static {
     TYPE_REGISTRY.set("ISO8601_TIMEZONE", _Iso8601_timezone);
   }
@@ -9044,6 +9111,7 @@ var GMath = globalThis.Math;
 
 // base/resource/resource.ts
 var AUTHORED_RESOURCE = class {
+  static _typeName = "AUTHORED_RESOURCE";
   /**
    * Unique identifier of the family of archetypes having the same interface identifier (same major version).
    */
@@ -9116,6 +9184,7 @@ var AUTHORED_RESOURCE = class {
   }
 };
 var RESOURCE_DESCRIPTION = class {
+  static _typeName = "RESOURCE_DESCRIPTION";
   /**
    * Original author of this resource, with all relevant details, including organisation.
    */
@@ -9409,6 +9478,7 @@ var RESOURCE_DESCRIPTION = class {
   details;
 };
 var RESOURCE_ANNOTATIONS = class {
+  static _typeName = "RESOURCE_ANNOTATIONS";
   /**
    * Documentary annotations in a multi-level keyed structure.
    */
@@ -9417,6 +9487,7 @@ var RESOURCE_ANNOTATIONS = class {
 
 // base/_unassigned.ts
 var Byte = class _Byte extends Ordered {
+  static _typeName = "Byte";
   static {
     TYPE_REGISTRY.set("BYTE", _Byte);
   }
@@ -9475,6 +9546,7 @@ var Byte = class _Byte extends Ordered {
 
 // am/aom2/constraint_model.ts
 var ARCHETYPE_CONSTRAINT = class {
+  static _typeName = "ARCHETYPE_CONSTRAINT";
   /**
    * True if constraints represented by this node, ignoring any sub-parts, are narrower or the same as other.
    * Typically used during validation of special-ised archetype nodes.
@@ -9504,6 +9576,7 @@ var ARCHETYPE_CONSTRAINT = class {
   }
 };
 var C_OBJECT = class extends ARCHETYPE_CONSTRAINT {
+  static _typeName = "C_OBJECT";
   /**
    * Internal storage for rm_type_name
    * @protected
@@ -9575,6 +9648,7 @@ var C_OBJECT = class extends ARCHETYPE_CONSTRAINT {
   }
 };
 var C_ATTRIBUTE = class extends ARCHETYPE_CONSTRAINT {
+  static _typeName = "C_ATTRIBUTE";
   /**
    * Internal storage for rm_attribute_name
    * @protected
@@ -9622,6 +9696,7 @@ var C_ATTRIBUTE = class extends ARCHETYPE_CONSTRAINT {
   }
 };
 var C_DEFINED_OBJECT = class extends C_OBJECT {
+  static _typeName = "C_DEFINED_OBJECT";
   /**
    * Value to be assumed if none sent in data.
    */
@@ -9671,6 +9746,7 @@ var C_DEFINED_OBJECT = class extends C_OBJECT {
   }
 };
 var C_COMPLEX_OBJECT_PROXY = class extends C_OBJECT {
+  static _typeName = "C_COMPLEX_OBJECT_PROXY";
   /**
    * Internal storage for target_path
    * @protected
@@ -9721,8 +9797,10 @@ var C_COMPLEX_OBJECT_PROXY = class extends C_OBJECT {
   }
 };
 var C_REFERENCE_OBJECT = class extends C_OBJECT {
+  static _typeName = "C_REFERENCE_OBJECT";
 };
 var ARCHETYPE_SLOT = class extends C_REFERENCE_OBJECT {
+  static _typeName = "ARCHETYPE_SLOT";
   /**
    * List of constraints defining other archetypes that could be included at this point.
    */
@@ -9733,6 +9811,7 @@ var ARCHETYPE_SLOT = class extends C_REFERENCE_OBJECT {
   excludes;
 };
 var C_PRIMITIVE_OBJECT = class extends C_DEFINED_OBJECT {
+  static _typeName = "C_PRIMITIVE_OBJECT";
   /**
    * Object actually defining the constraint.
    */
@@ -9746,6 +9825,7 @@ var C_PRIMITIVE_OBJECT = class extends C_DEFINED_OBJECT {
   }
 };
 var SIBLING_ORDER = class {
+  static _typeName = "SIBLING_ORDER";
   /**
    * Internal storage for is_before
    * @protected
@@ -9815,12 +9895,14 @@ var SIBLING_ORDER = class {
   }
 };
 var C_SECOND_ORDER = class {
+  static _typeName = "C_SECOND_ORDER";
   /**
    * Members of this second order constrainer. Normally redefined in descendants.
    */
   members = [];
 };
 var C_ATTRIBUTE_TUPLE = class extends C_SECOND_ORDER {
+  static _typeName = "C_ATTRIBUTE_TUPLE";
   /**
    * Tuple definitions.
    */
@@ -9848,6 +9930,7 @@ var C_ATTRIBUTE_TUPLE = class extends C_SECOND_ORDER {
   }
 };
 var C_PRIMITIVE_TUPLE = class extends C_SECOND_ORDER {
+  static _typeName = "C_PRIMITIVE_TUPLE";
   /**
    * Object constraint members of this tuple group.
    */
@@ -9871,6 +9954,7 @@ var C_PRIMITIVE_TUPLE = class extends C_SECOND_ORDER {
   }
 };
 var C_COMPLEX_OBJECT = class extends C_DEFINED_OBJECT {
+  static _typeName = "C_COMPLEX_OBJECT";
   /**
    * List of constraints on attributes of the reference model type represented by this object.
    */
@@ -9888,6 +9972,7 @@ var C_COMPLEX_OBJECT = class extends C_DEFINED_OBJECT {
   }
 };
 var C_ARCHETYPE_ROOT = class extends C_COMPLEX_OBJECT {
+  static _typeName = "C_ARCHETYPE_ROOT";
   /**
    * Internal storage for archetype_ref
    * @protected
@@ -9920,6 +10005,7 @@ var C_ARCHETYPE_ROOT = class extends C_COMPLEX_OBJECT {
   }
 };
 var ARCHETYPE_ID_CONSTRAINT = class {
+  static _typeName = "ARCHETYPE_ID_CONSTRAINT";
   /**
    * Right hand side of the constraint expression, in the form of a \`C_STRING\`, i.e. string value constrainer.
    */
@@ -9928,6 +10014,7 @@ var ARCHETYPE_ID_CONSTRAINT = class {
 
 // am/aom2/archetype.ts
 var ARCHETYPE = class extends AUTHORED_RESOURCE {
+  static _typeName = "ARCHETYPE";
   /**
    * Root node of the definition of this archetype.
    */
@@ -10096,6 +10183,7 @@ var ARCHETYPE = class extends AUTHORED_RESOURCE {
   }
 };
 var AUTHORED_ARCHETYPE = class extends ARCHETYPE {
+  static _typeName = "AUTHORED_ARCHETYPE";
   /**
    * ADL version if archetype was read in from an ADL sharable archetype.
    */
@@ -10188,6 +10276,7 @@ var AUTHORED_ARCHETYPE = class extends ARCHETYPE {
   other_meta_data;
 };
 var TEMPLATE = class extends AUTHORED_ARCHETYPE {
+  static _typeName = "TEMPLATE";
   /**
    * Overlay archetypes, i.e. partial archetypes that include full definition and terminology, but logically derive all their meta-data from the owning template.
    */
@@ -10199,6 +10288,7 @@ var TEMPLATE = class extends AUTHORED_ARCHETYPE {
   template_id;
 };
 var OPERATIONAL_TEMPLATE = class extends AUTHORED_ARCHETYPE {
+  static _typeName = "OPERATIONAL_TEMPLATE";
   /**
    * Better / ADL 1.4 template identifier copied from the source template during
    * flatten (`ChemoForm-MBA.v8`). Web Template `templateId` and OPT XML
@@ -10218,10 +10308,12 @@ var OPERATIONAL_TEMPLATE = class extends AUTHORED_ARCHETYPE {
   }
 };
 var TEMPLATE_OVERLAY = class extends ARCHETYPE {
+  static _typeName = "TEMPLATE_OVERLAY";
 };
 
 // am/aom2/rm_overlay.ts
 var RM_OVERLAY = class {
+  static _typeName = "RM_OVERLAY";
   /**
    * Optional structure in which visibility and aliasing of reference model elements can be specified. Key is path to an RM attribute, which is typically formed from a path to an archetyped node concatenated with a further pure RM attribute path; may also refer to a non-archetyped attribute.
    */
@@ -10258,6 +10350,7 @@ var EXPR_VALUE_REF = class extends EXPR_LEAF {
 
 // am/aom2/rules.ts
 var EXPR_ARCHETYPE_REF = class extends EXPR_VALUE_REF {
+  static _typeName = "EXPR_ARCHETYPE_REF";
   /**
    * Internal storage for path
    * @protected
@@ -10292,6 +10385,7 @@ var EXPR_ARCHETYPE_REF = class extends EXPR_VALUE_REF {
 
 // am/_unassigned.ts
 var C_PRIMITIVE = class {
+  static _typeName = "C_PRIMITIVE";
   /**
    * Value to be assumed if none sent in data.
    */
@@ -10314,6 +10408,7 @@ var C_PRIMITIVE = class {
   }
 };
 var EXPR_ITEM = class {
+  static _typeName = "EXPR_ITEM";
   /**
    * Internal storage for type
    * @protected
@@ -10346,6 +10441,7 @@ var EXPR_ITEM = class {
   }
 };
 var C_DOMAIN_TYPE = class extends C_DEFINED_OBJECT {
+  static _typeName = "C_DOMAIN_TYPE";
   /**
    * Standard (i.e. C_OBJECT) form of constraint.
    * @returns Result value
@@ -10355,18 +10451,21 @@ var C_DOMAIN_TYPE = class extends C_DEFINED_OBJECT {
   }
 };
 var C_ORDINAL = class extends C_DOMAIN_TYPE {
+  static _typeName = "C_ORDINAL";
   /**
    * Value set of allowed Ordinals in the constraint.
    */
   list;
 };
 var C_SCALE = class extends C_DOMAIN_TYPE {
+  static _typeName = "C_SCALE";
   /**
    * Value set of allowed scale values in the constraint.
    */
   list;
 };
 var C_CODED_TEXT = class extends C_DOMAIN_TYPE {
+  static _typeName = "C_CODED_TEXT";
   /**
    * Internal storage for terminology
    * @protected
@@ -10430,6 +10529,7 @@ var C_CODED_TEXT = class extends C_DOMAIN_TYPE {
   }
 };
 var C_QUANTITY = class extends C_DOMAIN_TYPE {
+  static _typeName = "C_QUANTITY";
   /**
    * Internal storage for property
    * @protected
@@ -10466,6 +10566,7 @@ var C_QUANTITY = class extends C_DOMAIN_TYPE {
   list;
 };
 var C_QUANTITY_ITEM = class {
+  static _typeName = "C_QUANTITY_ITEM";
   /**
    * Quantity magnitude constraint.
    */
@@ -10502,6 +10603,7 @@ var C_QUANTITY_ITEM = class {
   }
 };
 var ORDINAL = class {
+  static _typeName = "ORDINAL";
   /**
    * Terminology code providing the Ordinal's symbol.
    */
@@ -10538,6 +10640,7 @@ var ORDINAL = class {
   }
 };
 var ASSERTION = class {
+  static _typeName = "ASSERTION";
   /**
    * Internal storage for tag
    * @protected
@@ -10608,6 +10711,7 @@ var ASSERTION = class {
   variables;
 };
 var ASSERTION_VARIABLE = class {
+  static _typeName = "ASSERTION_VARIABLE";
   /**
    * Internal storage for name
    * @protected
@@ -10670,6 +10774,7 @@ var ASSERTION_VARIABLE = class {
   }
 };
 var EXPR_OPERATOR = class extends EXPR_ITEM {
+  static _typeName = "EXPR_OPERATOR";
   /**
    * Internal storage for precedence_overridden
    * @protected
@@ -10706,12 +10811,14 @@ var EXPR_OPERATOR = class extends EXPR_ITEM {
   operator;
 };
 var EXPR_UNARY_OPERATOR = class extends EXPR_OPERATOR {
+  static _typeName = "EXPR_UNARY_OPERATOR";
   /**
    * Operand node.
    */
   operand;
 };
 var EXPR_BINARY_OPERATOR = class extends EXPR_OPERATOR {
+  static _typeName = "EXPR_BINARY_OPERATOR";
   /**
    * Left operand node.
    */
@@ -10722,8 +10829,10 @@ var EXPR_BINARY_OPERATOR = class extends EXPR_OPERATOR {
   right_operand;
 };
 var OPERATOR_KIND = class extends String2 {
+  static _typeName = "OPERATOR_KIND";
 };
 var CARDINALITY = class {
+  static _typeName = "CARDINALITY";
   /**
    * The interval of this cardinality.
    */
@@ -10811,6 +10920,7 @@ var CARDINALITY = class {
   }
 };
 var C_SINGLE_ATTRIBUTE = class extends C_ATTRIBUTE {
+  static _typeName = "C_SINGLE_ATTRIBUTE";
   /**
    * List of alternative constraints for the single child of this attribute within the data.
    * @returns Result value
@@ -10820,6 +10930,7 @@ var C_SINGLE_ATTRIBUTE = class extends C_ATTRIBUTE {
   }
 };
 var C_MULTIPLE_ATTRIBUTE = class extends C_ATTRIBUTE {
+  static _typeName = "C_MULTIPLE_ATTRIBUTE";
   /**
    * Cardinality of this attribute constraint, if it constraints a container attribute.
    */
@@ -10833,6 +10944,7 @@ var C_MULTIPLE_ATTRIBUTE = class extends C_ATTRIBUTE {
   }
 };
 var ARCHETYPE_ONTOLOGY = class {
+  static _typeName = "ARCHETYPE_ONTOLOGY";
   /**
    * Directory of term definitions as a two-level table. The outer hash keys
    * are language codes, e.g. `"en"`, while the inner hash keys are term codes,
@@ -10972,6 +11084,7 @@ var ARCHETYPE_ONTOLOGY = class {
 
 // am/aom2/constraint_model/primitive.ts
 var C_BOOLEAN = class extends C_PRIMITIVE {
+  static _typeName = "C_BOOLEAN";
   /**
    * Internal storage for true_valid
    * @protected
@@ -11038,6 +11151,7 @@ var C_BOOLEAN = class extends C_PRIMITIVE {
   assumed_value = void 0;
 };
 var C_STRING = class extends C_PRIMITIVE {
+  static _typeName = "C_STRING";
   /**
    * Internal storage for pattern
    * @protected
@@ -11116,6 +11230,7 @@ var C_STRING = class extends C_PRIMITIVE {
   }
 };
 var C_INTEGER = class extends C_PRIMITIVE {
+  static _typeName = "C_INTEGER";
   /**
    * Set of Integers specifying constraint.
    */
@@ -11130,6 +11245,7 @@ var C_INTEGER = class extends C_PRIMITIVE {
   assumed_value = void 0;
 };
 var C_REAL = class extends C_PRIMITIVE {
+  static _typeName = "C_REAL";
   /**
    * Set of Reals specifying constraint.
    */
@@ -11144,6 +11260,7 @@ var C_REAL = class extends C_PRIMITIVE {
   assumed_value = void 0;
 };
 var C_TERMINOLOGY_CODE = class extends C_PRIMITIVE_OBJECT {
+  static _typeName = "C_TERMINOLOGY_CODE";
   /**
    * Internal storage for constraint
    * @protected
@@ -11270,6 +11387,7 @@ var C_TERMINOLOGY_CODE = class extends C_PRIMITIVE_OBJECT {
   }
 };
 var C_TIME = class extends C_PRIMITIVE {
+  static _typeName = "C_TIME";
   /**
    * Validity of minute in constrained time.
    */
@@ -11303,6 +11421,7 @@ var C_TIME = class extends C_PRIMITIVE {
   }
 };
 var C_DATE = class extends C_PRIMITIVE {
+  static _typeName = "C_DATE";
   /**
    * Validity of day in constrained date.
    */
@@ -11325,6 +11444,7 @@ var C_DATE = class extends C_PRIMITIVE {
   assumed_value = void 0;
 };
 var C_DATE_TIME = class extends C_PRIMITIVE {
+  static _typeName = "C_DATE_TIME";
   /**
    * Validity of month in constrained date.
    */
@@ -11370,6 +11490,7 @@ var C_DATE_TIME = class extends C_PRIMITIVE {
   }
 };
 var C_DURATION = class extends C_PRIMITIVE {
+  static _typeName = "C_DURATION";
   /**
    * Internal storage for years_allowed
    * @protected
@@ -11609,6 +11730,9 @@ var C_DURATION = class extends C_PRIMITIVE {
    * The value to assume if this item is not included in data, due to being part of an optional structure.
    */
   assumed_value = void 0;
+};
+var CONSTRAINT_STATUS = class extends Integer {
+  static _typeName = "CONSTRAINT_STATUS";
 };
 
 // generation/id_to_at_code.ts
@@ -12104,7 +12228,7 @@ function cloneCObject(obj) {
     }
     return slot;
   }
-  if (obj instanceof C_PRIMITIVE_OBJECT) {
+  if (obj instanceof C_PRIMITIVE_OBJECT || obj instanceof C_PRIMITIVE) {
     return clonePrimitive(obj);
   }
   return obj;
@@ -12534,6 +12658,11 @@ function typeRefinedIndex(flat, child, taken) {
   const same = free.find(({ c }) => c.rm_type_name === type);
   if (same)
     return same.i;
+  const sameCi = free.find(
+    ({ c }) => c.rm_type_name.toUpperCase() === type.toUpperCase()
+  );
+  if (sameCi)
+    return sameCi.i;
   const ancestors = free.filter(({ c }) => isSubtypeOf(type, c.rm_type_name));
   return ancestors.length === 1 ? ancestors[0].i : -1;
 }
@@ -12704,7 +12833,29 @@ function inlineArchetypeRoot(root, resolver, inlined, scopeKeys) {
     tagInlinedArchetype(result, archId, arch.definition?.node_id);
   return result;
 }
-function flattenToOperationalTemplate(source, resolver) {
+function unversionedId(id) {
+  return id.replace(/\.v\d+(?:\.\d+)*(?:-[\w.]+)?$/, "");
+}
+function withTemplateOverlays(source, resolver) {
+  const overlays = source instanceof TEMPLATE ? source.overlays ?? [] : [];
+  if (!overlays.length)
+    return resolver;
+  return {
+    resolve(archetypeId) {
+      const exact = overlays.find(
+        (o) => o.archetype_id?.value === archetypeId
+      );
+      if (exact)
+        return exact;
+      const base = unversionedId(archetypeId);
+      return overlays.find(
+        (o) => o.archetype_id?.value !== void 0 && unversionedId(o.archetype_id.value) === base
+      ) ?? resolver.resolve(archetypeId);
+    }
+  };
+}
+function flattenToOperationalTemplate(source, externalResolver) {
+  const resolver = withTemplateOverlays(source, externalResolver);
   const opt = new OPERATIONAL_TEMPLATE();
   opt.archetype_id = source.archetype_id;
   opt.uid = source.uid;
@@ -12909,6 +13060,7 @@ var ADL2Tokenizer = class {
           if (this.isDigit(this.peek())) {
             return this.makeToken("IDENTIFIER" /* IDENTIFIER */, "<", startLine, startColumn);
           }
+          return this.makeToken("LANGLE" /* LANGLE */, "<", startLine, startColumn);
         }
         const uri = this.scanOdinUri(startLine, startColumn);
         if (uri)
@@ -12927,6 +13079,7 @@ var ADL2Tokenizer = class {
           if (this.isDigit(this.peek())) {
             return this.makeToken("IDENTIFIER" /* IDENTIFIER */, ">", startLine, startColumn);
           }
+          return this.makeToken("RANGLE" /* RANGLE */, ">", startLine, startColumn);
         }
         this.advance();
         return this.makeToken("RANGLE" /* RANGLE */, ">", startLine, startColumn);
@@ -13147,6 +13300,7 @@ var ADL2Tokenizer = class {
   }
   scanIdentifierOrKeyword(startLine, startColumn) {
     let value = "";
+    const inDottedName = this.position >= 2 && this.input[this.position - 1] === "." && /[A-Za-z0-9_\-]/.test(this.input[this.position - 2]);
     if (this.peek() === "a") {
       const next = this.peekNext();
       if (next === "t" || next === "c") {
@@ -13226,7 +13380,7 @@ var ADL2Tokenizer = class {
         return this.makeToken("IDENTIFIER" /* IDENTIFIER */, value, startLine, startColumn);
       }
     }
-    const type = this.getKeywordType(value);
+    const type = inDottedName ? "IDENTIFIER" /* IDENTIFIER */ : this.getKeywordType(value);
     return this.makeToken(type, value, startLine, startColumn);
   }
   getKeywordType(value) {
@@ -13820,7 +13974,11 @@ function applyTerminologyOdin(archetype, terminologyData) {
 }
 
 // parser/adl_primitive_literals.ts
-var DURATION_ATOM = /^P(?:\d+(?:\.\d+)?Y)?(?:\d+(?:\.\d+)?M)?(?:\d+(?:\.\d+)?W)?(?:\d+(?:\.\d+)?D)?(?:T(?:\d+(?:\.\d+)?H)?(?:\d+(?:\.\d+)?M)?(?:\d+(?:\.\d+)?S)?)?$/i;
+var DURATION_ATOM = /^-?P(?:\d+(?:\.\d+)?Y)?(?:\d+(?:\.\d+)?M)?(?:\d+(?:\.\d+)?W)?(?:\d+(?:\.\d+)?D)?(?:T(?:\d+(?:\.\d+)?H)?(?:\d+(?:\.\d+)?M)?(?:\d+(?:\.\d+)?S)?)?$/i;
+var DURATION_PATTERN = /^P(?:[YyMmWwDd]+(?:[Tt][HhMmSs]+)?|[Tt][HhMmSs]+)$/;
+function isDurationPattern(text) {
+  return DURATION_PATTERN.test(text.trim());
+}
 function isDurationAtom(text) {
   if (!DURATION_ATOM.test(text) || !/\d/.test(text))
     return false;
@@ -13837,6 +13995,65 @@ function isDurationConstraint(expr) {
   if (parts.length > 2)
     return false;
   return parts.every((part) => isDurationAtom(part.replace(/^(>=|<=|>|<)/, "")));
+}
+function parseDurationPatternConstraint(expr) {
+  const trimmed = expr.trim();
+  if (!trimmed)
+    return void 0;
+  if (trimmed.includes("/")) {
+    const parts = trimmed.split("/");
+    if (parts.length !== 2)
+      return void 0;
+    const left = parts[0].trim();
+    const right = parts[1].trim();
+    if (!isDurationPattern(left))
+      return void 0;
+    if (right.startsWith("|") && right.endsWith("|")) {
+      const inner = right.slice(1, -1).trim();
+      if (isDurationConstraint(inner)) {
+        return { pattern: left, rangeExpr: inner };
+      }
+      return void 0;
+    }
+    if (isDurationAtom(right)) {
+      return { pattern: left, rangeExpr: right };
+    }
+    return void 0;
+  }
+  if (isDurationPattern(trimmed))
+    return { pattern: trimmed };
+  if (isDurationAtom(trimmed))
+    return { rangeExpr: trimmed };
+  return void 0;
+}
+function parseDurationConstraint(expr) {
+  if (!isDurationConstraint(expr))
+    return void 0;
+  const parts = expr.replace(/\s+/g, "").split("..");
+  if (parts.length === 1) {
+    const match = /^(>=|>|<=|<)?(.+)$/.exec(parts[0]);
+    if (!match)
+      return void 0;
+    const atom = match[2];
+    const op = match[1];
+    if (!op) {
+      return { lower: atom, upper: atom, lowerIncl: true, upperIncl: true };
+    }
+    if (op === ">" || op === ">=") {
+      return { lower: atom, lowerIncl: op === ">=", upperIncl: false };
+    }
+    return { upper: atom, upperIncl: op === "<=", lowerIncl: false };
+  }
+  const lower = /^(>=|>)?(.+)$/.exec(parts[0]);
+  const upper = /^(<=|<)?(.+)$/.exec(parts[1]);
+  if (!lower || !upper)
+    return void 0;
+  return {
+    lower: lower[2],
+    upper: upper[2],
+    lowerIncl: lower[1] !== ">",
+    upperIncl: upper[1] !== "<"
+  };
 }
 
 // parser/attribute_tuple_support.ts
@@ -14196,6 +14413,7 @@ function terminologyConstraintObject(code) {
 }
 
 // parser/cadl_parser.ts
+var CONSTRAINT_STATUS_NAMES = ["required", "extensible", "preferred", "example"];
 var CadlParser = class {
   tokens;
   position = 0;
@@ -14659,6 +14877,7 @@ var CadlParser = class {
         const unitListChild = attributeName === "units" ? this.tryParseUnitListConstraint() : null;
         if (unitListChild) {
           this.pushAttributeChild(attribute, unitListChild);
+          this.maybeApplyAssumedValueSuffix(unitListChild);
           continue;
         }
         const regexChild = this.tryParseRegexConstraint();
@@ -14738,17 +14957,23 @@ var CadlParser = class {
     prim.item = str;
     return prim;
   }
-  /** `units matches {"mg", "kg"}` — do not collapse to a pipe-separated pattern. */
+  /**
+   * `units matches {"mg", "kg"}` — do not collapse to a pipe-separated
+   * pattern. A single unit is left to the string constraint parser.
+   */
   tryParseUnitListConstraint() {
     if (!this.check("STRING" /* STRING */))
       return null;
+    const start = this.position;
     const list = [this.advance().value];
     while (this.check("COMMA" /* COMMA */) && this.checkAhead("STRING" /* STRING */, 1)) {
       this.advance();
       list.push(this.advance().value);
     }
-    if (list.length < 2)
+    if (list.length < 2) {
+      this.position = start;
       return null;
+    }
     const prim = new C_PRIMITIVE_OBJECT();
     prim.rm_type_name = "STRING";
     const str = new C_STRING();
@@ -14851,9 +15076,21 @@ var CadlParser = class {
     return prim;
   }
   tryParseTerminologyConstraint() {
+    const start = this.position;
+    let status;
+    const statusIndex = this.check("IDENTIFIER" /* IDENTIFIER */) ? CONSTRAINT_STATUS_NAMES.indexOf(this.peek().value) : -1;
+    if (statusIndex >= 0 && this.peekAhead(1)?.type === "LBRACKET" /* LBRACKET */) {
+      this.advance();
+      status = statusIndex;
+    }
     const first = this.parseOneTerminologyConstraint();
-    if (!first)
+    if (!first) {
+      this.position = start;
       return null;
+    }
+    if (status !== void 0) {
+      first.constraint_status = new CONSTRAINT_STATUS(status);
+    }
     const runtime = first;
     const codes = runtime.code_list?.length ? [...runtime.code_list] : first.constraint ? [first.constraint] : [];
     while (this.check("COMMA" /* COMMA */)) {
@@ -15123,6 +15360,22 @@ var CadlParser = class {
       const list = ordinalListFromTuple(ordTuple);
       if (list.length)
         o.list = list;
+      const cols = tupleColumnNames(ordTuple);
+      const valIdx = cols.indexOf("value");
+      if (valIdx >= 0) {
+        for (const row of ordTuple.tuples ?? []) {
+          const cell = row.members?.[valIdx];
+          const assumed = cell instanceof C_PRIMITIVE_OBJECT ? cell.item?.assumed_value : void 0;
+          if (assumed !== void 0) {
+            const n = typeof assumed === "number" ? assumed : Number(assumed);
+            const match = list.find((item) => item.value === n);
+            if (match) {
+              o.assumed_value = match;
+              break;
+            }
+          }
+        }
+      }
     }
     copyAttributeTuples(obj, o);
     return o;
@@ -15201,10 +15454,15 @@ var CadlParser = class {
     const child = attr?.children?.[0];
     if (!(child instanceof C_PRIMITIVE_OBJECT))
       return void 0;
-    const str = child.item;
-    if (!(str instanceof C_STRING) || !str.pattern)
+    const item = child.item;
+    const values = item?.list;
+    if (!(item instanceof C_STRING) && values?.length === 1 && typeof values[0] === "number") {
+      const v = values[0];
+      return { lower: v, upper: v, lower_included: true, upper_included: true };
+    }
+    if (!(item instanceof C_STRING) || !item.pattern)
       return void 0;
-    return parseCadlIntervalPattern(str.pattern);
+    return parseCadlIntervalPattern(item.pattern);
   }
   tryParseAttributeTuple() {
     if (!this.check("LBRACKET" /* LBRACKET */))
@@ -15470,7 +15728,7 @@ var CadlParser = class {
   parseUseNode() {
     this.advance();
     const proxy = new C_COMPLEX_OBJECT_PROXY();
-    if (this.check("IDENTIFIER" /* IDENTIFIER */) && !this.checkAhead("SLASH" /* SLASH */, 1)) {
+    if (this.check("IDENTIFIER" /* IDENTIFIER */)) {
       proxy.rm_type_name = this.advance().value;
       if (this.check("LBRACKET" /* LBRACKET */)) {
         this.advance();
@@ -15558,13 +15816,15 @@ var CadlParser = class {
         }
       }
       if (t.type === "PIPE" /* PIPE */) {
+        if (parts[parts.length - 1] !== "/")
+          break;
         parts.push(this.advance().value);
         while (!this.check("PIPE" /* PIPE */) && !this.isAtEnd()) {
           parts.push(this.advance().value);
         }
         if (this.check("PIPE" /* PIPE */))
           parts.push(this.advance().value);
-        continue;
+        break;
       }
       if (t.type === "IDENTIFIER" /* IDENTIFIER */ || t.type === "INTEGER" /* INTEGER */ || t.type === "REAL" /* REAL */ || t.type === "COLON" /* COLON */ || t.type === "COMMA" /* COMMA */ || t.type === "DOT" /* DOT */ || t.type === "SLASH" /* SLASH */) {
         const v = this.advance().value;
@@ -15581,10 +15841,38 @@ var CadlParser = class {
       this.position = start;
       return null;
     }
+    const joined = parts.join("");
+    const dur = parseDurationPatternConstraint(joined);
+    if (dur) {
+      const prim2 = new C_PRIMITIVE_OBJECT();
+      prim2.rm_type_name = "DURATION";
+      const cDur = new C_DURATION();
+      if (dur.pattern) {
+        cDur.pattern = dur.pattern;
+      }
+      if (dur.rangeExpr) {
+        const parsedRange = parseDurationConstraint(dur.rangeExpr);
+        if (parsedRange) {
+          const iv = new Multiplicity_interval();
+          const ivRec = iv;
+          if (parsedRange.lower !== void 0)
+            ivRec.lower = parsedRange.lower;
+          if (parsedRange.upper !== void 0)
+            ivRec.upper = parsedRange.upper;
+          iv.lower_included = parsedRange.lowerIncl;
+          iv.upper_included = parsedRange.upperIncl;
+          iv.lower_unbounded = parsedRange.lower === void 0;
+          iv.upper_unbounded = parsedRange.upper === void 0;
+          cDur.range = iv;
+        }
+      }
+      prim2.item = cDur;
+      return prim2;
+    }
     const prim = new C_PRIMITIVE_OBJECT();
     prim.rm_type_name = "STRING";
     const str = new C_STRING();
-    str.pattern = parts.join("");
+    str.pattern = joined;
     prim.item = str;
     return prim;
   }
@@ -16319,7 +16607,28 @@ var ADL2Parser = class {
     if (keyword === "TEMPLATE" /* TEMPLATE */) {
       const template = this.parseTemplate();
       this.warnCodingVersion(template);
-      return { kind: "template", template, errors: this.errors, warnings: this.warnings };
+      const overlays = [];
+      while (this.check("TEMPLATE_OVERLAY" /* TEMPLATE_OVERLAY */)) {
+        this.advance();
+        const overlay = this.parseAuthoredArchetype(
+          new TEMPLATE_OVERLAY()
+        );
+        overlay.adl_version ??= template.adl_version;
+        overlay.rm_release ??= template.rm_release;
+        overlays.push(overlay);
+      }
+      if (!this.isAtEnd()) {
+        throw this.error(`Unexpected '${this.peek().value}' after template`);
+      }
+      if (overlays.length)
+        template.overlays = overlays;
+      return {
+        kind: "template",
+        template,
+        ...overlays.length ? { overlays } : {},
+        errors: this.errors,
+        warnings: this.warnings
+      };
     }
     if (keyword === "OPERATIONAL_TEMPLATE" /* OPERATIONAL_TEMPLATE */) {
       const operationalTemplate = this.parseOperationalTemplate();
@@ -16339,13 +16648,21 @@ var ADL2Parser = class {
         warnings: this.warnings
       };
     }
+    if (keyword === "TEMPLATE_OVERLAY" /* TEMPLATE_OVERLAY */) {
+      this.advance();
+      const archetype = this.parseAuthoredArchetype(
+        new TEMPLATE_OVERLAY()
+      );
+      this.warnCodingVersion(archetype);
+      return { kind: "archetype", archetype, errors: this.errors, warnings: this.warnings };
+    }
     if (keyword === "ARCHETYPE" /* ARCHETYPE */) {
       const archetype = this.parseArchetype();
       this.warnCodingVersion(archetype);
       return { kind: "archetype", archetype, errors: this.errors, warnings: this.warnings };
     }
     throw this.error(
-      `Expected 'archetype', 'template', or 'operational_template', got ${this.peek().value}`
+      `Expected 'archetype', 'template', 'template_overlay', or 'operational_template', got ${this.peek().value}`
     );
   }
   parseTemplate() {
@@ -16519,7 +16836,7 @@ var ADL2Parser = class {
       } else if (token.type === "RBRACE" /* RBRACE */) {
         depth--;
       }
-      if (depth === 0 && (token.type === "LANGUAGE" /* LANGUAGE */ || token.type === "DESCRIPTION" /* DESCRIPTION */ || token.type === "RULES" /* RULES */ || token.type === "TERMINOLOGY" /* TERMINOLOGY */ || token.type === "ONTOLOGY" /* ONTOLOGY */ || token.type === "ANNOTATIONS" /* ANNOTATIONS */ || token.type === "RM_OVERLAY" /* RM_OVERLAY */)) {
+      if (depth === 0 && (token.type === "LANGUAGE" /* LANGUAGE */ || token.type === "DESCRIPTION" /* DESCRIPTION */ || token.type === "RULES" /* RULES */ || token.type === "TERMINOLOGY" /* TERMINOLOGY */ || token.type === "ONTOLOGY" /* ONTOLOGY */ || token.type === "ANNOTATIONS" /* ANNOTATIONS */ || token.type === "RM_OVERLAY" /* RM_OVERLAY */ || token.type === "TEMPLATE_OVERLAY" /* TEMPLATE_OVERLAY */)) {
         break;
       }
       defTokens.push(this.advance());
@@ -16543,7 +16860,7 @@ var ADL2Parser = class {
     const out = [];
     while (!this.isAtEnd()) {
       const token = this.peek();
-      if (token.type === "TERMINOLOGY" /* TERMINOLOGY */ || token.type === "ANNOTATIONS" /* ANNOTATIONS */ || token.type === "RM_OVERLAY" /* RM_OVERLAY */ || token.type === "COMPONENT_TERMINOLOGIES" /* COMPONENT_TERMINOLOGIES */) {
+      if (token.type === "TERMINOLOGY" /* TERMINOLOGY */ || token.type === "ANNOTATIONS" /* ANNOTATIONS */ || token.type === "RM_OVERLAY" /* RM_OVERLAY */ || token.type === "COMPONENT_TERMINOLOGIES" /* COMPONENT_TERMINOLOGIES */ || token.type === "TEMPLATE_OVERLAY" /* TEMPLATE_OVERLAY */) {
         break;
       }
       out.push(this.advance());
@@ -16655,7 +16972,7 @@ var ADL2Parser = class {
       } else if (token.type === "RANGLE" /* RANGLE */) {
         depth--;
       }
-      if (depth === 0 && hasContent && (token.type === "LANGUAGE" /* LANGUAGE */ || token.type === "DESCRIPTION" /* DESCRIPTION */ || token.type === "DEFINITION" /* DEFINITION */ || token.type === "RULES" /* RULES */ || token.type === "TERMINOLOGY" /* TERMINOLOGY */ || token.type === "ONTOLOGY" /* ONTOLOGY */ || token.type === "ANNOTATIONS" /* ANNOTATIONS */ || token.type === "RM_OVERLAY" /* RM_OVERLAY */ || token.type === "COMPONENT_TERMINOLOGIES" /* COMPONENT_TERMINOLOGIES */)) {
+      if (depth === 0 && hasContent && (token.type === "LANGUAGE" /* LANGUAGE */ || token.type === "DESCRIPTION" /* DESCRIPTION */ || token.type === "DEFINITION" /* DEFINITION */ || token.type === "RULES" /* RULES */ || token.type === "TERMINOLOGY" /* TERMINOLOGY */ || token.type === "ONTOLOGY" /* ONTOLOGY */ || token.type === "ANNOTATIONS" /* ANNOTATIONS */ || token.type === "RM_OVERLAY" /* RM_OVERLAY */ || token.type === "COMPONENT_TERMINOLOGIES" /* COMPONENT_TERMINOLOGIES */ || token.type === "TEMPLATE_OVERLAY" /* TEMPLATE_OVERLAY */)) {
         break;
       }
       odinTokens.push(this.advance());
@@ -16677,7 +16994,7 @@ var ADL2Parser = class {
       } else if (token.type === "RBRACE" /* RBRACE */) {
         depth--;
       }
-      if (depth === 0 && (token.type === "LANGUAGE" /* LANGUAGE */ || token.type === "DESCRIPTION" /* DESCRIPTION */ || token.type === "DEFINITION" /* DEFINITION */ || token.type === "RULES" /* RULES */ || token.type === "TERMINOLOGY" /* TERMINOLOGY */ || token.type === "ANNOTATIONS" /* ANNOTATIONS */ || token.type === "COMPONENT_TERMINOLOGIES" /* COMPONENT_TERMINOLOGIES */ || token.type === "RM_OVERLAY" /* RM_OVERLAY */)) {
+      if (depth === 0 && (token.type === "LANGUAGE" /* LANGUAGE */ || token.type === "DESCRIPTION" /* DESCRIPTION */ || token.type === "DEFINITION" /* DEFINITION */ || token.type === "RULES" /* RULES */ || token.type === "TERMINOLOGY" /* TERMINOLOGY */ || token.type === "ANNOTATIONS" /* ANNOTATIONS */ || token.type === "COMPONENT_TERMINOLOGIES" /* COMPONENT_TERMINOLOGIES */ || token.type === "RM_OVERLAY" /* RM_OVERLAY */ || token.type === "TEMPLATE_OVERLAY" /* TEMPLATE_OVERLAY */)) {
         break;
       }
       this.advance();
@@ -16943,10 +17260,10 @@ function convertAdl14ToAdl2(source, options) {
   text = convertTerminologyAcCodes(text, warnings, codeScopes, options);
   text = mergeConstraintDefinitionsIntoTermDefinitions(text, warnings, codeScopes);
   text = migrateValueSetsSection(text, warnings, codeScopes, options);
-  text = convertAdl14DomainTypeBlocks(text, warnings);
   if (coding === "id-coded") {
     text = convertDefinitionNodeIds(text);
   }
+  text = convertAdl14DomainTypeBlocks(text, warnings, codeScopes, options);
   text = stripDeprecatedMatchesAny(text);
   text = normalizeArchetypeHridVersion(text, warnings);
   return { adl2Text: text, converted: true, warnings };
@@ -17035,8 +17352,41 @@ function collectAdl14NodeAndValueCodesFromArchetype(text) {
     const part = collectAdl14NodeAndValueCodes(sec.body);
     part.nodeIds.forEach((c) => nodeIds.add(c));
     part.valueCodes.forEach((c) => valueCodes.add(c));
+    if (header === "definition") {
+      const stripped = stripCommentsAndStringsForScan(sec.body);
+      for (const m of stripped.matchAll(
+        /[+-]?\d+\s*\|\s*\[local::(at\d+(?:\.\d+)*)\]/gi
+      )) {
+        if (!nodeIds.has(m[1]))
+          valueCodes.add(m[1]);
+      }
+    }
   }
   return { nodeIds, valueCodes };
+}
+function stripCommentsAndStringsForScan(body) {
+  let out = "";
+  let pos = 0;
+  const len = body.length;
+  while (pos < len) {
+    const ch = body[pos];
+    if (ch === "-" && body[pos + 1] === "-") {
+      const nl = body.indexOf("\n", pos);
+      const end = nl === -1 ? len : nl + 1;
+      out += "\n";
+      pos = end;
+      continue;
+    }
+    if (ch === '"') {
+      const end = skipQuotedString(body, pos);
+      out += " ";
+      pos = end;
+      continue;
+    }
+    out += ch;
+    pos++;
+  }
+  return out;
 }
 function convertTerminologyAcCodes(text, warnings, codeScopes, options) {
   const sections = splitTopLevelSections(text);
@@ -17253,19 +17603,28 @@ function migrateValueSetsSection(text, warnings, codeScopes, options) {
 ${inner}${indent}>`;
   });
 }
-function convertAdl14DomainTypeBlocks(text, warnings) {
+function convertAdl14DomainTypeBlocks(text, warnings, codeScopes, options) {
   const sections = splitTopLevelSections(text);
-  let convertedCount = 0;
+  let quantityCount = 0;
+  let ordinalCount = 0;
   const updated = sections.map((sec) => {
     if (!/^definition\b/i.test(sec.header.trim()))
       return sec.raw;
-    const { body, count } = convertCDvQuantityBlocksInBody(sec.body);
-    convertedCount += count;
-    return count > 0 ? sec.header + "\n" + body : sec.raw;
+    const qty = convertCDvQuantityBlocksInBody(sec.body);
+    quantityCount += qty.count;
+    const ord = convertOrdinalShorthandInBody(qty.body, codeScopes, options);
+    ordinalCount += ord.count;
+    const changed = qty.count > 0 || ord.count > 0;
+    return changed ? sec.header + "\n" + ord.body : sec.raw;
   });
-  if (convertedCount > 0) {
+  if (quantityCount > 0) {
     warnings.push(
-      `Converted ${convertedCount} ADL 1.4 C_DV_QUANTITY block(s) to ADL2 DV_QUANTITY tuple form.`
+      `Converted ${quantityCount} ADL 1.4 C_DV_QUANTITY block(s) to ADL2 DV_QUANTITY tuple form.`
+    );
+  }
+  if (ordinalCount > 0) {
+    warnings.push(
+      `Converted ${ordinalCount} ADL 1.4 DV_ORDINAL shorthand block(s) to ADL2 DV_ORDINAL tuple form.`
     );
   }
   return updated.join("\n");
@@ -17307,6 +17666,146 @@ function convertCDvQuantityBlocksInBody(body) {
           count++;
           continue;
         }
+      }
+    }
+    out += ch;
+    pos++;
+  }
+  return { body: out, count };
+}
+function skipWsAndLineComments(text, idx) {
+  let i = idx;
+  while (i < text.length) {
+    if (/\s/.test(text[i])) {
+      i++;
+    } else if (text[i] === "-" && text[i + 1] === "-") {
+      const nl = text.indexOf("\n", i);
+      i = nl === -1 ? text.length : nl + 1;
+    } else {
+      break;
+    }
+  }
+  return i;
+}
+function convertOrdinalShorthandInBody(body, codeScopes, options) {
+  let out = "";
+  let pos = 0;
+  let count = 0;
+  const len = body.length;
+  const itemRe = /([+-]?\d+)\s*\|\s*\[([^:\]]+)::([^\]]+)\]/y;
+  const assumedRe = /([+-]?\d+)/y;
+  while (pos < len) {
+    const ch = body[pos];
+    if (ch === "-" && body[pos + 1] === "-") {
+      const nl = body.indexOf("\n", pos);
+      const end = nl === -1 ? len : nl + 1;
+      out += body.slice(pos, end);
+      pos = end;
+      continue;
+    }
+    if (ch === '"') {
+      const end = skipQuotedString(body, pos);
+      out += body.slice(pos, end);
+      pos = end;
+      continue;
+    }
+    if (ch === "{" && body[pos + 1] === "/") {
+      let end = pos + 2;
+      while (end < len) {
+        if (body[end] === "\\") {
+          end += 2;
+          continue;
+        }
+        if (body[end] === "/") {
+          end++;
+          break;
+        }
+        end++;
+      }
+      out += body.slice(pos, end);
+      pos = end;
+      continue;
+    }
+    const validBoundary = pos === 0 || /[\s{,]/.test(body[pos - 1]);
+    if (validBoundary && (ch === "+" || ch === "-" || ch >= "0" && ch <= "9")) {
+      itemRe.lastIndex = pos;
+      const first = itemRe.exec(body);
+      if (first) {
+        const items = [{
+          value: first[1].replace(/^\+/, ""),
+          terminology: first[2].trim(),
+          code: first[3].trim()
+        }];
+        let lastEnd = itemRe.lastIndex;
+        while (true) {
+          let scan = skipWsAndLineComments(body, lastEnd);
+          if (body[scan] !== ",")
+            break;
+          scan = skipWsAndLineComments(body, scan + 1);
+          itemRe.lastIndex = scan;
+          const next = itemRe.exec(body);
+          if (!next)
+            break;
+          items.push({
+            value: next[1].replace(/^\+/, ""),
+            terminology: next[2].trim(),
+            code: next[3].trim()
+          });
+          lastEnd = itemRe.lastIndex;
+        }
+        let assumedValue;
+        let assumedScan = skipWsAndLineComments(body, lastEnd);
+        if (body[assumedScan] === ";") {
+          assumedScan = skipWsAndLineComments(body, assumedScan + 1);
+          assumedRe.lastIndex = assumedScan;
+          const am = assumedRe.exec(body);
+          if (am) {
+            const after = assumedRe.lastIndex;
+            const tailChar = body[after];
+            const isDecimalOrWord = tailChar !== void 0 && /[A-Za-z0-9_.]/.test(tailChar);
+            const afterWs = skipWsAndLineComments(body, after);
+            const isNextOrdinal = body[afterWs] === "|";
+            if (!isDecimalOrWord && !isNextOrdinal) {
+              assumedValue = am[1].replace(/^\+/, "");
+              lastEnd = after;
+            }
+          }
+        }
+        const lineStart = body.lastIndexOf("\n", pos - 1) + 1;
+        const linePrefix = body.slice(lineStart, pos);
+        const baseIndent = /^[ \t]*$/.test(linePrefix) ? linePrefix : /^[ \t]*/.exec(linePrefix)?.[0] ?? "";
+        const step = baseIndent.includes("	") ? "	" : "    ";
+        const innerIndent = baseIndent + step;
+        const rowIndent = innerIndent + step;
+        let assumedUsed = false;
+        const formattedRows = items.map((item) => {
+          let symbolCode;
+          if (item.terminology.toLowerCase() === "local") {
+            const mapped = opt14TerminologyKeyToAdl2(
+              item.code,
+              codeScopes.nodeIds,
+              codeScopes.valueCodes,
+              options
+            );
+            symbolCode = `[${mapped}]`;
+          } else {
+            symbolCode = `[${item.terminology}::${item.code}]`;
+          }
+          let valueCell = `{${item.value}}`;
+          if (assumedValue !== void 0 && !assumedUsed && Number(item.value) === Number(assumedValue)) {
+            valueCell = `{${item.value}; ${item.value}}`;
+            assumedUsed = true;
+          }
+          return `${rowIndent}[${valueCell}, {${symbolCode}}]`;
+        });
+        out += `DV_ORDINAL matches {
+${innerIndent}[value, symbol] matches {
+${formattedRows.join(",\n")}
+${innerIndent}}
+${baseIndent}}`;
+        pos = lastEnd;
+        count++;
+        continue;
       }
     }
     out += ch;
@@ -22411,7 +22910,7 @@ function parseCReal(n) {
   return r;
 }
 function applyTemporalPattern(target, n) {
-  const pattern = n.pattern ?? n.pattern_constraint;
+  const pattern = n.pattern ?? n.pattern_constraint ?? n.patterned_constraint ?? n.patternedConstraint;
   if (pattern !== void 0 && pattern !== null && String(pattern).length) {
     target.pattern = String(pattern);
   }
@@ -22419,29 +22918,66 @@ function applyTemporalPattern(target, n) {
   if (range)
     target.range = range;
 }
+function readOrderedBound(val) {
+  if (val === void 0 || val === null || val === "")
+    return void 0;
+  if (typeof val === "object")
+    return textValue(val);
+  return val;
+}
 function parseOrderedRange(n) {
-  const direct = n.range;
-  if (!direct || typeof direct !== "object")
-    return constraintToRange(n);
-  const rec = direct;
+  let raw;
+  if (n.range && typeof n.range === "object") {
+    raw = n.range;
+  } else {
+    const constraints = asArray(n.constraint);
+    const first = constraints[0];
+    if (first && typeof first === "object") {
+      raw = first;
+    } else if (typeof first === "string" && isDurationConstraint(first)) {
+      const parsed = parseDurationConstraint(first);
+      if (!parsed)
+        return void 0;
+      const m2 = new Multiplicity_interval();
+      const mRec = m2;
+      if (parsed.lower !== void 0)
+        mRec.lower = parsed.lower;
+      if (parsed.upper !== void 0)
+        mRec.upper = parsed.upper;
+      m2.lower_included = parsed.lowerIncl;
+      m2.upper_included = parsed.upperIncl;
+      m2.lower_unbounded = parsed.lower === void 0;
+      m2.upper_unbounded = parsed.upper === void 0;
+      return m2;
+    }
+  }
+  if (!raw)
+    return void 0;
+  const rec = raw.interval && typeof raw.interval === "object" ? raw.interval : raw;
   const m = new Multiplicity_interval();
-  if (rec.lower !== void 0) {
-    m.lower = rec.lower;
+  const lower = readOrderedBound(rec.lower);
+  const upper = readOrderedBound(rec.upper);
+  if (lower !== void 0) {
+    m.lower = lower;
   }
-  if (rec.upper !== void 0) {
-    m.upper = rec.upper;
+  if (upper !== void 0) {
+    m.upper = upper;
   }
-  if (rec.lower_unbounded !== void 0) {
-    m.lower_unbounded = rec.lower_unbounded === true || rec.lower_unbounded === "true";
+  const lu = rec.lower_unbounded ?? rec.lowerUnbounded;
+  if (lu !== void 0) {
+    m.lower_unbounded = lu === true || lu === "true";
   }
-  if (rec.upper_unbounded !== void 0) {
-    m.upper_unbounded = rec.upper_unbounded === true || rec.upper_unbounded === "true";
+  const uu = rec.upper_unbounded ?? rec.upperUnbounded;
+  if (uu !== void 0) {
+    m.upper_unbounded = uu === true || uu === "true";
   }
-  if (rec.lower_included !== void 0) {
-    m.lower_included = rec.lower_included === true || rec.lower_included === "true";
+  const li = rec.lower_included ?? rec.lowerIncluded;
+  if (li !== void 0) {
+    m.lower_included = li === true || li === "true";
   }
-  if (rec.upper_included !== void 0) {
-    m.upper_included = rec.upper_included === true || rec.upper_included === "true";
+  const ui = rec.upper_included ?? rec.upperIncluded;
+  if (ui !== void 0) {
+    m.upper_included = ui === true || ui === "true";
   }
   return m;
 }
@@ -23131,7 +23667,9 @@ var PROPERTY_ALIASES = {
   trueValid: "true_valid",
   falseValid: "false_valid",
   isOrdered: "is_ordered",
-  isUnique: "is_unique"
+  isUnique: "is_unique",
+  patternedConstraint: "pattern_constraint",
+  patternConstraint: "pattern_constraint"
 };
 function normalizeBetterTemplateJson(root) {
   return normalizeNode(root);
@@ -23453,7 +23991,7 @@ var ArchetypeRepository = class _ArchetypeRepository {
         await this.loadDirectory(path);
         continue;
       }
-      if (!/\.(adl|adls|opt|oet|t\.json|xml)$/i.test(entry.name))
+      if (!/\.(adl|adls|adlt|opt|oet|t\.json|xml)$/i.test(entry.name))
         continue;
       try {
         const text = await Deno.readTextFile(path);
@@ -23517,6 +24055,8 @@ var ArchetypeRepository = class _ArchetypeRepository {
       return { path, kind: "archetype", archetypeId: id };
     }
     if (parsed.kind === "template" && parsed.template) {
+      for (const overlay of parsed.overlays ?? [])
+        this.add(overlay);
       this.indexTemplate(parsed.template, path);
       const id = parsed.template.archetype_id?.value ?? path;
       return { path, kind: "template", archetypeId: id };
@@ -23590,7 +24130,7 @@ function templateBasename(path) {
   const name = path.split(/[/\\]/).pop();
   if (!name)
     return void 0;
-  const stem = name.replace(/\.t\.json$/i, "").replace(/\.adls?$/i, "");
+  const stem = name.replace(/\.t\.json$/i, "").replace(/\.adl[st]?$/i, "");
   return stem.length > 0 && stem !== name ? stem : void 0;
 }
 
@@ -23744,7 +24284,7 @@ function applyRule(root, rule, warnings, pathPrefix = "") {
       obj.rm_type_name = "STRING";
     } else {
       warnings.push(
-        `includedValues at ${fullPath} targets non-string constraint (${obj.constructor.name})`
+        `includedValues at ${fullPath} targets non-string constraint (${openEhrTypeName(obj) ?? "unknown"})`
       );
     }
   }
@@ -24882,7 +25422,10 @@ function asTerminologyId(value) {
 function scalarText(value) {
   if (value === void 0 || value === null || value === "")
     return void 0;
-  if (typeof value === "number" || typeof value === "string" || typeof value === "boolean") {
+  if (typeof value === "number") {
+    return Number.isFinite(value) ? String(value) : void 0;
+  }
+  if (typeof value === "string" || typeof value === "boolean") {
     return String(value);
   }
   if (typeof value === "object" && "value" in value) {
@@ -24926,10 +25469,29 @@ var ADL2Serializer = class {
       ...config
     };
   }
+  /**
+   * Serialize an archetype, a template (`template`, followed by its
+   * `template_overlay` sections) or a single template overlay.
+   */
   serialize(archetype) {
+    if (archetype instanceof TEMPLATE_OVERLAY) {
+      return this.serializeArtefact(archetype, "template_overlay");
+    }
+    if (!(archetype instanceof TEMPLATE)) {
+      return this.serializeArtefact(archetype, "archetype");
+    }
+    let adl = this.serializeArtefact(archetype, "template");
+    for (const overlay of archetype.overlays ?? []) {
+      adl += `
+${"-".repeat(61)}
+` + this.serializeArtefact(overlay, "template_overlay");
+    }
+    return adl;
+  }
+  serializeArtefact(archetype, keyword) {
     const indent = this.config.indent || "    ";
-    let adl = "archetype";
-    if (archetype.adl_version || archetype.rm_release) {
+    let adl = keyword;
+    if (keyword !== "template_overlay" && (archetype.adl_version || archetype.rm_release)) {
       adl += " (";
       const meta2 = [];
       if (archetype.adl_version)
@@ -25234,20 +25796,28 @@ ${indent}}
       lines.push(`${inner}property matches {${body}}`);
     }
     if (items.length && this.quantityItemsShareRanges(items)) {
+      const assumed = quantity.assumed_value ?? {};
+      const suffix = (value) => value === void 0 ? "" : `; ${JSON.stringify(value)}`;
       const units = items.map((item) => item.units).filter(
         (u) => !!u
       );
       if (units.length) {
         lines.push(
-          `${inner}units matches {${units.map((u) => JSON.stringify(u)).join(", ")}}`
+          `${inner}units matches {${units.map((u) => JSON.stringify(u)).join(", ")}${suffix(assumed.units)}}`
         );
       }
       const magnitude = formatInterval(items[0].magnitude);
-      if (magnitude)
-        lines.push(`${inner}magnitude matches {|${magnitude}|}`);
+      if (magnitude) {
+        lines.push(
+          `${inner}magnitude matches {|${magnitude}|${suffix(assumed.magnitude)}}`
+        );
+      }
       const precision = formatInterval(items[0].precision);
-      if (precision)
-        lines.push(`${inner}precision matches {|${precision}|}`);
+      if (precision) {
+        lines.push(
+          `${inner}precision matches {|${precision}|${suffix(assumed.precision)}}`
+        );
+      }
     } else if (items.length) {
       lines.push(this.quantityTuple(items, level));
     }
@@ -25532,7 +26102,8 @@ ${indent}}
 `;
     }
     const body = codes.map((code) => this.formatTermCode(runtime.terminology_id, code)).join(", ");
-    return `${indent}${body}
+    const statusName = CONSTRAINT_STATUS_NAMES[term.constraint_status?.value ?? -1];
+    return `${indent}${statusName ? statusName + " " : ""}${body}
 `;
   }
   serializePrimitiveObject(prim, level) {
@@ -25600,8 +26171,17 @@ ${indent}}
       if (!pattern)
         return void 0;
       const rm = (rmType ?? "").toUpperCase();
-      if (rm === "INTEGER" || rm === "REAL" || rm === "DATE" || rm === "TIME" || rm === "DATE_TIME" || rm === "DURATION") {
+      if (rm === "DURATION") {
+        if (pattern.includes("/") || isDurationPattern(pattern)) {
+          return pattern;
+        }
         return `|${pattern}|`;
+      }
+      if (rm === "INTEGER" || rm === "REAL" || rm === "DATE" || rm === "TIME" || rm === "DATE_TIME") {
+        return `|${pattern}|`;
+      }
+      if (pattern.includes("/") && parseDurationPatternConstraint(pattern)) {
+        return pattern;
       }
       return `/${pattern}/`;
     }
@@ -25630,7 +26210,19 @@ ${indent}}
         return "False";
       return void 0;
     }
-    if (prim instanceof C_DATE || prim instanceof C_TIME || prim instanceof C_DATE_TIME || prim instanceof C_DURATION) {
+    if (prim instanceof C_DURATION) {
+      const pattern = temporalPattern(prim);
+      const range = formatInterval(prim.range);
+      if (pattern && range) {
+        return pattern.includes("/") ? pattern : `${pattern}/|${range}|`;
+      }
+      if (pattern)
+        return pattern;
+      if (range)
+        return `|${range}|`;
+      return void 0;
+    }
+    if (prim instanceof C_DATE || prim instanceof C_TIME || prim instanceof C_DATE_TIME) {
       const parts = [];
       const pattern = temporalPattern(prim);
       if (pattern)

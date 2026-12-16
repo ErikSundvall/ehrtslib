@@ -4,8 +4,37 @@ var TYPE_REGISTRY = /* @__PURE__ */ new Map();
 // base/rm_init_late.ts
 var rmInitLate = { ctorModules: [] };
 
+// base/type_name.ts
+function ownOpenEhrTypeName(ctor) {
+  if (typeof ctor !== "function")
+    return void 0;
+  if (!Object.hasOwn(ctor, "_typeName"))
+    return void 0;
+  const tag = ctor._typeName;
+  return typeof tag === "string" && tag.length > 0 ? tag : void 0;
+}
+function openEhrTypeNameOfCtor(ctor) {
+  const own = ownOpenEhrTypeName(ctor);
+  if (own)
+    return own;
+  if (typeof ctor !== "function")
+    return void 0;
+  const name = ctor.name;
+  return typeof name === "string" && name.length > 0 ? name : void 0;
+}
+function openEhrTypeName(obj) {
+  if (obj === null || typeof obj !== "object")
+    return void 0;
+  const ctor = obj.constructor;
+  if (typeof ctor !== "function" || ctor === Object || ctor === Array) {
+    return void 0;
+  }
+  return openEhrTypeNameOfCtor(ctor);
+}
+
 // base/foundation_types/foundation_types.ts
 var Any = class {
+  static _typeName = "Any";
   /**
    * Optional init is applied only when an argument is passed.
    * `undefined` is a no-op so primitive wrappers can keep calling `super()`.
@@ -56,7 +85,7 @@ var Any = class {
    * @returns Result value
    */
   type_of(an_object) {
-    const typeName = an_object.constructor.name;
+    const typeName = openEhrTypeName(an_object) ?? an_object.constructor.name;
     return String2.from(typeName);
   }
   /**
@@ -71,8 +100,10 @@ var Any = class {
 
 // base/foundation_types/structure.ts
 var Container = class extends Any {
+  static _typeName = "Container";
 };
 var List = class _List extends Container {
+  static _typeName = "List";
   _items = [];
   /**
    * Test for membership of a value.
@@ -252,6 +283,7 @@ var List = class _List extends Container {
 
 // base/foundation_types/primitive_types.ts
 var Ordered = class extends Any {
+  static _typeName = "Ordered";
   /**
    * True if current object less than or equal to \`_other_\`.
    * @param other - Parameter
@@ -282,6 +314,7 @@ var Ordered = class extends Any {
   }
 };
 var String2 = class _String extends Ordered {
+  static _typeName = "String";
   static {
     TYPE_REGISTRY.set("STRING", _String);
   }
@@ -434,8 +467,10 @@ var String2 = class _String extends Ordered {
   }
 };
 var Ordered_Numeric = class extends Ordered {
+  static _typeName = "Ordered_Numeric";
 };
 var Integer = class _Integer extends Ordered_Numeric {
+  static _typeName = "Integer";
   static {
     TYPE_REGISTRY.set("INTEGER", _Integer);
   }
@@ -569,6 +604,7 @@ var Integer = class _Integer extends Ordered_Numeric {
   }
 };
 var Double = class _Double extends Ordered_Numeric {
+  static _typeName = "Double";
   static {
     TYPE_REGISTRY.set("DOUBLE", _Double);
   }
@@ -684,6 +720,7 @@ var Double = class _Double extends Ordered_Numeric {
   }
 };
 var Octet = class _Octet extends Ordered {
+  static _typeName = "Octet";
   static {
     TYPE_REGISTRY.set("OCTET", _Octet);
   }
@@ -738,6 +775,7 @@ var Octet = class _Octet extends Ordered {
   }
 };
 var Character = class _Character extends Ordered {
+  static _typeName = "Character";
   static {
     TYPE_REGISTRY.set("CHARACTER", _Character);
   }
@@ -792,6 +830,7 @@ var Character = class _Character extends Ordered {
   }
 };
 var Boolean2 = class _Boolean extends Any {
+  static _typeName = "Boolean";
   static {
     TYPE_REGISTRY.set("BOOLEAN", _Boolean);
   }
@@ -892,6 +931,7 @@ var Boolean2 = class _Boolean extends Any {
   }
 };
 var Real = class _Real extends Ordered_Numeric {
+  static _typeName = "Real";
   static {
     TYPE_REGISTRY.set("REAL", _Real);
   }
@@ -1007,6 +1047,7 @@ var Real = class _Real extends Ordered_Numeric {
   }
 };
 var Integer64 = class _Integer64 extends Ordered_Numeric {
+  static _typeName = "Integer64";
   static {
     TYPE_REGISTRY.set("INTEGER64", _Integer64);
   }
@@ -1141,6 +1182,7 @@ var Integer64 = class _Integer64 extends Ordered_Numeric {
 
 // base/foundation_types/interval.ts
 var Interval = class _Interval extends Any {
+  static _typeName = "Interval";
   /**
    * Lower bound.
    */
@@ -1311,6 +1353,7 @@ var Interval = class _Interval extends Any {
   }
 };
 var Proper_interval = class extends Interval {
+  static _typeName = "Proper_interval";
   /**
    * True if the value \`e\` is properly contained in this Interval.
    * @param e - Parameter
@@ -1403,6 +1446,7 @@ var Proper_interval = class extends Interval {
   }
 };
 var Multiplicity_interval = class _Multiplicity_interval extends Proper_interval {
+  static _typeName = "Multiplicity_interval";
   static {
     TYPE_REGISTRY.set("MULTIPLICITY_INTERVAL", _Multiplicity_interval);
   }
@@ -6407,6 +6451,10 @@ var TypeRegistry = class {
       this.instanceToTypeName.set(obj, typeName);
       return typeName;
     }
+    const tagged = ownOpenEhrTypeName(obj.constructor);
+    if (tagged) {
+      return tagged.toUpperCase();
+    }
     if (obj._type && typeof obj._type === "string") {
       return obj._type;
     }
@@ -6734,7 +6782,7 @@ function coerceObject(value, base, attr, ownerType) {
   return inst;
 }
 function applyRmInitObject(instance, init2) {
-  const typeName = instance.constructor?.name || "object";
+  const typeName = openEhrTypeName(instance) || "object";
   const byName = new Map(attributesFor(typeName).map((attr) => [attr.name, attr]));
   for (const key of Object.keys(init2)) {
     const value = init2[key];
@@ -6780,7 +6828,7 @@ function installAssignmentCoercion(instance) {
     return;
   installing.add(instance);
   try {
-    const typeName = instance.constructor?.name || "object";
+    const typeName = openEhrTypeName(instance) || "object";
     const record = instance;
     for (const attr of attributesFor(typeName)) {
       if (!shouldCoerceAttribute(attr))
@@ -6827,11 +6875,11 @@ function applyRmInit(instance, init2) {
   if (init2 === void 0 || init2 === null)
     return;
   if (typeof init2 !== "object" || Array.isArray(init2)) {
-    const typeName = instance.constructor?.name || "object";
+    const typeName = openEhrTypeName(instance) || "object";
     throw new Error(`RM init for ${typeName} must be a plain object`);
   }
   if (initStack.has(init2)) {
-    const typeName = instance.constructor?.name || "object";
+    const typeName = openEhrTypeName(instance) || "object";
     throw new Error(`Circular init object while applying RM type ${typeName}`);
   }
   initStack.add(init2);
@@ -6845,6 +6893,7 @@ rmInitLate.applyRmInit = applyRmInit;
 
 // base/foundation_types/terminology.ts
 var Terminology_code = class _Terminology_code extends Any {
+  static _typeName = "Terminology_code";
   static {
     TYPE_REGISTRY.set("TERMINOLOGY_CODE", _Terminology_code);
   }
@@ -6958,6 +7007,7 @@ var Terminology_code = class _Terminology_code extends Any {
   }
 };
 var Terminology_term = class _Terminology_term extends Any {
+  static _typeName = "Terminology_term";
   static {
     TYPE_REGISTRY.set("TERMINOLOGY_TERM", _Terminology_term);
   }
@@ -7018,8 +7068,10 @@ function builtinTemporal() {
 // base/foundation_types/time.ts
 var TemporalAPI = builtinTemporal();
 var Temporal = class extends Ordered {
+  static _typeName = "Temporal";
 };
 var Iso8601_type = class extends Temporal {
+  static _typeName = "Iso8601_type";
   /**
    * Internal storage for value
    * @protected
@@ -7052,6 +7104,7 @@ var Iso8601_type = class extends Temporal {
   }
 };
 var Iso8601_date_time = class _Iso8601_date_time extends Iso8601_type {
+  static _typeName = "Iso8601_date_time";
   static {
     TYPE_REGISTRY.set("ISO8601_DATE_TIME", _Iso8601_date_time);
   }
@@ -7417,6 +7470,7 @@ var Iso8601_date_time = class _Iso8601_date_time extends Iso8601_type {
   }
 };
 var Iso8601_duration = class _Iso8601_duration extends Iso8601_type {
+  static _typeName = "Iso8601_duration";
   static {
     TYPE_REGISTRY.set("ISO8601_DURATION", _Iso8601_duration);
   }
@@ -7787,6 +7841,7 @@ var Iso8601_duration = class _Iso8601_duration extends Iso8601_type {
   }
 };
 var Iso8601_time = class _Iso8601_time extends Iso8601_type {
+  static _typeName = "Iso8601_time";
   static {
     TYPE_REGISTRY.set("ISO8601_TIME", _Iso8601_time);
   }
@@ -8023,6 +8078,7 @@ var Iso8601_time = class _Iso8601_time extends Iso8601_type {
   }
 };
 var Iso8601_date = class _Iso8601_date extends Iso8601_type {
+  static _typeName = "Iso8601_date";
   static {
     TYPE_REGISTRY.set("ISO8601_DATE", _Iso8601_date);
   }
@@ -8276,6 +8332,7 @@ var Iso8601_date = class _Iso8601_date extends Iso8601_type {
   }
 };
 var Iso8601_timezone = class _Iso8601_timezone extends Iso8601_type {
+  static _typeName = "Iso8601_timezone";
   static {
     TYPE_REGISTRY.set("ISO8601_TIMEZONE", _Iso8601_timezone);
   }
@@ -8426,6 +8483,7 @@ var GMath = globalThis.Math;
 
 // base/_unassigned.ts
 var Byte = class _Byte extends Ordered {
+  static _typeName = "Byte";
   static {
     TYPE_REGISTRY.set("BYTE", _Byte);
   }
