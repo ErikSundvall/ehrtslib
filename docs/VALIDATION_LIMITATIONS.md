@@ -34,7 +34,7 @@ In-process tests under `test_data/tests/validation/veredictum_*.test.ts` replay 
 
 Archetype-authored rules live on `ARCHETYPE.invariants` (ADL2 `rules`). Collect them with `collectArchetypeAssertions` / `validateArchetypeRules` (`validation/archetype_rules.ts`) and evaluate with `InvariantEvaluator`. That is separate from **RM class invariants** enforced by `RMSpecificationValidator.validateInstance` (BMM catalogue).
 
-MVP rule evaluation covers `for_all`, `there_exists`, and common operators. Remaining work is fuller expression-language coverage and Archie `RMObjectValidator` parity — see [roadmap.md](maintainers/roadmap.md) Phase 6b follow-ups.
+MVP rule evaluation covers `for_all`, `there_exists`, and common operators. Remaining work is fuller expression-language coverage and Archie `RMObjectValidator` parity — see [roadmap.md](maintainers/roadmap.md) Phase 6b follow-ups and [formal-verification-z3.md](maintainers/formal-verification-z3.md) for the planned static Z3 / SMT-LIB2 verification and shared typed expression AST.
 
 ## Archie parity
 
