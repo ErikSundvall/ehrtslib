@@ -147,3 +147,11 @@ Make a Deno based ehrtslib openEHR CDR proxy
 - Possibly add features mising in the official spec but suggested in https://link.springer.com/article/10.1186/1472-6947-13-57 - for example 
   - bookmarking and 
   - automatic hashing and storage of ad hoc queries so that they become easier to audit and efficient to reuse
+
+## Phase X - Formal verification & Z3 constraint solver (optional add-on) ⬜
+Design: [formal-verification-z3.md](formal-verification-z3.md).
+
+Keep `ehrtslib-core.min.js` and `mod.ts` completely free of WASM/Z3 bloat (#333, ADR 0016). Add an optional `ehrtslib/verification-smt` subpath using [regionstockholm/z3-wasm-singlethread v0.1.0](https://github.com/regionstockholm/z3-wasm-singlethread/releases/tag/v0.1.0) (plain browser Web Workers without COOP/COEP, matching Deno/CI):
+- **E0–E1:** Pure-TS AOM/OPT + `C_ATTRIBUTE_TUPLE` + BEOM `rules` + `BMM_INVARIANTS` → SMT-LIB2 compiler (reused by `intehrgrator` and `fhirconnect-ts`); template/specialization satisfiability, dead-branch checks, and `:named` unsat cores.
+- **E2:** Z3-guided `RMInstanceGenerator` & counterexample materializer, verified via `TemplateValidator` + `RMSpecificationValidator` + `validateArchetypeRules`.
+- **E3:** Template subsumption (`T_new ⊑ T_old` for upgrades and Contribution Builder `migrate-template`) + lazy-loaded UI in Demo and TAAAT.
