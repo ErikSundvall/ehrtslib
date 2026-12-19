@@ -33,6 +33,114 @@ function archetypeIdString(arch: openehr_am.ARCHETYPE): string | undefined {
   return arch.archetype_id?.value ?? arch.archetype_id?.toString();
 }
 
+type AnnotationItemMap = Record<string, unknown>;
+type AnnotationPathMap = Record<string, AnnotationItemMap>;
+type AnnotationDocumentation = Record<string, AnnotationPathMap>;
+
+interface FlattenedArchetype {
+  definition: openehr_am.C_COMPLEX_OBJECT | undefined;
+  annotations: AnnotationDocumentation;
+}
+
+interface ResolvedObject {
+  object: openehr_am.C_OBJECT;
+  annotations: AnnotationDocumentation;
+}
+
+function cloneAnnotationValue(value: unknown): unknown {
+  if (Array.isArray(value)) {
+    return value.map(cloneAnnotationValue);
+  }
+  if (value !== null && typeof value === "object") {
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+      out[k] = cloneAnnotationValue(v);
+    }
+    return out;
+  }
+  return value;
+}
+
+function ownAnnotationsDocumentation(
+  arch: openehr_am.ARCHETYPE,
+): AnnotationDocumentation | undefined {
+  const ann = (arch as { annotations?: { documentation?: unknown } })
+    .annotations;
+  const doc = ann?.documentation;
+  return doc !== null && typeof doc === "object"
+    ? doc as AnnotationDocumentation
+    : undefined;
+}
+
+function joinPathSegment(
+  parentPath: string,
+  attrName: string | undefined,
+  nodeId: string | undefined,
+): string {
+  if (!attrName) return parentPath;
+  const attrPart = attrName.startsWith("/") ? attrName : `/${attrName}`;
+  return `${parentPath}${attrPart}${nodeId ? `[${nodeId}]` : ""}`;
+}
+
+function prefixAnnotationPath(mountPath: string, relPath: string): string {
+  if (!mountPath) return relPath;
+  if (relPath === "" || relPath === "/") return mountPath;
+  if (relPath.startsWith("/")) return `${mountPath}${relPath}`;
+  if (relPath.startsWith("[")) {
+    const slash = relPath.indexOf("/");
+    return slash < 0 ? mountPath : `${mountPath}${relPath.slice(slash)}`;
+  }
+  return `${mountPath}/${relPath}`;
+}
+
+function mergeAnnotationDocs(
+  target: AnnotationDocumentation,
+  source: AnnotationDocumentation | undefined,
+  mountPath: string,
+): void {
+  if (!source) return;
+  for (const [lang, byPath] of Object.entries(source)) {
+    if (!byPath || typeof byPath !== "object") continue;
+    for (const [rawPath, items] of Object.entries(byPath)) {
+      if (!items || typeof items !== "object") continue;
+      const entries = Object.entries(items);
+      if (entries.length === 0) continue;
+      const targetPath = prefixAnnotationPath(mountPath, rawPath);
+      const langBag = (target[lang] ??= {});
+      const pathBag = (langBag[targetPath] ??= {});
+      for (const [key, val] of entries) {
+        pathBag[key] = cloneAnnotationValue(val);
+      }
+    }
+  }
+}
+
+function mergeParentChainOwnAnnotations(
+  target: AnnotationDocumentation,
+  archetype: openehr_am.ARCHETYPE,
+  resolver: ArchetypeResolver,
+): void {
+  const seen = new Set<string>();
+  const selfId = archetypeIdString(archetype);
+  if (selfId) seen.add(selfId);
+
+  const ancestors: openehr_am.ARCHETYPE[] = [];
+  let parentId = archetype.parent_archetype_id?.value ??
+    archetype.parent_archetype_id?.toString();
+  while (parentId && !seen.has(parentId)) {
+    seen.add(parentId);
+    const parent = resolver.resolve(parentId);
+    if (!parent) break;
+    ancestors.push(parent);
+    parentId = parent.parent_archetype_id?.value ??
+      parent.parent_archetype_id?.toString();
+  }
+
+  for (const ancestor of ancestors.reverse()) {
+    mergeAnnotationDocs(target, ownAnnotationsDocumentation(ancestor), "");
+  }
+}
+
 /**
  * Flatten an archetype: merge parent chain and resolve external references / slots.
  */
@@ -42,7 +150,23 @@ export function flattenArchetypeDefinition(
   inlined: openehr_am.ARCHETYPE[] = [],
   scopeKeys?: ScopeKeyMap,
 ): openehr_am.C_COMPLEX_OBJECT | undefined {
-  if (!archetype.definition) return undefined;
+  return flattenArchetypeWithAnnotations(
+    archetype,
+    resolver,
+    inlined,
+    scopeKeys,
+  ).definition;
+}
+
+function flattenArchetypeWithAnnotations(
+  archetype: openehr_am.ARCHETYPE,
+  resolver: ArchetypeResolver,
+  inlined: openehr_am.ARCHETYPE[] = [],
+  scopeKeys?: ScopeKeyMap,
+): FlattenedArchetype {
+  if (!archetype.definition) {
+    return { definition: undefined, annotations: {} };
+  }
   const keys = scopeKeys ?? new WeakMap();
 
   let flat: openehr_am.C_COMPLEX_OBJECT = cloneComplexObject(
@@ -61,7 +185,21 @@ export function flattenArchetypeDefinition(
     }
   }
 
-  return resolveSlotsInTree(flat, resolver, inlined, keys);
+  const slotAnnotations: AnnotationDocumentation = {};
+  const definition = resolveSlotsInTree(
+    flat,
+    resolver,
+    inlined,
+    keys,
+    slotAnnotations,
+  );
+
+  const annotations: AnnotationDocumentation = {};
+  mergeAnnotationDocs(annotations, slotAnnotations, "");
+  mergeParentChainOwnAnnotations(annotations, archetype, resolver);
+  mergeAnnotationDocs(annotations, ownAnnotationsDocumentation(archetype), "");
+
+  return { definition, annotations };
 }
 
 type ScopeKeyMap = WeakMap<openehr_am.ARCHETYPE, Set<string>>;
@@ -87,36 +225,75 @@ function resolveSlotsInTree(
   resolver: ArchetypeResolver,
   inlined: openehr_am.ARCHETYPE[],
   scopeKeys: ScopeKeyMap,
+  slotAnnotations?: AnnotationDocumentation,
 ): openehr_am.C_COMPLEX_OBJECT {
-  const walkObject = (obj: openehr_am.C_OBJECT): openehr_am.C_OBJECT => {
-    if (obj instanceof openehr_am.ARCHETYPE_SLOT) {
-      return resolveArchetypeSlot(obj, resolver, inlined, scopeKeys);
+  const walkAttributes = (
+    owner: openehr_am.C_COMPLEX_OBJECT,
+    ownerPath: string,
+  ): void => {
+    if (!owner.attributes) return;
+    for (const attr of owner.attributes) {
+      const children = (attr as { children?: openehr_am.C_OBJECT[] }).children;
+      if (!children) continue;
+      (attr as { children: openehr_am.C_OBJECT[] }).children = children.map(
+        (obj) => {
+          if (obj instanceof openehr_am.ARCHETYPE_SLOT) {
+            const resolved = resolveArchetypeSlot(
+              obj,
+              resolver,
+              inlined,
+              scopeKeys,
+            );
+            if (slotAnnotations) {
+              const mountPath = joinPathSegment(
+                ownerPath,
+                attr.rm_attribute_name,
+                resolved.object.node_id,
+              );
+              mergeAnnotationDocs(
+                slotAnnotations,
+                resolved.annotations,
+                mountPath,
+              );
+            }
+            return resolved.object;
+          }
+          if (obj instanceof openehr_am.C_ARCHETYPE_ROOT) {
+            const resolved = inlineArchetypeRoot(
+              obj,
+              resolver,
+              inlined,
+              scopeKeys,
+            );
+            if (slotAnnotations) {
+              const mountPath = joinPathSegment(
+                ownerPath,
+                attr.rm_attribute_name,
+                resolved.object.node_id,
+              );
+              mergeAnnotationDocs(
+                slotAnnotations,
+                resolved.annotations,
+                mountPath,
+              );
+            }
+            return resolved.object;
+          }
+          if (obj instanceof openehr_am.C_COMPLEX_OBJECT) {
+            const childPath = joinPathSegment(
+              ownerPath,
+              attr.rm_attribute_name,
+              obj.node_id,
+            );
+            walkAttributes(obj, childPath);
+          }
+          return obj;
+        },
+      );
     }
-    if (obj instanceof openehr_am.C_ARCHETYPE_ROOT) {
-      return inlineArchetypeRoot(obj, resolver, inlined, scopeKeys);
-    }
-    if (obj instanceof openehr_am.C_COMPLEX_OBJECT) {
-      if (!obj.attributes) return obj;
-      for (const attr of obj.attributes) {
-        const children =
-          (attr as { children?: openehr_am.C_OBJECT[] }).children;
-        if (!children) continue;
-        (attr as { children: openehr_am.C_OBJECT[] }).children = children.map(
-          walkObject,
-        );
-      }
-    }
-    return obj;
   };
 
-  if (!root.attributes) return root;
-  for (const attr of root.attributes) {
-    const children = (attr as { children?: openehr_am.C_OBJECT[] }).children;
-    if (!children) continue;
-    (attr as { children: openehr_am.C_OBJECT[] }).children = children.map(
-      walkObject,
-    );
-  }
+  walkAttributes(root, "");
   return root;
 }
 
@@ -189,24 +366,28 @@ function resolveArchetypeSlot(
   resolver: ArchetypeResolver,
   inlined: openehr_am.ARCHETYPE[],
   scopeKeys: ScopeKeyMap,
-): openehr_am.C_OBJECT {
+): ResolvedObject {
   const pattern = firstIncludePattern(slot);
-  if (!pattern) return slot;
+  if (!pattern) return { object: slot, annotations: {} };
 
   const arch = resolver.resolve(pattern);
-  if (!arch?.definition) return slot;
+  if (!arch?.definition) return { object: slot, annotations: {} };
 
   noteInlined(arch, pattern, inlined, scopeKeys);
-  const filler =
-    flattenArchetypeDefinition(arch, resolver, inlined, scopeKeys) ??
-      arch.definition;
+  const flattened = flattenArchetypeWithAnnotations(
+    arch,
+    resolver,
+    inlined,
+    scopeKeys,
+  );
+  const filler = flattened.definition ?? arch.definition;
   const archId = archetypeIdString(arch) ?? pattern;
   const result = promoteToArchetypeRoot(filler, archId);
   result.node_id = slot.node_id ?? result.node_id;
   result.rm_type_name = slot.rm_type_name ?? result.rm_type_name;
   if (slot.occurrences) result.occurrences = slot.occurrences;
   tagInlinedArchetype(result, archId, arch.definition?.node_id);
-  return result;
+  return { object: result, annotations: flattened.annotations };
 }
 
 function inlineArchetypeRoot(
@@ -214,17 +395,21 @@ function inlineArchetypeRoot(
   resolver: ArchetypeResolver,
   inlined: openehr_am.ARCHETYPE[],
   scopeKeys: ScopeKeyMap,
-): openehr_am.C_OBJECT {
+): ResolvedObject {
   const ref = root.archetype_ref;
-  if (!ref) return root;
+  if (!ref) return { object: root, annotations: {} };
 
   const arch = resolver.resolve(ref);
-  if (!arch?.definition) return root;
+  if (!arch?.definition) return { object: root, annotations: {} };
 
   noteInlined(arch, ref, inlined, scopeKeys);
-  const filler =
-    flattenArchetypeDefinition(arch, resolver, inlined, scopeKeys) ??
-      arch.definition;
+  const flattened = flattenArchetypeWithAnnotations(
+    arch,
+    resolver,
+    inlined,
+    scopeKeys,
+  );
+  const filler = flattened.definition ?? arch.definition;
   const archId = archetypeIdFromRef(ref) ?? archetypeIdString(arch);
   const result = archId
     ? promoteToArchetypeRoot(filler, archId)
@@ -237,10 +422,10 @@ function inlineArchetypeRoot(
     if (archId) {
       tagInlinedArchetype(specialized, archId, arch.definition?.node_id);
     }
-    return specialized;
+    return { object: specialized, annotations: flattened.annotations };
   }
   if (archId) tagInlinedArchetype(result, archId, arch.definition?.node_id);
-  return result;
+  return { object: result, annotations: flattened.annotations };
 }
 
 /** Archetype id without its version (`openEHR-EHR-ACTION.procedure`). */
@@ -305,24 +490,32 @@ export function flattenToOperationalTemplate(
 
   const inlinedArchetypes: openehr_am.ARCHETYPE[] = [];
   const scopeKeys: ScopeKeyMap = new WeakMap();
+  let flattened: FlattenedArchetype;
   if (source instanceof openehr_am.TEMPLATE) {
     const templateId = readTemplateId(source);
     if (templateId) opt.template_id = templateId;
     // A source template is a specialised archetype: merge its `specialize`
     // parent first (when resolvable), then resolve slots and archetype roots.
-    opt.definition = flattenArchetypeDefinition(
+    flattened = flattenArchetypeWithAnnotations(
       source,
       resolver,
       inlinedArchetypes,
       scopeKeys,
     );
   } else {
-    opt.definition = flattenArchetypeDefinition(
+    flattened = flattenArchetypeWithAnnotations(
       source,
       resolver,
       inlinedArchetypes,
       scopeKeys,
     );
+  }
+  opt.definition = flattened.definition;
+  if (Object.keys(flattened.annotations).length > 0) {
+    const ann = new openehr_base.RESOURCE_ANNOTATIONS();
+    (ann as { documentation?: unknown }).documentation = flattened.annotations;
+    (opt as { annotations?: openehr_base.RESOURCE_ANNOTATIONS }).annotations =
+      ann;
   }
 
   applyMergedTerminology(

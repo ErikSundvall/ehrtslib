@@ -8,6 +8,8 @@ Add an entry under **Unreleased** in every PR that changes user-visible behaviou
 
 ## [Unreleased]
 
+- **ADL2 template flattening annotations.** `flattenToOperationalTemplate()` now preserves `annotations` from the source template, its specialisation parent chain, and all inlined `template_overlay` / archetype fillers on `opt.annotations`, re-prefixing each inlined filler's annotation paths to its flattened mount path so repeated overlays on the same base archetype keep distinct per-overlay annotations in OPT2 ([#386](https://github.com/ErikSundvall/ehrtslib/issues/386)).
+
 ## [0.24.0] - 2026-12-16
 
 - **ADL 1.4 `use_node` without `[node_id]`.** `CadlParser.parseUseNode` now consumes the RM type name on `use_node RM_TYPE /path` (and `use_node RM_TYPE occurrences matches {…} /path`) even when no `[node_id]` precedes the `/target/path` ([#380](https://github.com/ErikSundvall/ehrtslib/issues/380)).
