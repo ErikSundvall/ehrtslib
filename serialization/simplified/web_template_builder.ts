@@ -706,6 +706,8 @@ export class WebTemplateBuilder {
    * disambiguate repeated renamed ancestors in OPT path annotations.
    */
   private activeAncestorNames = new Map<string, string[]>();
+  /** Raw AOM node paths (before HRID substitution) for annotation lookup fallback. */
+  private aomPaths = new WeakMap<openehr_am.C_OBJECT, string>();
 
   constructor(options?: WebTemplateBuilderOptions) {
     const merged = mergeWebTemplateBuilderOptions(options);
@@ -1045,21 +1047,51 @@ export class WebTemplateBuilder {
     }
   }
 
+  private indexAomPaths(obj: openehr_am.C_OBJECT, path: string): void {
+    this.aomPaths.set(obj, path || "/");
+    if (!(obj instanceof openehr_am.C_COMPLEX_OBJECT)) return;
+    for (const attr of obj.attributes ?? []) {
+      const attrName = attr.rm_attribute_name;
+      if (!attrName) continue;
+      const children =
+        (attr as { children?: openehr_am.C_OBJECT[] }).children ?? [];
+      for (const child of children) {
+        const attrPart = attrName.startsWith("/") ? attrName : `/${attrName}`;
+        const childPath = `${path}${attrPart}${
+          child.node_id ? `[${child.node_id}]` : ""
+        }`;
+        this.indexAomPaths(child, childPath);
+      }
+    }
+  }
+
   /** Attach OPT path annotations and promote L10n.* into localizedNames. */
   private decorateWithAnnotations(
     node: WebTemplateNode,
     obj?: openehr_am.C_OBJECT,
   ): WebTemplateNode {
     if (!this.applyL10n) return node;
-    const items = annotationsForAqlPath(
+    const lookupOpts = {
+      candidateNames: this.candidateNamesFor(node, obj),
+      ancestorNames: this.ancestorNamesForPath(node.aqlPath),
+    };
+    let items = annotationsForAqlPath(
       this.pathAnnotations,
       node.aqlPath,
       node.name ?? node.localizedName,
-      {
-        candidateNames: this.candidateNamesFor(node, obj),
-        ancestorNames: this.ancestorNamesForPath(node.aqlPath),
-      },
+      lookupOpts,
     );
+    if (!items && obj) {
+      const aomPath = this.aomPaths.get(obj);
+      if (aomPath && aomPath !== node.aqlPath) {
+        items = annotationsForAqlPath(
+          this.pathAnnotations,
+          aomPath,
+          node.name ?? node.localizedName,
+          lookupOpts,
+        );
+      }
+    }
     if (!items) return node;
     const localizedNames = applyL10nToLocalizedNames(
       node.localizedNames,
@@ -1084,6 +1116,7 @@ export class WebTemplateBuilder {
   build(opt: openehr_am.OPERATIONAL_TEMPLATE): WebTemplate {
     this.collapsed = {};
     this.activeAncestorNames.clear();
+    this.aomPaths = new WeakMap();
     const templateId = readTemplateId(opt) ?? opt.archetype_id?.value ??
       "template.en.v1";
 
@@ -1108,6 +1141,9 @@ export class WebTemplateBuilder {
 
     if (!opt.definition) {
       throw new Error("Operational template has no definition");
+    }
+    if (Object.keys(this.pathAnnotations).length > 0) {
+      this.indexAomPaths(opt.definition, "");
     }
 
     const rootId = this.resolveTreeRootId(templateId, opt);
