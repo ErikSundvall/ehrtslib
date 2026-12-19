@@ -10,6 +10,7 @@
 import type * as openehr_am from "../am/openehr_am.ts";
 import * as openehr_base from "../base/openehr_base.ts";
 import { getAnnotationsDocumentation } from "../parser/aom_odin_sections.ts";
+import { nodeIdToAtCode } from "./id_to_at_code.ts";
 import { isGenericRmFallbackLabel } from "./term_scope.ts";
 
 /** language → path → annotation key → value (RESOURCE_ANNOTATIONS.documentation). */
@@ -70,9 +71,16 @@ export function stripNamePredicates(path: string): string {
     .replace(/\s*,\s*"[^"]*"/g, "");
 }
 
+function canonicalizePathNodeIds(path: string): string {
+  return path.replace(
+    /\[(id\d+(?:\.\d+)*)\]/gi,
+    (_m, id: string) => `[${nodeIdToAtCode(id)}]`,
+  );
+}
+
 export function normalizeAnnotationPath(path: string): string {
   const stripped = stripNamePredicates(stripLeadingArchetypeId(path.trim()));
-  return stripped || "/";
+  return canonicalizePathNodeIds(stripped) || "/";
 }
 
 interface ParsedAnnotationSegment {
